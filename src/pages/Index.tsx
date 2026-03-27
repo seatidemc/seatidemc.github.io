@@ -286,9 +286,8 @@ export default function Index() {
 								<li>4 vCPU, 8 GiB RAM</li>
 							</ul>
 							<p>
-								服务器的 CPU 的型号由实例类型决定，大多数 CPU 为服务器
-								CPU，其主频并不高，因而不适合运行具有高主频需求的游戏。高主频型实例（h
-								系列）除外。
+								服务器的 CPU 的型号由实例类型决定。注意：阿里云 ECS 提供的大多数 CPU 为服务器
+								CPU，其不具备高主频，因而无法支撑 Minecraft 中某些大规模的单线程计算要求（如大型红石电路等）。
 							</p>
 						</Summary>
 						<Summary sum="服务器有客户端/整合包吗？">
