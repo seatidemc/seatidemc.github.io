@@ -263,8 +263,8 @@ export default function Index() {
 					<div className="mt-5 flex flex-col gap-6 text-lg">
 						<Summary sum="服务器 IP 地址是什么？">
 							<p>
-								当服务器正在运行时，你可以使用域名 <strong>st.subilan.win</strong> 加入游戏。你可以在
-								<E href="https://st.subilan.win/#/status">服务器状态页面</E>
+								当服务器正在运行时，你可以使用域名 <strong>play.seatide.net</strong> 加入游戏。你可以在
+								<E href="https://lab.seatide.net">控制台</E>
 								查看服务器的运行状态和 IP 地址，当域名无法使用时，可直接用 IP
 								地址加入。
 							</p>
@@ -333,11 +333,11 @@ export default function Index() {
 							加入 QQ 群 <ArrowRightIcon size={20} />
 						</a>
 						<a
-							href="https://st.subilan.win/#/status"
+							href="https://lab.seatide.net"
 							target="_blank"
 							className="flex items-center gap-2 text-xl text-neutral-500 border-b border-neutral-500"
 						>
-							查看服务器状态（含 IP 地址）
+							控制台
 							<ArrowRightIcon size={20} />
 						</a>
 					</div>
