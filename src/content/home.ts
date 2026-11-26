@@ -11,6 +11,8 @@ export type TimelineEntry = {
 	year: string;
 	title: string;
 	body: string;
+	/** Screenshots from this era, gathered into the backdrop while its card is hovered. */
+	images?: string[];
 	/** The stage the server is in right now; it closes the timeline. */
 	present?: boolean;
 };
@@ -19,27 +21,44 @@ export const timeline: TimelineEntry[] = [
 	{
 		year: '2017',
 		title: 'LANDLiFE',
-		body: '一个小型模组服务器。空岛主城，以及用 DreamWeaver 模板搭起来的网站。'
+		body: '一个小型模组服务器。空岛主城，以及用 DreamWeaver 模板搭起来的网站。',
+		images: ['/img/era/2017.webp']
 	},
 	{
 		year: '2019–2023',
 		title: 'SoTap 子服务器',
-		body: 'SEATiDE 正式成立，作为 SoTap 的子服务器独立运行，主打周目模组玩法，峰值 12 人。'
+		body: 'SEATiDE 正式成立，作为 SoTap 的子服务器独立运行，主打周目模组玩法，峰值 12 人。',
+		images: [
+			'/img/era/2019-2023-1.webp',
+			'/img/era/2019-2023-2.webp',
+			'/img/era/2019-2023-3.webp',
+			'/img/era/2019-2023-4.webp',
+			'/img/era/2019-2023-5.webp',
+			'/img/era/2019-2023-6.webp'
+		]
 	},
 	{
 		year: '2024',
 		title: 'Seati',
-		body: 'SoTap 解散后独立运行，全面转向阿里云抢占式实例；同年 9 月解散。'
+		body: 'SoTap 解散后独立运行，全面转向阿里云抢占式实例；同年 9 月解散。',
+		images: ['/img/era/2024-1.webp', '/img/era/2024-2.webp', '/img/era/2024-3.webp']
 	},
 	{
-		year: '2026',
-		title: 'SEATiDE',
-		body: '重组为公益原版插件服务器，以迭代后的技术运行。'
+		year: '2025',
+		title: 'SEATiDE_pre',
+		body: '重组为公益原版插件服务器，以迭代后的技术运行。',
+		images: [
+			'/img/era/2025-1.webp',
+			'/img/era/2025-2.webp',
+			'/img/era/2025-3.webp',
+			'/img/era/2025-4.webp'
+		]
 	},
 	{
 		year: '现在',
 		title: '公益原版生存',
 		body: 'SEATiDE（读音“C 态”）是一个始于 2017 年的 Minecraft 玩家社群，现为基于 Paper 服务端的公益原版生存服务器。',
+		images: ['/img/era/present.webp'],
 		present: true
 	}
 ];

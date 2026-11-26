@@ -1,7 +1,9 @@
-import type { CSSProperties } from 'react';
+import { useState } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { Glass } from '@/components/ui/Glass';
 import { timeline } from '@/content/home';
+import { TimelineBackdrop } from './TimelineBackdrop';
 
 /** How far the centered content sits from the viewport edges, so the rail can run full-bleed. */
 const railBleed = { '--rail-bleed': 'max((100vw - 1600px) / 2, 0px)' } as CSSProperties;
@@ -20,15 +22,36 @@ function TimelineText({ text }: { text: string }) {
 }
 
 export function Story() {
+	const [active, setActive] = useState<number | null>(null);
+	/** The wall runs behind the glass now, so every card needs a wash while it is up. */
+	const hasWall = active !== null;
+
+	/** Touch pointers fire enter on tap; only a hovering mouse should bring the wall forward. */
+	const preview = (index: number, event: PointerEvent<HTMLDivElement>) => {
+		if (event.pointerType !== 'touch') setActive(index);
+	};
+
 	return (
 		<section id="story" className="relative overflow-hidden py-[clamp(4.5rem,9vw,8rem)]">
+			<TimelineBackdrop entries={timeline} active={active} />
+
 			<div className="relative mx-auto w-full max-w-[1600px] px-5">
-				<div className="relative" style={railBleed}>
+				<div
+					className="relative"
+					style={railBleed}
+					onPointerLeave={() => setActive(null)}
+				>
 					<ol className="grid gap-y-8 xl:grid-cols-6 xl:gap-x-6 xl:gap-y-0">
 						{timeline.map((entry, index) => {
 							/* The dot is 6px wide, so every rail segment stops 10px from a dot's centre,
 							   leaving a 4px ring of bare background around it. */
 							const nextIsWide = timeline[index + 1]?.present;
+							const isActive = active === index;
+							const yearTone = isActive
+								? 'text-brand-bright'
+								: entry.present
+									? 'text-brand'
+									: 'text-ink';
 
 							return (
 								<Reveal
@@ -37,7 +60,10 @@ export function Story() {
 									delay={index * 110}
 									className={`relative ${entry.present ? 'xl:col-span-2' : ''}`}
 								>
-									<div className="flex h-full gap-4 xl:flex-col xl:gap-0">
+									<div
+										className="flex h-full gap-4 xl:flex-col xl:gap-0"
+										onPointerEnter={(event) => preview(index, event)}
+									>
 										<div className="relative flex w-3 shrink-0 flex-col items-center justify-center xl:w-auto xl:flex-row xl:items-center">
 											{index === 0 ? null : (
 												<span
@@ -82,8 +108,12 @@ export function Story() {
 
 											<span
 												className={[
-													'relative h-3 w-3 rounded-full',
-													entry.present ? 'pulse-dot bg-brand-bright' : 'bg-brand'
+													'relative h-3 w-3 rounded-full transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:scale-100 motion-reduce:transition-none',
+													entry.present ? 'pulse-dot bg-brand-bright' : 'bg-brand',
+													isActive ? 'scale-150' : 'scale-100',
+													isActive && !entry.present
+														? 'shadow-[0_0_0_5px_rgb(232_161_42/0.12),0_0_16px_2px_rgb(232_161_42/0.55)]'
+														: ''
 												].join(' ')}
 												aria-hidden="true"
 											/>
@@ -92,6 +122,7 @@ export function Story() {
 										<Glass
 											tone={entry.present ? 0.13 : undefined}
 											blur={entry.present ? 18 : undefined}
+											lift={6}
 											className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-glass p-5 sm:p-6 xl:mt-4"
 										>
 											{entry.present ? (
@@ -100,12 +131,19 @@ export function Story() {
 													className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_110%_at_0%_0%,rgb(232_161_42/0.13),transparent_58%)]"
 												/>
 											) : null}
+											<span
+												aria-hidden="true"
+												className={[
+													'pointer-events-none absolute inset-0 bg-canvas/35 transition-opacity duration-500',
+													hasWall ? 'opacity-0 xl:opacity-100' : 'opacity-0'
+												].join(' ')}
+											/>
 											<div className="relative flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-8 xl:flex-col xl:gap-3">
 												<div className="sm:w-44 sm:shrink-0 xl:w-auto">
 													<div
 														className={[
-															'text-[clamp(1.15rem,1.7vw,1.4rem)] font-semibold tracking-[-0.02em]',
-															entry.present ? 'text-brand' : 'text-ink'
+															'text-[clamp(1.15rem,1.7vw,1.4rem)] font-semibold tracking-[-0.02em] transition-colors duration-300',
+															yearTone
 														].join(' ')}
 													>
 														{entry.year}

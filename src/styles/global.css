@@ -345,6 +345,35 @@
 	transform: scaleY(1);
 }
 
+/* ---------- Story wallpaper ----------
+   Screenshots hang still in the section until their era is hovered. The entering tile rises and
+   clears, the leaving one drops away sooner so the two eras do not sit on top of each other. */
+.timeline-tile {
+	opacity: 0;
+	transform: translate3d(0, 14px, 0) scale(1.035);
+	filter: blur(6px);
+	transition:
+		opacity 0.6s var(--ease-soft) var(--tile-enter-delay, 0ms),
+		transform 0.6s var(--ease-soft) var(--tile-enter-delay, 0ms),
+		filter 0.6s var(--ease-soft) var(--tile-enter-delay, 0ms);
+	will-change: opacity, transform;
+}
+
+.timeline-wall[data-shown='false'] .timeline-tile {
+	opacity: 0;
+	transform: translate3d(0, 14px, 0) scale(1.035);
+	filter: blur(6px);
+	transition-duration: 0.15s;
+	transition-timing-function: ease-in;
+	transition-delay: var(--tile-exit-delay, 0ms);
+}
+
+.timeline-wall[data-shown='true'] .timeline-tile {
+	opacity: 1;
+	transform: translate3d(0, 0, 0) scale(1);
+	filter: blur(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
@@ -408,5 +437,19 @@
 	.card-press:has(button:active) {
 		transition: none;
 		scale: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	/* The wallpaper still answers the pointer, but only by fading. */
+	.timeline-tile,
+	.timeline-wall[data-shown='false'] .timeline-tile,
+	.timeline-wall[data-shown='true'] .timeline-tile {
+		transform: none !important;
+		filter: none !important;
+		transition-property: opacity !important;
+		transition-duration: 0.2s !important;
+		transition-delay: 0ms !important;
+		transition-timing-function: linear !important;
 	}
 }
