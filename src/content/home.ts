@@ -107,16 +107,28 @@ export const faqs: FaqEntry[] = [
 	}
 ];
 
-export type JoinLink = {
+export type ActionLinkEntry = {
 	label: string;
 	href: string;
 	note: string;
 	primary?: boolean;
+	external?: boolean;
 };
 
-export const joinLinks: JoinLink[] = [
-	{ label: '填写白名单问卷', href: 'https://v.wjx.cn/vm/m93QvcR.aspx', note: '大约5分钟', primary: true },
-	{ label: '加入 QQ 群', href: 'https://qm.qq.com/q/BiEEaafhFC', note: '12345' }
+export const heroActions: ActionLinkEntry[] = [
+	{ label: '立即加入', href: '#join', note: '白名单问卷 · 约 5 分钟', primary: true },
+	{ label: '常见问题', href: '#faq', note: 'IP、版本与客户端' }
+];
+
+export const joinLinks: ActionLinkEntry[] = [
+	{
+		label: '填写白名单问卷',
+		href: 'https://v.wjx.cn/vm/m93QvcR.aspx',
+		note: '大约5分钟',
+		primary: true,
+		external: true
+	},
+	{ label: '加入 QQ 群', href: 'https://qm.qq.com/q/BiEEaafhFC', note: '12345', external: true }
 ];
 
 export const siteLinks = {

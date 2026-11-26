@@ -1,48 +1,10 @@
-import { ArrowUpRight } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
+import { ActionLink } from '@/components/ui/ActionLink';
 import { joinLinks } from '@/content/home';
-import type { JoinLink } from '@/content/home';
 
 /** Feathers the backdrop into the canvas at the top and foot of the section. */
 const BACKDROP_MASK =
 	'linear-gradient(to bottom, transparent 0%, black 16%, black 86%, transparent 100%)';
-
-/** One way in: a two-line button, the primary one larger and lighter. */
-function JoinButton({ link }: { link: JoinLink }) {
-	const primary = link.primary === true;
-
-	return (
-		<a
-			href={link.href}
-			target="_blank"
-			rel="noreferrer noopener"
-			className={[
-				'tap-scale group flex w-full items-center justify-between gap-6 rounded-[1.4rem] text-left hover:scale-[1.02]',
-				primary
-					? 'bg-white px-6 py-5 text-[#14161b] shadow-[0_20px_50px_-24px_rgb(0_0_0/0.7)] hover:bg-white/90'
-					: 'border border-white/20 bg-white/8 px-5 py-4 text-white hover:bg-white/14'
-			].join(' ')}
-		>
-			<span className="flex flex-col gap-1.5">
-				<span
-					className={`${primary ? 'text-[17px]' : 'text-[15px]'} font-medium leading-none`}
-				>
-					{link.label}
-				</span>
-				<span
-					className={`text-[12px] leading-none ${primary ? 'text-[#14161b]/55' : 'text-white/50'}`}
-				>
-					{link.note}
-				</span>
-			</span>
-			<ArrowUpRight
-				size={primary ? 20 : 17}
-				strokeWidth={2}
-				className="shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-			/>
-		</a>
-	);
-}
 
 export function Join() {
 	return (
@@ -82,7 +44,7 @@ export function Join() {
 						className="flex w-full max-w-[24rem] flex-col gap-3 lg:shrink-0"
 					>
 						{joinLinks.map((link) => (
-							<JoinButton key={link.label} link={link} />
+							<ActionLink key={link.label} {...link} />
 						))}
 					</Reveal>
 				</div>
