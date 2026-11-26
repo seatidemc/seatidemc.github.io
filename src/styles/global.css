@@ -286,11 +286,52 @@
 .rail {
 	transform: scaleX(0);
 	transform-origin: left center;
-	transition: transform 0.8s var(--ease-soft);
+	transition: transform 1.05s var(--ease-soft);
 }
 
-.rail[data-visible='true'] {
+/* The dotted run past "now" draws on after the present entry settles, then keeps drifting
+   forward so the timeline never quite comes to rest. */
+.rail-future {
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 0.9s var(--ease-soft) 0.65s;
+}
+
+/* Every horizontal segment draws out from the dot of the entry it hangs from. */
+[data-reveal][data-visible='true'] .rail,
+[data-reveal][data-visible='true'] .rail-future {
 	transform: scaleX(1);
+}
+
+.rail-dots-x,
+.rail-dots-y {
+	background-image: radial-gradient(circle, rgb(237 241 245 / 0.4) 1.1px, transparent 1.6px);
+}
+
+.rail-dots-x {
+	background-size: 9px 6px;
+	background-repeat: repeat-x;
+	background-position: 0 center;
+	animation: rail-dots-drift-x 9s linear infinite;
+}
+
+.rail-dots-y {
+	background-size: 6px 9px;
+	background-repeat: repeat-y;
+	background-position: center 0;
+	animation: rail-dots-drift-y 9s linear infinite;
+}
+
+@keyframes rail-dots-drift-x {
+	to {
+		background-position-x: 9px;
+	}
+}
+
+@keyframes rail-dots-drift-y {
+	to {
+		background-position-y: 9px;
+	}
 }
 
 .rail-y {
@@ -299,13 +340,9 @@
 	transition: transform 0.8s var(--ease-soft);
 }
 
-.rail-y[data-visible='true'] {
+/* A segment strung between two mobile timeline nodes grows with the entry it hangs from. */
+[data-reveal][data-visible='true'] .rail-y {
 	transform: scaleY(1);
-}
-
-.rail-fade {
-	-webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-	mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -333,9 +370,13 @@
 	}
 
 	.rail,
-	.rail-y {
+	.rail-y,
+	.rail-future,
+	.rail-dots-x,
+	.rail-dots-y {
 		transform: none !important;
 		transition: none !important;
+		animation: none !important;
 	}
 
 	.hero-media {

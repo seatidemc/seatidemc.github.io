@@ -11,6 +11,8 @@ export type TimelineEntry = {
 	year: string;
 	title: string;
 	body: string;
+	/** The stage the server is in right now; it closes the timeline. */
+	present?: boolean;
 };
 
 export const timeline: TimelineEntry[] = [
@@ -33,6 +35,12 @@ export const timeline: TimelineEntry[] = [
 		year: '2026',
 		title: 'SEATiDE',
 		body: '重组为公益原版插件服务器，以迭代后的技术运行。'
+	},
+	{
+		year: '现在',
+		title: '公益原版生存',
+		body: 'SEATiDE（读音“C 态”）是一个始于 2017 年的 Minecraft 玩家社群，现为基于 Paper 服务端的公益原版生存服务器。',
+		present: true
 	}
 ];
 
