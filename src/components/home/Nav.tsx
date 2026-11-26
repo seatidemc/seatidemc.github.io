@@ -7,14 +7,18 @@ import { navLinks } from '@/content/home';
 
 const sectionIds = [...navLinks.map((link) => link.href.slice(1)), 'join'];
 
-/** Pixels from the top at which the hero no longer needs the split layout. */
-const HERO_FADE = 96;
+/** Scroll distance, in pixels, at which the bar condenses into the capsule. */
+const COMPACT_AT = 24;
 
 /** Smooth morph of the nav box as it condenses into the capsule. */
 const MORPH = { duration: 0.65, ease: [0.22, 1, 0.36, 1] } as const;
 
 /** Spring the active pill travels on between nav items. */
 const SLIDER_SPRING = { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 } as const;
+
+/** Fade of the glass as it first enters and as it leaves the sections, in milliseconds. */
+const PILL_FADE = 240;
+const PILL_FADE_TRANSITION = { duration: 0.24, ease: [0.22, 1, 0.36, 1] } as const;
 
 /** How long a clicked section keeps the slider before scroll position takes over again. */
 const CLICK_HOLD = 1600;
@@ -35,6 +39,9 @@ export function Nav() {
 	const [barActive, setBarActive] = useState(false);
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState('');
+
+	/** Where the glass sits, whether it is lit, and whether this mount should fade in. */
+	const [pill, setPill] = useState({ section: '', shown: false, fresh: false });
 
 	/** Section the scroll position last reported, readable without an extra render. */
 	const scrollActive = useRef('');
@@ -68,6 +75,7 @@ export function Nav() {
 	const glass = useGlassPresence({ presence, tone: 0.12, blur: 20 });
 	const morph = reduced ? { duration: 0 } : MORPH;
 	const slider = reduced ? { duration: 0 } : SLIDER_SPRING;
+	const pillTransition = reduced ? { duration: 0 } : { ...slider, opacity: PILL_FADE_TRANSITION };
 
 	useEffect(() => {
 		const controls = animate(presence, barActive ? 1 : 0, {
@@ -81,13 +89,34 @@ export function Nav() {
 		if (!barActive) setOpen(false);
 	}, [barActive]);
 
+	// The glass fades in with the first section and out when the page leaves them; moving between
+	// sections keeps it lit, so the slider still only travels. It stays mounted a beat longer than
+	// `active` so the fade-out has somewhere to play.
+	useEffect(() => {
+		if (active !== '') {
+			setPill((prev) =>
+				prev.section === active
+					? { ...prev, shown: true }
+					: { section: active, shown: true, fresh: prev.section === '' }
+			);
+			return;
+		}
+
+		setPill((prev) => (prev.section === '' ? prev : { ...prev, shown: false }));
+		const timer = window.setTimeout(() => {
+			setPill((prev) =>
+				prev.shown || prev.section === '' ? prev : { section: '', shown: false, fresh: false }
+			);
+		}, PILL_FADE);
+		return () => window.clearTimeout(timer);
+	}, [active]);
+
 	useEffect(() => {
 		let raf = 0;
 		const update = () => {
 			raf = 0;
 
-			const hero = document.getElementById('top');
-			setBarActive(hero ? hero.getBoundingClientRect().bottom <= HERO_FADE : false);
+			setBarActive(window.scrollY > COMPACT_AT);
 
 			const marker = window.scrollY + 140;
 			let current = '';
@@ -222,10 +251,12 @@ export function Nav() {
 											: 'text-white/65 hover:bg-white/5 hover:text-white'
 									].join(' ')}
 								>
-									{isActive ? (
+									{pill.section === link.href.slice(1) ? (
 										<motion.span
 											layoutId="nav-active"
-											transition={slider}
+											initial={pill.fresh ? { opacity: 0 } : false}
+											animate={{ opacity: pill.shown ? 1 : 0 }}
+											transition={pillTransition}
 											className={ACTIVE_PILL}
 											aria-hidden="true"
 										/>
@@ -244,10 +275,12 @@ export function Nav() {
 						aria-current={active === 'join' ? 'true' : undefined}
 						className="tap-scale relative ml-1 inline-flex shrink-0 items-center justify-center rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#14161b] shadow-[0_2px_10px_-4px_rgb(0_0_0/0.45)] hover:scale-[1.03]"
 					>
-						{barActive && active === 'join' ? (
+						{barActive && pill.section === 'join' ? (
 							<motion.span
 								layoutId="nav-active"
-								transition={slider}
+								initial={pill.fresh ? { opacity: 0 } : false}
+								animate={{ opacity: pill.shown ? 1 : 0 }}
+								transition={pillTransition}
 								className={JOIN_PILL}
 								aria-hidden="true"
 							/>
