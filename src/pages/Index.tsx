@@ -54,6 +54,49 @@ function TwoCol(props: {
 	);
 }
 
+function Hero() {
+	return (
+		<section className="bg-white min-h-dvh flex items-center">
+			<div className="mx-auto w-full max-w-7xl px-4 lg:px-10 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-[5fr_7fr] items-center gap-12 lg:gap-16">
+				<div className="flex flex-col gap-7">
+					<div className="flex flex-col gap-5">
+						<h1 className="text-4xl lg:text-5xl font-bold leading-[1.35] tracking-tight text-neutral-900">
+							高效运行的
+							<br />
+							Minecraft 服务器
+						</h1>
+						<p className="text-lg lg:text-xl text-neutral-500 leading-relaxed">
+							基于阿里云 ECS 抢占式实例运行，玩家主导、没有复杂权限体系。在这里，你可以尽情探索、建造，和一群志同道合的人一起玩下去。
+						</p>
+					</div>
+					<div className="flex items-center gap-4">
+						<button
+							className="py-2.5 px-6 text-lg bg-yellow-400 text-yellow-900 font-semibold rounded-xl cursor-pointer"
+							onClick={() => document.getElementById('section-join')?.scrollIntoView()}
+						>
+							立即加入
+						</button>
+						<button
+							className="py-2.5 px-6 text-lg rounded-xl text-neutral-700 border border-neutral-300 cursor-pointer lg:hover:bg-neutral-50"
+							onClick={() => document.getElementById('section-faq')?.scrollIntoView()}
+						>
+							常见问题
+						</button>
+					</div>
+				</div>
+				<div className="w-full">
+					<img
+						src={oss('Subilan房子的小道.jpg')}
+						alt="SEATiDE 服务器中的建筑"
+						draggable="false"
+						className="w-full aspect-[4/3] object-cover rounded-lg ring-1 ring-neutral-200"
+					/>
+				</div>
+			</div>
+		</section>
+	);
+}
+
 function Hr() {
 	return <hr className="text-neutral-200" />;
 }
@@ -78,44 +121,7 @@ function E(props: { href: string; children: ReactNode }) {
 export default function Index() {
 	return (
 		<>
-			<section
-				className="text-white h-dvh flex items-center justify-center bg-center bg-cover bg-no-repeat"
-				style={{ backgroundImage: `url(${oss('Subilan房子的小道.jpg')})` }}
-			>
-				<div className="flex flex-col items-center gap-5 max-w-[700px]">
-					<div
-						style={{ backgroundImage: `url(/seatide-txt-white.png)` }}
-						draggable="false"
-						className="h-[100px] drop-shadow-lg w-[300px] lg:w-[500px] lg:h-[150px] bg-contain bg-no-repeat bg-center"
-					/>
-					<img
-						src="/slogan.png"
-						draggable="false"
-						className="hidden lg:block h-[70px] object-contain"
-					/>
-					<p className="lg:hidden text-lg text-shadow-md text-center">
-						高效运行的 Minecraft 服务器
-						<br />
-						基于阿里云 ECS
-					</p>
-					<div className="flex items-center gap-8">
-						<button
-							className="py-2 px-5 lg:text-lg bg-yellow-400 text-yellow-900 lg:hover:scale-105 lg:active:scale-95 transition-all font-semibold rounded-xl border border-neutral-200/30"
-							onClick={() =>
-								document.getElementById('section-join')?.scrollIntoView()
-							}
-						>
-							立即加入
-						</button>
-						<button
-							className="py-2 px-5 lg:text-lg lg:hover:backdrop-blur-xs transition-all lg:hover:scale-105 lg:active:scale-95 rounded-xl text-shadow-2xs bg-transparent backdrop-blur-lg border border-neutral-200/30"
-							onClick={() => document.getElementById('section-faq')?.scrollIntoView()}
-						>
-							常见问题
-						</button>
-					</div>
-				</div>
-			</section>
+			<Hero />
 			<Hr />
 			<div className="py-10 lg:py-20 px-5 lg:px-0">
 				<section className="flex flex-col items-center">
