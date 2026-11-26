@@ -110,15 +110,15 @@ export const faqs: FaqEntry[] = [
 export type ActionLinkEntry = {
 	label: string;
 	href: string;
-	note: string;
+	note?: string;
 	primary?: boolean;
 	external?: boolean;
 	glass?: boolean;
 };
 
 export const heroActions: ActionLinkEntry[] = [
-	{ label: '立即加入', href: '#join', note: '白名单问卷 · 约 5 分钟', primary: true },
-	{ label: '常见问题', href: '#faq', note: 'IP、版本与客户端', glass: true }
+	{ label: '立即加入', href: '#join', primary: true },
+	{ label: '常见问题', href: '#faq', glass: true }
 ];
 
 export const joinLinks: ActionLinkEntry[] = [
@@ -129,7 +129,7 @@ export const joinLinks: ActionLinkEntry[] = [
 		primary: true,
 		external: true
 	},
-	{ label: '加入 QQ 群', href: 'https://qm.qq.com/q/BiEEaafhFC', note: '12345', external: true, glass: true }
+	{ label: '加入 QQ 群', href: 'https://qm.qq.com/q/BiEEaafhFC', note: '1065909658', external: true, glass: true }
 ];
 
 export const siteLinks = {

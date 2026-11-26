@@ -39,6 +39,15 @@ const heroUnitClass = `${heroUnitSize} font-medium tracking-normal text-ink-fain
 const subheadClass =
 	'text-[clamp(1.25rem,1.95vw,1.65rem)] font-medium leading-tight tracking-[-0.02em] text-ink-faint';
 
+/** CPU model size, shared by the vendor line and the model line. */
+const modelSize = 'text-[clamp(1.7rem,2.8vw,2.4rem)]';
+
+/** CPU model line, the primary figure of the CPU card. */
+const modelClass = `${modelSize} font-semibold leading-tight tracking-[-0.03em] text-ink`;
+
+/** Vendor label above a CPU model, sized with the model line itself. */
+const modelSubheadClass = `${modelSize} font-medium leading-tight tracking-[-0.02em] text-ink-faint`;
+
 const sinceClass = `${figureSize} font-semibold leading-[1.15] tracking-[-0.045em]`;
 
 /** Feather the local glow into the page so the section has no hard seam at either edge. */
@@ -160,8 +169,8 @@ function DailyTrend({ label, value }: { label: string; value: string }) {
 				<span className={`${figureSize} font-medium leading-[1.15] text-ink-faint`}>
 					{label}
 				</span>
-				<p className={`mt-1 ${valueClass} ${figureSize} whitespace-nowrap`}>
-					<span className={`mr-0.5 align-baseline ${heroUnitSize} font-medium text-ink-soft`}>￥</span>
+				<p className={`mt-1 ${sinceClass} whitespace-nowrap text-ink`}>
+					<span className={`mr-0.5 align-baseline ${heroUnitSize} font-medium text-ink-soft`}>$</span>
 					{value}
 				</p>
 			</div>
@@ -197,10 +206,10 @@ export function Bento() {
 							/>
 							<div className="flex flex-col gap-5">
 								<div>
-									<div className={subheadClass}>
+									<div className={modelSubheadClass}>
 										Intel® Xeon®
 									</div>
-									<div className="mt-1.5 text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-tight tracking-[-0.03em] text-ink">
+									<div className={`mt-1.5 ${modelClass}`}>
 										Platinum 8269 CY
 										<span className={`ml-2 align-baseline ${heroUnitClass}`}>
 											×4
@@ -208,10 +217,10 @@ export function Bento() {
 									</div>
 								</div>
 								<div>
-									<div className={subheadClass}>
+									<div className={modelSubheadClass}>
 										Intel® Xeon®
 									</div>
-									<div className="mt-1.5 text-[clamp(1.7rem,2.8vw,2.4rem)] font-semibold leading-tight tracking-[-0.03em] text-ink">
+									<div className={`mt-1.5 ${modelClass}`}>
 										Granite Rapids
 										<span className={`ml-2 align-baseline ${heroUnitClass}`}>
 											×4
@@ -325,7 +334,7 @@ export function Bento() {
 					{/* 日均成本 */}
 					<Reveal variant="scale" delay={490} className="sm:col-span-6 lg:col-span-5">
 						<Glass className="h-full overflow-hidden rounded-glass">
-							<DailyTrend label="日均成本" value="2" />
+							<DailyTrend label="日均成本" value="0.35" />
 						</Glass>
 					</Reveal>
 				</div>
