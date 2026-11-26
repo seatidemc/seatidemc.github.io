@@ -25,7 +25,7 @@ export function Faq() {
 
 						return (
 							<Reveal key={faq.question} delay={index * 70}>
-								<Glass tone={0.06} blur={12} className="overflow-hidden rounded-glass">
+								<Glass tone={0.06} blur={12} className="card-press overflow-hidden rounded-glass">
 									<h3>
 										<button
 											type="button"
@@ -33,7 +33,7 @@ export function Faq() {
 											aria-expanded={isOpen}
 											aria-controls={panelId}
 											onClick={() => setOpenIndex(isOpen ? null : index)}
-											className="tap-scale flex w-full items-center justify-between gap-6 px-6 py-5 text-left hover:scale-[1.015] hover:bg-white/5"
+											className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left"
 										>
 											<span className="text-[15px] font-medium text-ink sm:text-[16px]">
 												{faq.question}
