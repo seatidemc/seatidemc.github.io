@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
-import { useGlassPresence } from '@/components/glassHover';
+import { GlassSheen, useGlassHover } from '@/components/glassHover';
 import { Glass } from '@/components/ui/Glass';
 import { navLinks } from '@/content/home';
 
@@ -72,7 +72,9 @@ export function Nav() {
 
 	const reduced = useReducedMotion();
 	const presence = useMotionValue(0);
-	const glass = useGlassPresence({ presence, tone: 0.12, blur: 20 });
+	// The bar answers the pointer with light but never grows or lifts: zero growth and lift keep
+	// the capsule planted, so only its tint, rims and specular sheen react.
+	const glass = useGlassHover({ presence, tone: 0.12, blur: 20, lift: 0, growth: 0 });
 	const morph = reduced ? { duration: 0 } : MORPH;
 	const slider = reduced ? { duration: 0 } : SLIDER_SPRING;
 	const pillTransition = reduced ? { duration: 0 } : { ...slider, opacity: PILL_FADE_TRANSITION };
@@ -203,9 +205,18 @@ export function Nav() {
 				/>
 				<motion.nav
 					aria-label="主导航"
-					style={glass}
+					style={glass.style}
+					{...glass.handlers}
 					className="relative flex w-full items-center justify-between rounded-full border p-1.5"
 				>
+					<motion.span
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-0 rounded-full"
+						style={{ opacity: presence }}
+					>
+						<GlassSheen sheen={glass.sheen} />
+					</motion.span>
+
 					<motion.a
 						layout
 						transition={morph}

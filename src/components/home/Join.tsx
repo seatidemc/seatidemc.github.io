@@ -41,7 +41,7 @@ export function Join() {
 					<Reveal
 						variant="up"
 						delay={120}
-						className="flex w-full max-w-[24rem] flex-col gap-3 lg:shrink-0"
+						className="flex w-full max-w-[24rem] flex-col gap-5 lg:shrink-0"
 					>
 						{joinLinks.map((link) => (
 							<ActionLink key={link.label} {...link} />
