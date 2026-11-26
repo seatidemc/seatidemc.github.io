@@ -256,6 +256,12 @@
 	animation: pulse-dot 3.2s ease-in-out infinite;
 }
 
+/* A node under the pointer throws a brighter warm halo, so the hovered entry reads from the rail. */
+.node-glow {
+	filter: drop-shadow(0 0 3px rgb(255 200 80 / 0.95)) drop-shadow(0 0 10px rgb(255 181 38 / 0.7))
+		drop-shadow(0 0 22px rgb(232 161 42 / 0.42));
+}
+
 /* ---------- Scroll reveal ---------- */
 [data-reveal] {
 	opacity: 0;

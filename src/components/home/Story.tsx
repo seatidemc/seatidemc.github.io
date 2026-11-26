@@ -50,11 +50,8 @@ export function Story() {
 							/* Hovering one card recedes the rest of the timeline, so the card under the
 							   pointer keeps the lead while the wallpaper shows through the others. */
 							const receding = hasWall && !isActive;
-							const yearTone = isActive
-								? 'text-brand-bright'
-								: entry.present
-									? 'text-brand'
-									: 'text-ink';
+							/* The year keeps its resting tone; only the card's glass answers the pointer. */
+							const yearTone = entry.present ? 'text-brand' : 'text-ink';
 
 							return (
 								<Reveal
@@ -66,7 +63,7 @@ export function Story() {
 									<div
 										className={[
 											'flex h-full gap-4 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none xl:flex-col xl:gap-0',
-											receding ? 'opacity-30' : 'opacity-100'
+											receding ? 'opacity-60' : 'opacity-100'
 										].join(' ')}
 										onPointerEnter={(event) => preview(index, event)}
 									>
@@ -114,29 +111,29 @@ export function Story() {
 
 											<span
 												className={[
-													'relative h-3 w-3 rounded-full',
-													entry.present ? 'pulse-dot bg-brand-bright' : 'bg-brand'
+													'relative h-3 w-3 rounded-full transition-[filter] duration-500 motion-reduce:transition-none',
+													entry.present ? 'pulse-dot bg-brand-bright' : 'bg-brand',
+													isActive ? 'node-glow' : ''
 												].join(' ')}
 												aria-hidden="true"
 											/>
 										</div>
 
 										<div className="relative flex min-w-0 flex-1 flex-col xl:mt-4">
-											{/* The hovered card's own plane: dark enough to hold the text, but translucent
-											    enough that the wallpaper still ghosts through, lit like the page's
-											    bento tiles by a cool glow off the top-left corner. */}
+											{/* The hovered card answers with a still, solid dark pane drawn up behind it,
+											    drawn up behind it, so the wallpaper stays out and the text always keeps its footing.
+											    Nothing on it follows the pointer. */}
 											<span
 												aria-hidden="true"
 												className={[
-													'pointer-events-none absolute inset-0 rounded-glass bg-[radial-gradient(135%_120%_at_0%_0%,rgb(96_141_181/0.18),transparent_58%),radial-gradient(90%_90%_at_100%_110%,rgb(38_66_110/0.16),transparent_62%),linear-gradient(160deg,rgb(20_28_38/0.55),rgb(12_17_23/0.58)_55%,rgb(9_13_18/0.62))] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+													'pointer-events-none absolute inset-0 rounded-glass bg-[rgb(10_15_22)] shadow-[inset_0_1px_0_0_rgb(255_255_255/0.1)] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
 													hasWall && isActive ? 'opacity-100' : 'opacity-0'
 												].join(' ')}
 											/>
 											<Glass
 												tone={entry.present ? 0.13 : undefined}
 												blur={entry.present ? 18 : undefined}
-												lift={0}
-												growth={0}
+												interactive={false}
 												className="relative flex flex-1 flex-col overflow-hidden rounded-glass p-5 sm:p-6"
 											>
 												{entry.present ? (
@@ -149,7 +146,7 @@ export function Story() {
 													<div className="sm:w-44 sm:shrink-0 xl:w-auto">
 														<div
 															className={[
-																'text-[clamp(1.15rem,1.7vw,1.4rem)] font-semibold tracking-[-0.02em] transition-colors duration-300',
+																'text-[clamp(1.15rem,1.7vw,1.4rem)] font-semibold tracking-[-0.02em]',
 																yearTone
 															].join(' ')}
 														>
