@@ -1,24 +1,79 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { useGlassPresence } from '@/components/glassHover';
+import { Glass } from '@/components/ui/Glass';
 import { navLinks } from '@/content/home';
 
+const sectionIds = [...navLinks.map((link) => link.href.slice(1)), 'join'];
+
+/** Pixels from the top at which the hero no longer needs the split layout. */
+const HERO_FADE = 96;
+
+/** Smooth morph of the nav box as it condenses into the capsule. */
+const MORPH = { duration: 0.65, ease: [0.22, 1, 0.36, 1] } as const;
+
+/** Spring the active pill travels on between nav items. */
+const SLIDER_SPRING = { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 } as const;
+
+/** Glass the active nav item carries, moving between items as the section changes. */
+const ACTIVE_PILL =
+	'pointer-events-none absolute inset-0 rounded-full border border-white/15 bg-[linear-gradient(180deg,rgb(255_255_255/0.22),rgb(255_255_255/0.1))] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_2px_10px_-4px_rgb(0_0_0/0.45)]';
+
 export function Nav() {
-	const [scrolled, setScrolled] = useState(false);
+	const [barActive, setBarActive] = useState(false);
 	const [open, setOpen] = useState(false);
+	const [active, setActive] = useState('');
+
+	const reduced = useReducedMotion();
+	const presence = useMotionValue(0);
+	const glass = useGlassPresence({ presence, tone: 0.12, blur: 20 });
+	const morph = reduced ? { duration: 0 } : MORPH;
+	const slider = reduced ? { duration: 0 } : SLIDER_SPRING;
+
+	useEffect(() => {
+		const controls = animate(presence, barActive ? 1 : 0, {
+			duration: reduced ? 0 : 0.6,
+			ease: [0.22, 1, 0.36, 1]
+		});
+		return () => controls.stop();
+	}, [barActive, presence, reduced]);
+
+	useEffect(() => {
+		if (!barActive) setOpen(false);
+	}, [barActive]);
 
 	useEffect(() => {
 		let raf = 0;
-		const onScroll = () => {
-			if (raf) return;
-			raf = requestAnimationFrame(() => {
-				raf = 0;
-				setScrolled(window.scrollY > 24);
-			});
+		const update = () => {
+			raf = 0;
+
+			const hero = document.getElementById('top');
+			setBarActive(hero ? hero.getBoundingClientRect().bottom <= HERO_FADE : false);
+
+			const marker = window.scrollY + 140;
+			let current = '';
+			for (const id of sectionIds) {
+				const el = document.getElementById(id);
+				if (!el) continue;
+				const top = el.getBoundingClientRect().top + window.scrollY;
+				if (top <= marker) current = id;
+			}
+			const atBottom =
+				window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 16;
+			if (atBottom) current = 'join';
+			setActive(current);
 		};
-		onScroll();
+		const onScroll = () => {
+			if (!raf) raf = requestAnimationFrame(update);
+		};
+
+		update();
 		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll);
 		return () => {
 			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('resize', onScroll);
 			if (raf) cancelAnimationFrame(raf);
 		};
 	}, []);
@@ -33,74 +88,154 @@ export function Nav() {
 
 	return (
 		<header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
-			<nav
-				aria-label="主导航"
+			<motion.div
+				layout
+				transition={morph}
 				className={[
-					'mx-auto flex max-w-[1400px] items-center justify-between gap-3 rounded-full px-3 py-2 transition-all duration-500 sm:px-4',
-					scrolled ? 'glass glass-nav' : 'border border-transparent'
+					'relative mx-auto',
+					barActive ? 'w-fit max-w-[calc(100vw-1.5rem)]' : 'w-full max-w-[1400px]'
 				].join(' ')}
 			>
-				<a href="#top" className="flex items-center gap-2 pl-1 pr-2">
-					<img src="/seatide.svg" alt="" width={26} height={26} className="h-[26px] w-[26px]" />
-					<span className="text-[15px] font-semibold tracking-tight text-ink">SEATiDE</span>
-				</a>
-
-				<div className="hidden items-center gap-1 md:flex">
-					{navLinks.map((link) => (
-						<a
-							key={link.href}
-							href={link.href}
-							className="rounded-full px-3.5 py-2 text-[14px] text-ink-soft transition-colors hover:bg-white/45 hover:text-ink"
-						>
-							{link.label}
-						</a>
-					))}
-				</div>
-
-				<div className="flex items-center gap-2">
-					<a
-						href="#join"
-						className="hidden rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-canvas transition hover:bg-[#23262e] sm:inline-flex"
-					>
-						加入
-					</a>
-					<button
-						type="button"
-						className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-white/45 md:hidden"
-						aria-label={open ? '关闭菜单' : '打开菜单'}
-						aria-expanded={open}
-						aria-controls="mobile-nav"
-						onClick={() => setOpen((value) => !value)}
-					>
-						{open ? <X size={19} /> : <Menu size={19} />}
-					</button>
-				</div>
-			</nav>
-
-			{open && (
-				<div
-					id="mobile-nav"
-					className="glass mx-auto mt-2 max-w-[1400px] rounded-3xl p-3 md:hidden"
+				<motion.span
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-0 rounded-full bg-[rgb(9_14_20/0.55)]"
+					initial={{ opacity: 0 }}
+					animate={{ opacity: barActive ? 1 : 0 }}
+					transition={{ duration: reduced ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+				/>
+				<motion.nav
+					aria-label="主导航"
+					style={glass}
+					className="relative flex w-full items-center justify-between rounded-full border p-1.5"
 				>
-					<div className="flex flex-col">
-						{navLinks.map((link) => (
-							<a
-								key={link.href}
-								href={link.href}
-								onClick={() => setOpen(false)}
-								className="rounded-2xl px-4 py-3 text-[15px] text-ink-soft transition hover:bg-white/45 hover:text-ink"
-							>
-								{link.label}
-							</a>
-						))}
-						<a
-							href="#join"
-							onClick={() => setOpen(false)}
-							className="mt-1 rounded-2xl bg-ink px-4 py-3 text-[15px] font-medium text-canvas"
+					<motion.a
+						layout
+						transition={morph}
+						href="#top"
+						className="flex shrink-0 items-center gap-2 pl-2 pr-1"
+					>
+						<img src="/seatide.svg" alt="" width={24} height={24} className="h-6 w-6" />
+						<span className="text-[14px] font-semibold tracking-tight text-white">SEATiDE</span>
+					</motion.a>
+
+					<motion.span
+						layout
+						transition={morph}
+						aria-hidden="true"
+						className={[
+							'mx-1 hidden h-5 w-px bg-white/12 transition-opacity duration-300 md:block',
+							barActive ? 'opacity-100' : 'opacity-0'
+						].join(' ')}
+					/>
+
+					<motion.div
+						layout
+						transition={morph}
+						inert={!barActive || undefined}
+						aria-hidden={!barActive || undefined}
+						className={[
+							'hidden items-center gap-0.5 transition-opacity duration-300 md:flex',
+							barActive ? 'opacity-100' : 'pointer-events-none opacity-0'
+						].join(' ')}
+					>
+						{navLinks.map((link) => {
+							const isActive = active === link.href.slice(1);
+							return (
+								<a
+									key={link.href}
+									href={link.href}
+									aria-current={isActive ? 'true' : undefined}
+									className={[
+										'relative flex items-center rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors duration-300',
+										isActive
+											? 'text-white'
+											: 'text-white/65 hover:bg-white/5 hover:text-white'
+									].join(' ')}
+								>
+									{isActive ? (
+										<motion.span
+											layoutId="nav-active"
+											transition={slider}
+											className={ACTIVE_PILL}
+											aria-hidden="true"
+										/>
+									) : null}
+									<span className="relative z-10">{link.label}</span>
+								</a>
+							);
+						})}
+					</motion.div>
+
+					<motion.a
+						layout
+						transition={morph}
+						href="#join"
+						aria-current={active === 'join' ? 'true' : undefined}
+						className="tap-scale relative ml-1 inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#14161b] shadow-[0_2px_10px_-4px_rgb(0_0_0/0.45)] hover:scale-[1.03]"
+					>
+						{barActive && active === 'join' ? (
+							<motion.span
+								layoutId="nav-active"
+								transition={slider}
+								className={ACTIVE_PILL}
+								aria-hidden="true"
+							/>
+						) : null}
+						<span className="relative z-10">加入</span>
+					</motion.a>
+
+					{barActive ? (
+						<motion.button
+							layout
+							transition={morph}
+							type="button"
+							className="tap-scale ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 hover:scale-[1.03] md:hidden"
+							aria-label={open ? '关闭菜单' : '打开菜单'}
+							aria-expanded={open}
+							aria-controls="mobile-nav"
+							onClick={() => setOpen((value) => !value)}
 						>
-							加入
-						</a>
-					</div>
+							{open ? <X size={18} /> : <Menu size={18} />}
+						</motion.button>
+					) : null}
+				</motion.nav>
+			</motion.div>
+
+			{open && barActive && (
+				<div className="relative mx-auto mt-2 w-[min(22rem,calc(100vw-1.5rem))] md:hidden">
+					<span
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-0 rounded-[1.6rem] bg-[rgb(9_14_20/0.62)]"
+					/>
+					<Glass
+						id="mobile-nav"
+						interactive={false}
+						tone={0.12}
+						blur={20}
+						className="relative w-full overflow-hidden rounded-[1.6rem] p-1.5"
+					>
+						<div className="flex flex-col">
+							{navLinks.map((link) => {
+								const isActive = active === link.href.slice(1);
+								return (
+									<a
+										key={link.href}
+										href={link.href}
+										aria-current={isActive ? 'true' : undefined}
+										onClick={() => setOpen(false)}
+										className={[
+											'rounded-[1.1rem] px-4 py-3 text-[15px] tap-scale hover:scale-[1.01]',
+											isActive
+												? 'bg-white/10 text-white'
+												: 'text-white/65 hover:bg-white/5 hover:text-white'
+										].join(' ')}
+									>
+										{link.label}
+									</a>
+								);
+							})}
+						</div>
+					</Glass>
 				</div>
 			)}
 		</header>

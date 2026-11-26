@@ -1,9 +1,18 @@
-import type { ElementType, PointerEvent, ReactNode } from 'react';
-import { useRef } from 'react';
+import { motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import type { ReactNode } from 'react';
+import { GlassSheen, useGlassHover, useGlassPresence } from '@/components/glassHover';
 
 type GlassProps = {
-	as?: ElementType;
-	tone?: 'light' | 'deep';
+	as?: 'div' | 'a' | 'button';
+	/** White tone the glass carries at full presence, from 0 (clear) to 1 (opaque). */
+	tone?: number;
+	/** Backdrop blur at full presence, in pixels. */
+	blur?: number;
+	/** Pixels the surface lifts under the pointer; zero keeps it planted. */
+	lift?: number;
+	/** Share the surface grows by under the pointer. */
+	growth?: number;
+	/** Whether the surface lifts and drags a specular spot under the pointer. */
 	interactive?: boolean;
 	className?: string;
 	children?: ReactNode;
@@ -11,52 +20,94 @@ type GlassProps = {
 	href?: string;
 	target?: string;
 	rel?: string;
+	type?: 'button' | 'submit';
 	role?: string;
 	'aria-label'?: string;
+	'aria-expanded'?: boolean;
+	'aria-controls'?: string;
+	'aria-current'?: 'true' | 'page';
 	onClick?: () => void;
 };
 
 /**
- * Liquid-glass surface. `interactive` adds a pointer-tracked specular sheen
- * (driven by --mx/--my). The rect is cached per pointer entry so the move
- * handler never triggers layout.
+ * Liquid-glass surface. Glass, blur, hairline edge and rims are driven by motion values, so the
+ * surface can ramp up smoothly instead of snapping between classes. An interactive surface grows
+ * slightly and drags a specular reflection with the pointer; the transform is skipped for
+ * reduced-motion users.
  */
 export function Glass({
-	as: Tag = 'div',
-	tone = 'light',
-	interactive = false,
+	as = 'div',
+	tone = 0.08,
+	blur = 14,
+	lift = 0,
+	growth = 0.02,
+	interactive = true,
 	className = '',
 	children,
-	...rest
+	id,
+	href,
+	target,
+	rel,
+	type = 'button',
+	role,
+	'aria-label': ariaLabel,
+	'aria-expanded': ariaExpanded,
+	'aria-controls': ariaControls,
+	'aria-current': ariaCurrent,
+	onClick
 }: GlassProps) {
-	const rectRef = useRef<DOMRect | null>(null);
+	const reduced = useReducedMotion();
+	const presence = useMotionValue(1);
+	const hover = useGlassHover({ presence, tone, blur, lift, growth });
+	const still = useGlassPresence({ presence, tone, blur });
+	// `lift` reads downwards; the card raises, so the applied offset is its negative.
+	const raise = useTransform(hover.lift, (value) => -value);
 
-	const handlePointerEnter = (event: PointerEvent<HTMLElement>) => {
-		if (!interactive || event.pointerType !== 'mouse') return;
-		rectRef.current = event.currentTarget.getBoundingClientRect();
-	};
+	const style = interactive
+		? {
+				...hover.style,
+				...(reduced ? {} : { y: raise, scale: hover.scale })
+			}
+		: still;
 
-	const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-		if (!interactive || event.pointerType !== 'mouse') return;
-		const rect = rectRef.current;
-		if (!rect) return;
-		const el = event.currentTarget;
-		el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-		el.style.setProperty('--my', `${event.clientY - rect.top}px`);
-	};
+	const classes = ['relative border', className].filter(Boolean).join(' ');
 
-	const classes = ['glass', tone === 'deep' && 'glass-deep', interactive && 'glass-interactive', className]
-		.filter(Boolean)
-		.join(' ');
-
-	return (
-		<Tag
-			className={classes}
-			onPointerEnter={handlePointerEnter}
-			onPointerMove={handlePointerMove}
-			{...rest}
-		>
+	const surface = (
+		<>
+			{interactive ? <GlassSheen sheen={hover.sheen} /> : null}
 			{children}
-		</Tag>
+		</>
 	);
+
+	const shared = {
+		id,
+		role,
+		className: classes,
+		style,
+		'data-glass': '',
+		'aria-label': ariaLabel,
+		'aria-expanded': ariaExpanded,
+		'aria-controls': ariaControls,
+		'aria-current': ariaCurrent,
+		onClick,
+		...(interactive ? hover.handlers : {})
+	};
+
+	if (as === 'a') {
+		return (
+			<motion.a {...shared} href={href} target={target} rel={rel}>
+				{surface}
+			</motion.a>
+		);
+	}
+
+	if (as === 'button') {
+		return (
+			<motion.button {...shared} type={type}>
+				{surface}
+			</motion.button>
+		);
+	}
+
+	return <motion.div {...shared}>{surface}</motion.div>;
 }

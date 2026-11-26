@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Glass } from '@/components/ui/Glass';
 import { siteLinks } from '@/content/home';
 
 export function Hero() {
@@ -35,28 +36,27 @@ export function Hero() {
 
 	return (
 		<section ref={ref} id="top" className="relative min-h-[100svh] overflow-hidden">
-			<div className="hero-media absolute inset-0" aria-hidden="true">
-				<img
-					src="/img/hero-1280.webp"
-					srcSet="/img/hero-1280.webp 1280w, /img/hero-2560.webp 2560w"
-					sizes="100vw"
-					alt=""
-					width={2560}
-					height={1440}
-					fetchPriority="high"
-					decoding="async"
-					className="h-full w-full object-cover object-[40%_center]"
-				/>
-			</div>
+			<div className="hero-fade pointer-events-none absolute inset-0" aria-hidden="true">
+				<div className="hero-media absolute inset-0">
+					<img
+						src="/img/hero-1280.webp"
+						srcSet="/img/hero-1280.webp 1280w, /img/hero-2560.webp 2560w"
+						sizes="100vw"
+						alt=""
+						width={2560}
+						height={1440}
+						fetchPriority="high"
+						decoding="async"
+						className="h-full w-full object-cover object-[40%_center]"
+					/>
+				</div>
 
-			<div
-				className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(247_245_240/0.9)_0%,rgb(247_245_240/0)_22%,rgb(247_245_240/0)_68%,rgb(247_245_240/0.5)_100%)]"
-				aria-hidden="true"
-			/>
+				<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(8_14_24/0.82)_0%,rgb(8_14_24/0.55)_14%,rgb(8_14_24/0.12)_34%,rgb(11_16_21/0)_58%,rgb(11_16_21/0.28)_100%)]" />
+			</div>
 
 			<div className="relative flex min-h-[100svh] flex-col justify-end px-3 pb-3 pt-24 sm:px-5 sm:pb-5">
 				<div className="mx-auto w-full max-w-[1400px]">
-					<div className="glass rounded-[2rem] p-6 sm:p-8 lg:p-10">
+					<Glass tone={0.1} blur={18} className="rounded-[2rem] p-6 sm:p-8 lg:p-10">
 						<div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
 							<div className="lg:col-span-7">
 								<p
@@ -101,7 +101,7 @@ export function Hero() {
 								</div>
 
 								<div
-									className="hero-in flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/70 pt-4 text-[13px] text-ink-faint"
+									className="hero-in flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/15 pt-4 text-[13px] text-ink-faint"
 									style={{ '--d': '480ms' } as CSSProperties}
 								>
 									<span className="inline-flex items-center gap-2 text-ink-soft">
@@ -122,7 +122,7 @@ export function Hero() {
 								</div>
 							</div>
 						</div>
-					</div>
+					</Glass>
 				</div>
 			</div>
 		</section>

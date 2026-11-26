@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
+import { Glass } from '@/components/ui/Glass';
 import { faqs, siteLinks } from '@/content/home';
 
 export function Faq() {
@@ -24,7 +25,7 @@ export function Faq() {
 
 						return (
 							<Reveal key={faq.question} delay={index * 70}>
-								<div className="glass overflow-hidden rounded-glass">
+								<Glass tone={0.06} blur={12} className="overflow-hidden rounded-glass">
 									<h3>
 										<button
 											type="button"
@@ -32,7 +33,7 @@ export function Faq() {
 											aria-expanded={isOpen}
 											aria-controls={panelId}
 											onClick={() => setOpenIndex(isOpen ? null : index)}
-											className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left transition-colors hover:bg-white/25"
+											className="tap-scale flex w-full items-center justify-between gap-6 px-6 py-5 text-left hover:scale-[1.015] hover:bg-white/5"
 										>
 											<span className="text-[15px] font-medium text-ink sm:text-[16px]">
 												{faq.question}
@@ -58,7 +59,7 @@ export function Faq() {
 											</p>
 										</div>
 									</div>
-								</div>
+								</Glass>
 							</Reveal>
 						);
 					})}

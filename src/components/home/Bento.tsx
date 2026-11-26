@@ -1,4 +1,12 @@
-import { ArrowUpRight, Cpu } from 'lucide-react';
+import {
+	ArrowUpRight,
+	CalendarDays,
+	Cpu,
+	FlaskConical,
+	Gauge,
+	MemoryStick,
+	Wallet
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Counter } from '@/components/motion/Counter';
 import { Reveal } from '@/components/motion/Reveal';
@@ -7,10 +15,15 @@ import { Glass } from '@/components/ui/Glass';
 const labelClass = 'text-[13px] font-medium tracking-[0.01em] text-ink-faint';
 const valueClass = 'font-semibold leading-none tracking-[-0.045em] tabular-nums text-ink';
 
+/** Label sits beside a faint icon, so every tile reads the same way. */
 function CardLabel({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
 	return (
 		<div className={`flex items-center gap-2 ${labelClass}`}>
-			{icon}
+			{icon ? (
+				<span className="text-ink-faint/75" aria-hidden="true">
+					{icon}
+				</span>
+			) : null}
 			<span>{children}</span>
 		</div>
 	);
@@ -19,22 +32,15 @@ function CardLabel({ children, icon }: { children: ReactNode; icon?: ReactNode }
 function Card({
 	delay,
 	className,
-	children,
-	interactive = true,
-	glassClassName = ''
+	children
 }: {
 	delay: number;
 	className: string;
 	children: ReactNode;
-	interactive?: boolean;
-	glassClassName?: string;
 }) {
 	return (
 		<Reveal variant="scale" delay={delay} className={className}>
-			<Glass
-				interactive={interactive}
-				className={`flex h-full flex-col justify-between gap-6 rounded-glass p-6 ${glassClassName}`}
-			>
+			<Glass className="flex h-full flex-col justify-between gap-6 rounded-glass p-6">
 				{children}
 			</Glass>
 		</Reveal>
@@ -43,12 +49,17 @@ function Card({
 
 const ticks = Array.from({ length: 8 }, (_, index) => index);
 
+/** Feather the local glow into the page so the section has no hard seam at either edge. */
+const GLOW_MASK =
+	'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)';
+
 export function Bento() {
 	return (
 		<section id="specs" className="relative overflow-hidden py-[clamp(4.5rem,9vw,8rem)]">
 			<div
 				aria-hidden="true"
-				className="pointer-events-none absolute inset-0 bg-[radial-gradient(30rem_20rem_at_18%_24%,rgb(186_222_232/0.7),transparent_70%),radial-gradient(26rem_18rem_at_86%_42%,rgb(255_225_175/0.62),transparent_72%),radial-gradient(30rem_22rem_at_48%_102%,rgb(210_229_200/0.7),transparent_74%)]"
+				className="pointer-events-none absolute inset-0 bg-[radial-gradient(30rem_20rem_at_18%_24%,rgb(46_112_168/0.32),transparent_70%),radial-gradient(26rem_18rem_at_86%_42%,rgb(158_106_30/0.22),transparent_72%),radial-gradient(30rem_22rem_at_48%_102%,rgb(48_82_158/0.34),transparent_74%)]"
+				style={{ maskImage: GLOW_MASK, WebkitMaskImage: GLOW_MASK }}
 			/>
 			<div className="relative mx-auto w-full max-w-[1200px] px-5">
 				<Reveal className="mb-7 flex flex-wrap items-end justify-between gap-3">
@@ -59,11 +70,8 @@ export function Bento() {
 
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]">
 					{/* CPU 型号 */}
-					<Card
-						delay={0}
-						className="sm:col-span-6 lg:col-span-5 lg:row-span-2"
-					>
-						<CardLabel icon={<Cpu size={15} strokeWidth={1.8} />}>CPU 型号</CardLabel>
+					<Card delay={0} className="sm:col-span-6 lg:col-span-5 lg:row-span-2">
+						<CardLabel icon={<Cpu size={15} strokeWidth={1.7} />}>CPU 型号</CardLabel>
 						<div className="flex flex-col gap-5">
 							<div>
 								<div className="text-[clamp(1rem,1.5vw,1.25rem)] font-medium leading-tight tracking-[-0.02em] text-ink-faint">
@@ -87,7 +95,7 @@ export function Bento() {
 
 					{/* vCPU */}
 					<Card delay={70} className="sm:col-span-3 lg:col-span-3">
-						<CardLabel>vCPU</CardLabel>
+						<CardLabel icon={<Gauge size={15} strokeWidth={1.7} />}>vCPU</CardLabel>
 						<div>
 							<div className={`${valueClass} text-[clamp(2.5rem,4.4vw,3.4rem)]`}>
 								<Counter from={0} to={2} />
@@ -107,7 +115,7 @@ export function Bento() {
 
 					{/* 运行内存 */}
 					<Card delay={140} className="sm:col-span-3 lg:col-span-4">
-						<CardLabel>运行内存</CardLabel>
+						<CardLabel icon={<MemoryStick size={15} strokeWidth={1.7} />}>运行内存</CardLabel>
 						<div>
 							<div className={`${valueClass} text-[clamp(2.5rem,4.4vw,3.4rem)]`}>
 								<Counter from={0} to={8} />
@@ -130,12 +138,8 @@ export function Bento() {
 					</Card>
 
 					{/* 日均消耗 */}
-					<Card
-						delay={210}
-						className="sm:col-span-3 lg:col-span-3"
-						glassClassName="bg-[linear-gradient(145deg,rgb(255_241_214/0.82),rgb(255_250_240/0.55))]"
-					>
-						<CardLabel>日均消耗</CardLabel>
+					<Card delay={210} className="sm:col-span-3 lg:col-span-3">
+						<CardLabel icon={<Wallet size={15} strokeWidth={1.7} />}>日均消耗</CardLabel>
 						<div className={`${valueClass} text-[clamp(2.9rem,5vw,3.9rem)]`}>
 							<span className="mr-0.5 align-baseline text-[0.5em] font-medium text-ink-soft">￥</span>
 							<Counter from={0} to={2} />
@@ -146,7 +150,6 @@ export function Bento() {
 					<Reveal variant="scale" delay={280} className="sm:col-span-3 lg:col-span-4">
 						<Glass
 							as="a"
-							interactive
 							href="https://lab.seatide.net"
 							target="_blank"
 							rel="noreferrer noopener"
@@ -154,14 +157,16 @@ export function Bento() {
 						>
 							<span
 								aria-hidden="true"
-								className="pointer-events-none absolute -bottom-16 -right-12 h-44 w-44 rounded-full border border-white/70"
+								className="pointer-events-none absolute -bottom-16 -right-12 h-44 w-44 rounded-full border border-white/20"
 							/>
 							<span
 								aria-hidden="true"
-								className="pointer-events-none absolute -bottom-8 -right-4 h-28 w-28 rounded-full border border-white/70"
+								className="pointer-events-none absolute -bottom-8 -right-4 h-28 w-28 rounded-full border border-white/20"
 							/>
 							<div className="flex items-start justify-between">
-								<CardLabel>运行平台</CardLabel>
+								<CardLabel icon={<FlaskConical size={15} strokeWidth={1.7} />}>
+									运行平台
+								</CardLabel>
 								<ArrowUpRight
 									size={17}
 									strokeWidth={1.8}
@@ -169,7 +174,10 @@ export function Bento() {
 								/>
 							</div>
 							<div>
-								<div className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold leading-none tracking-[-0.03em] text-ink">
+								<div
+									className="font-recursive-casual font-semibold text-[clamp(1.9rem,3vw,2.5rem)] leading-none tracking-[-0.01em] text-ink"
+									style={{ fontVariationSettings: '"CASL" 1, "wght" 700, "slnt" -8, "MONO" 0' }}
+								>
 									TiLab
 								</div>
 								<div className="mt-2 text-[13px] text-ink-faint">强力驱动</div>
@@ -180,7 +188,7 @@ export function Bento() {
 					{/* 始于 2017 */}
 					<Card delay={350} className="sm:col-span-6 lg:col-span-5">
 						<div className="flex items-start justify-between">
-							<CardLabel>始于</CardLabel>
+							<CardLabel icon={<CalendarDays size={15} strokeWidth={1.7} />}>始于</CardLabel>
 							<img
 								src="/seatide.svg"
 								alt=""
@@ -194,7 +202,7 @@ export function Bento() {
 
 					{/* 照片 */}
 					<Reveal variant="scale" delay={420} className="sm:col-span-6 lg:col-span-7">
-						<div className="group relative h-full min-h-[220px] overflow-hidden rounded-glass border border-white/60 shadow-[0_24px_60px_-30px_rgb(20_30_45/0.35)]">
+						<div className="group relative h-full min-h-[220px] overflow-hidden rounded-glass border border-white/15 shadow-[0_12px_22px_-14px_rgb(0_0_0/0.6),0_40px_54px_-22px_rgb(0_0_0/0.7)]">
 							<img
 								src="/img/tide-pier.webp"
 								alt="面向温带海洋方向的木质栈桥"

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Glass } from '@/components/ui/Glass';
 
 type Variant = 'primary' | 'glass' | 'deep' | 'light' | 'link';
 
@@ -13,18 +14,16 @@ type ButtonProps = {
 };
 
 const base =
-	'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium leading-none transition duration-300 ease-out cursor-pointer select-none';
+	'tap-scale inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium leading-none cursor-pointer select-none';
 
 const variants: Record<Variant, string> = {
+	glass: '',
 	primary:
-		'bg-ink text-canvas shadow-[0_14px_34px_-14px_rgb(20_30_45/0.65)] hover:-translate-y-0.5 hover:bg-[#23262e] active:translate-y-0',
-	glass:
-		'glass glass-interactive text-ink',
-	deep:
-		'border border-white/25 bg-white/10 text-white hover:bg-white/18',
+		'bg-ink text-canvas shadow-[0_14px_34px_-14px_rgb(0_0_0/0.65)] hover:scale-[1.03] hover:bg-white',
+	deep: 'border border-white/25 bg-white/10 text-white hover:scale-[1.03] hover:bg-white/18',
 	light:
-		'bg-white text-ink shadow-[0_14px_34px_-16px_rgb(0_0_0/0.5)] hover:-translate-y-0.5 hover:bg-white/90',
-	link: 'px-0 py-0 text-ink-soft hover:text-ink'
+		'bg-white text-[#14161b] shadow-[0_14px_34px_-16px_rgb(0_0_0/0.5)] hover:scale-[1.03] hover:bg-white/90',
+	link: 'text-ink-soft hover:text-ink'
 };
 
 export function Button({
@@ -36,6 +35,26 @@ export function Button({
 	external,
 	'aria-label': ariaLabel
 }: ButtonProps) {
+	if (variant === 'glass') {
+		return (
+			<Glass
+				as={href ? 'a' : 'button'}
+				href={href}
+				target={external ? '_blank' : undefined}
+				rel={external ? 'noreferrer noopener' : undefined}
+				onClick={onClick}
+				aria-label={ariaLabel}
+				tone={0.14}
+				blur={14}
+				lift={0}
+				growth={0.035}
+				className={`${base} ${className}`}
+			>
+				{children}
+			</Glass>
+		);
+	}
+
 	const classes = `${variant === 'link' ? '' : base} ${variants[variant]} ${className}`;
 
 	if (href) {

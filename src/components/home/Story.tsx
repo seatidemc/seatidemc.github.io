@@ -48,7 +48,7 @@ export function Story() {
 							<Reveal key={entry.year} delay={index * 110} className="relative">
 								<div className="flex items-center gap-3">
 									<span
-										className="h-3 w-3 rounded-full bg-brand ring-4 ring-[#f7f5f0]/70"
+										className="h-3 w-3 rounded-full bg-brand ring-4 ring-canvas/80"
 										aria-hidden="true"
 									/>
 								</div>

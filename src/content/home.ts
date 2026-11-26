@@ -50,7 +50,7 @@ export type Feature = {
 export const features: Feature[] = [
 	{
 		label: '玩家主导',
-		labelClass: 'text-amber-700 bg-amber-500/12',
+		labelClass: 'text-amber-200 bg-amber-400/12',
 		title: '作为一个游戏服务器，核心是“玩得开心”',
 		body: '没有管理组，没有复杂权限体系。玩家是服务器运转的核心，服务器只是联机的媒介。',
 		image: '/img/community.webp',
@@ -60,7 +60,7 @@ export const features: Feature[] = [
 	},
 	{
 		label: '尽情发挥',
-		labelClass: 'text-emerald-700 bg-emerald-600/10',
+		labelClass: 'text-emerald-200 bg-emerald-400/10',
 		title: '无限延伸的地图，提供无尽的创造空间',
 		body: '生存、建筑、交通，任何形式的创造都欢迎。受限于现在的体量，暂时无法稳定承载大型红石电路。',
 		image: '/img/world.webp',
@@ -70,7 +70,7 @@ export const features: Feature[] = [
 	},
 	{
 		label: '高效运转',
-		labelClass: 'text-sky-700 bg-sky-600/10',
+		labelClass: 'text-sky-200 bg-sky-400/10',
 		title: '基于阿里云 ECS 抢占式实例',
 		body: '自 2023 年起以自研平台自动化管理，兼顾成本、性能与网络。',
 		image: '/img/infrastructure.webp',
@@ -110,13 +110,13 @@ export const faqs: FaqEntry[] = [
 export type JoinLink = {
 	label: string;
 	href: string;
+	note: string;
 	primary?: boolean;
 };
 
 export const joinLinks: JoinLink[] = [
-	{ label: '填写白名单问卷', href: 'https://v.wjx.cn/vm/m93QvcR.aspx', primary: true },
-	{ label: '加入 QQ 群', href: 'https://qm.qq.com/q/BiEEaafhFC' },
-	{ label: '控制台', href: 'https://lab.seatide.net' }
+	{ label: '填写白名单问卷', href: 'https://v.wjx.cn/vm/m93QvcR.aspx', note: '大约5分钟', primary: true },
+	{ label: '加入 QQ 群', href: 'https://qm.qq.com/q/BiEEaafhFC', note: '12345' }
 ];
 
 export const siteLinks = {
