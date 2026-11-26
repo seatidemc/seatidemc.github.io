@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { useGlassPresence } from '@/components/glassHover';
@@ -16,14 +16,52 @@ const MORPH = { duration: 0.65, ease: [0.22, 1, 0.36, 1] } as const;
 /** Spring the active pill travels on between nav items. */
 const SLIDER_SPRING = { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 } as const;
 
+/** How long a clicked section keeps the slider before scroll position takes over again. */
+const CLICK_HOLD = 1600;
+
+const PILL_GLASS =
+	'pointer-events-none absolute inset-0 rounded-full border border-white/15 bg-[linear-gradient(180deg,rgb(255_255_255/0.22),rgb(255_255_255/0.1))]';
+
 /** Glass the active nav item carries, moving between items as the section changes. */
-const ACTIVE_PILL =
-	'pointer-events-none absolute inset-0 rounded-full border border-white/15 bg-[linear-gradient(180deg,rgb(255_255_255/0.22),rgb(255_255_255/0.1))] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_2px_10px_-4px_rgb(0_0_0/0.45)]';
+const ACTIVE_PILL = `${PILL_GLASS} shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_2px_10px_-4px_rgb(0_0_0/0.45)]`;
+
+/** The same glass over the white join button. White light disappears on white, so this layer is a
+ *  smoked lens instead: a tint deep enough to read, a gloss across the upper left, a lit rim and a
+ *  hairline edge. The button stays the brightest note in the bar, with the glass visibly on it. */
+const JOIN_PILL =
+	'pointer-events-none absolute inset-0 rounded-full border border-[rgb(9_14_20/0.12)] bg-[linear-gradient(135deg,rgb(255_255_255/0.65)_0%,rgb(255_255_255/0)_45%),linear-gradient(180deg,rgb(9_14_20/0.13),rgb(9_14_20/0.22))] shadow-[inset_0_1px_0_rgb(255_255_255/0.95),inset_0_0_0_1px_rgb(255_255_255/0.45),inset_0_-1px_0_rgb(255_255_255/0.3),inset_0_0_16px_-2px_rgb(255_255_255/0.4),0_1px_3px_rgb(9_14_20/0.16)]';
 
 export function Nav() {
 	const [barActive, setBarActive] = useState(false);
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState('');
+
+	/** Section the scroll position last reported, readable without an extra render. */
+	const scrollActive = useRef('');
+	/** Section a click asked for; it keeps the slider until the page catches up. */
+	const pinned = useRef<string | null>(null);
+	const pinTimer = useRef<number | null>(null);
+
+	const unpin = useCallback(() => {
+		if (pinTimer.current !== null) {
+			window.clearTimeout(pinTimer.current);
+			pinTimer.current = null;
+		}
+		pinned.current = null;
+	}, []);
+
+	/** Answer a click at once, then hand the slider back to scroll position. */
+	const selectSection = (id: string) => {
+		unpin();
+		setActive(id);
+		if (scrollActive.current === id) return;
+		pinned.current = id;
+		pinTimer.current = window.setTimeout(() => {
+			pinTimer.current = null;
+			pinned.current = null;
+			setActive(scrollActive.current);
+		}, CLICK_HOLD);
+	};
 
 	const reduced = useReducedMotion();
 	const presence = useMotionValue(0);
@@ -62,6 +100,16 @@ export function Nav() {
 			const atBottom =
 				window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 16;
 			if (atBottom) current = 'join';
+
+			scrollActive.current = current;
+
+			// A click moves the slider right away. While the page glides to the
+			// clicked section, scroll keeps reporting the section it is passing
+			// through, so stay on the click until the scroll catches up.
+			if (pinned.current !== null) {
+				if (pinned.current !== current) return;
+				unpin();
+			}
 			setActive(current);
 		};
 		const onScroll = () => {
@@ -75,8 +123,29 @@ export function Nav() {
 			window.removeEventListener('scroll', onScroll);
 			window.removeEventListener('resize', onScroll);
 			if (raf) cancelAnimationFrame(raf);
+			unpin();
 		};
-	}, []);
+	}, [unpin]);
+
+	// Scrolling by hand overrides a click in flight: let scroll position win again.
+	useEffect(() => {
+		const release = () => {
+			if (pinned.current !== null) unpin();
+		};
+		const keys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+		const onKey = (event: KeyboardEvent) => {
+			if (keys.includes(event.key)) release();
+		};
+		window.addEventListener('wheel', release, { passive: true });
+		window.addEventListener('pointerdown', release, { passive: true });
+		window.addEventListener('keydown', onKey);
+		return () => {
+			window.removeEventListener('wheel', release);
+			window.removeEventListener('pointerdown', release);
+			window.removeEventListener('keydown', onKey);
+			unpin();
+		};
+	}, [unpin]);
 
 	useEffect(() => {
 		const onKey = (event: KeyboardEvent) => {
@@ -144,6 +213,7 @@ export function Nav() {
 								<a
 									key={link.href}
 									href={link.href}
+									onClick={() => selectSection(link.href.slice(1))}
 									aria-current={isActive ? 'true' : undefined}
 									className={[
 										'relative flex items-center rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors duration-300',
@@ -170,14 +240,15 @@ export function Nav() {
 						layout
 						transition={morph}
 						href="#join"
+						onClick={() => selectSection('join')}
 						aria-current={active === 'join' ? 'true' : undefined}
-						className="tap-scale relative ml-1 inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#14161b] shadow-[0_2px_10px_-4px_rgb(0_0_0/0.45)] hover:scale-[1.03]"
+						className="tap-scale relative ml-1 inline-flex shrink-0 items-center justify-center rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#14161b] shadow-[0_2px_10px_-4px_rgb(0_0_0/0.45)] hover:scale-[1.03]"
 					>
 						{barActive && active === 'join' ? (
 							<motion.span
 								layoutId="nav-active"
 								transition={slider}
-								className={ACTIVE_PILL}
+								className={JOIN_PILL}
 								aria-hidden="true"
 							/>
 						) : null}
@@ -222,7 +293,10 @@ export function Nav() {
 										key={link.href}
 										href={link.href}
 										aria-current={isActive ? 'true' : undefined}
-										onClick={() => setOpen(false)}
+										onClick={() => {
+											selectSection(link.href.slice(1));
+											setOpen(false);
+										}}
 										className={[
 											'rounded-[1.1rem] px-4 py-3 text-[15px] tap-scale hover:scale-[1.01]',
 											isActive
