@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Glass } from '@/components/ui/Glass';
+import { GlassButton } from '@/components/ui/GlassButton';
 
 type Variant = 'primary' | 'glass' | 'deep' | 'light' | 'link';
 
@@ -14,7 +14,7 @@ type ButtonProps = {
 };
 
 const base =
-	'tap-scale inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium leading-none cursor-pointer select-none';
+	'inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium leading-none cursor-pointer select-none';
 
 const variants: Record<Variant, string> = {
 	glass: '',
@@ -37,7 +37,7 @@ export function Button({
 }: ButtonProps) {
 	if (variant === 'glass') {
 		return (
-			<Glass
+			<GlassButton
 				as={href ? 'a' : 'button'}
 				href={href}
 				target={external ? '_blank' : undefined}
@@ -51,11 +51,11 @@ export function Button({
 				className={`${base} ${className}`}
 			>
 				{children}
-			</Glass>
+			</GlassButton>
 		);
 	}
 
-	const classes = `${variant === 'link' ? '' : base} ${variants[variant]} ${className}`;
+	const classes = `${variant === 'link' ? '' : `tap-scale ${base}`} ${variants[variant]} ${className}`;
 
 	if (href) {
 		return (

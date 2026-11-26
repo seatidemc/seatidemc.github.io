@@ -127,9 +127,9 @@ export function TimelineBackdrop({ entries, active }: TimelineBackdropProps) {
 									<div
 										className={[
 											'timeline-tile relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] shadow-[0_24px_60px_-28px_rgb(0_0_0/0.85)]',
-											// The square stops where the mask's top fade ends (17%), so its title
-											// sits in full opacity instead of being wiped out by the section edge.
-											slot.fit === 'square' ? 'aspect-square h-[83%]' : 'h-full w-full'
+											// The square grows as far up as the top fade allows: at 90% its map
+											// still clears the mask, and its bottom settles into the section edge.
+											slot.fit === 'square' ? 'aspect-square h-[90%]' : 'h-full w-full'
 										].join(' ')}
 										style={
 											{

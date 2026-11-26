@@ -137,6 +137,20 @@
 		transition-duration: 0.09s;
 		transition-timing-function: ease-out;
 	}
+
+	/* Press response for a glass control. Its tint, edge and sheen are motion-driven every
+	   frame, so only `scale` is transitioned here and the glass keeps its own timing. */
+	.glass-button {
+		cursor: pointer;
+		user-select: none;
+		transition: scale 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.glass-button:active {
+		scale: 0.96;
+		transition-duration: 0.09s;
+		transition-timing-function: ease-out;
+	}
 }
 
 /* Glass sitting over photography keeps a legible focus ring. */
@@ -435,6 +449,12 @@
 
 	.card-press,
 	.card-press:has(button:active) {
+		transition: none;
+		scale: 1;
+	}
+
+	.glass-button,
+	.glass-button:active {
 		transition: none;
 		scale: 1;
 	}
