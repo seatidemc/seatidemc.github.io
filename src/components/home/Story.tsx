@@ -379,7 +379,7 @@ export function Story() {
 					<div className="story-wall absolute inset-0" data-shown={erasShown ? 'true' : 'false'}>
 						<TimelineBackdrop entries={timeline} active={active} />
 
-						<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(7_10_14/0.96)_0%,rgb(7_10_14/0.86)_45%,rgb(7_10_14/0.76)_100%)] sm:bg-[linear-gradient(90deg,rgb(7_10_14/0.98)_0%,rgb(7_10_14/0.9)_30%,rgb(7_10_14/0.62)_62%,rgb(7_10_14/0.36)_100%)]" />
+						<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(7_10_14/0.8)_0%,rgb(7_10_14/0.4)_28%,rgb(7_10_14/0.12)_58%,transparent_78%)]" />
 						<div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(to_bottom,rgb(11_16_21/0.9),transparent)]" />
 						<div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(to_top,rgb(11_16_21/0.9),transparent)]" />
 					</div>

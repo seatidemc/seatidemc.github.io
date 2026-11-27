@@ -377,11 +377,30 @@
 	transform: scale(1);
 }
 
+/* ---------- Story header ----------
+   The label and the era year sit atop the screenshots, so a soft dark halo keeps the pixel glyphs
+   legible however bright the image behind them is. The plain label can cast a text-shadow; the
+   year cannot (see the odometer below), so it carries a filter instead, tuned to read as the same
+   halo so the swap from label to year does not change the weight of the shadow. */
+.story-header {
+	text-shadow:
+		0 0.06em 0.14em rgb(0 0 0 / 0.55),
+		0 0.12em 0.42em rgb(0 0 0 / 0.45);
+}
+
 /* ---------- Story year odometer ----------
    Only the digits that actually change roll. Moving forward lifts the new digit in from below
    while the old one leaves above; moving back does the reverse. The rest hold perfectly still. */
 .story-year {
 	line-height: 1.1;
+	/*
+	 * Every digit clips its own box and mask below, which would cut an inherited text-shadow into
+	 * visible rectangles at each digit edge. The filter shadows the assembled year as one clean
+	 * outline instead; it also re-renders while the digits roll, since the group is the shadow's
+	 * source. The blur is held below the label's so both halos read the same weight.
+	 */
+	text-shadow: none;
+	filter: drop-shadow(0 0.04em 0.06em rgb(0 0 0 / 0.55)) drop-shadow(0 0.1em 0.22em rgb(0 0 0 / 0.4));
 }
 
 .story-year .year-digit {
