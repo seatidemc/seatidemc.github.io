@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Close, Menu } from 'pixelarticons/react';
-import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { GlassSheen, useGlassHover } from '@/components/glassHover';
 import { Glass } from '@/components/ui/Glass';
 import { navLinks } from '@/content/home';
 
-const sectionIds = [...navLinks.map((link) => link.href.slice(1)), 'join'];
+/** The white join button: the slider's last stop, drawn beside the section links rather than in the list. */
+const JOIN_LINK = { label: '加入', href: '#join' };
+
+/** Every item the slider may rest on, in bar order: the section links, then 加入. */
+const navItems = [...navLinks, JOIN_LINK];
+
+/** Position of 加入 among the slider's targets. */
+const JOIN_INDEX = navLinks.length;
+
+const sectionIds = navItems.map((link) => link.href.slice(1));
 
 /** Scroll distance, in pixels, at which the bar condenses into the capsule. */
 const COMPACT_AT = 24;
@@ -36,19 +45,25 @@ const DRAG_WIDTH = { type: 'spring', stiffness: 520, damping: 42, mass: 0.6 } as
 const PILL_SURFACE =
 	'rounded-full border border-white/15 bg-[linear-gradient(180deg,rgb(255_255_255/0.22),rgb(255_255_255/0.1))] shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_2px_10px_-4px_rgb(0_0_0/0.45)]';
 
+/** The 加入 glass: white light disappears on white, so this layer is a smoked lens instead. A
+ *  tint deep enough to read, a gloss across the upper left, a lit rim and a hairline edge. The
+ *  button stays the brightest note in the bar, with the glass visibly on it. */
+const JOIN_SURFACE =
+	'rounded-full border border-[rgb(9_14_20/0.12)] bg-[linear-gradient(135deg,rgb(255_255_255/0.65)_0%,rgb(255_255_255/0)_45%),linear-gradient(180deg,rgb(9_14_20/0.13),rgb(9_14_20/0.22))] shadow-[inset_0_1px_0_rgb(255_255_255/0.95),inset_0_0_0_1px_rgb(255_255_255/0.45),inset_0_-1px_0_rgb(255_255_255/0.3),inset_0_0_16px_-2px_rgb(255_255_255/0.4),0_1px_3px_rgb(9_14_20/0.16)]';
+
 /** Glass the active nav item carries, moving between items as the section changes. */
 const ACTIVE_PILL = `pointer-events-none absolute inset-0 ${PILL_SURFACE}`;
 
-/** The same glass while it is held: it leaves its item and follows the pointer. */
-const DRAGGED_PILL = `pointer-events-none absolute left-0 top-0 ${PILL_SURFACE}`;
+/** The same glass over the white join button. */
+const JOIN_PILL = `pointer-events-none absolute inset-0 ${JOIN_SURFACE}`;
 
-/** The same glass over the white join button. White light disappears on white, so this layer is a
- *  smoked lens instead: a tint deep enough to read, a gloss across the upper left, a lit rim and a
- *  hairline edge. The button stays the brightest note in the bar, with the glass visibly on it. */
-const JOIN_PILL =
-	'pointer-events-none absolute inset-0 rounded-full border border-[rgb(9_14_20/0.12)] bg-[linear-gradient(135deg,rgb(255_255_255/0.65)_0%,rgb(255_255_255/0)_45%),linear-gradient(180deg,rgb(9_14_20/0.13),rgb(9_14_20/0.22))] shadow-[inset_0_1px_0_rgb(255_255_255/0.95),inset_0_0_0_1px_rgb(255_255_255/0.45),inset_0_-1px_0_rgb(255_255_255/0.3),inset_0_0_16px_-2px_rgb(255_255_255/0.4),0_1px_3px_rgb(9_14_20/0.16)]';
+/** A pill being dragged: laid out in the bar's own coordinates, above the join face. */
+const HELD_PILL = 'pointer-events-none absolute left-0 top-0 z-[1]';
 
-/** One nav item's box in the list, in layout pixels. */
+/** The two surfaces of a held pill; it crossfades between them over 加入's white face. */
+const HELD_SURFACE = 'absolute inset-0';
+
+/** One nav item's box, in the bar's layout pixels. */
 type ItemBox = { left: number; width: number; top: number; height: number };
 
 /** A pill being dragged: where the press began, which item it is over, and the item boxes. */
@@ -60,6 +75,9 @@ type PillDrag = {
 	moved: boolean;
 	index: number;
 	items: ItemBox[];
+	/** Left edge of the first item and right edge of the last, in the bar's layout space. */
+	left: number;
+	right: number;
 };
 
 export function Nav() {
@@ -73,6 +91,10 @@ export function Nav() {
 	/** The list and its items, measured while the active pill is being dragged. */
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+	/** 加入 sits beside the list; the held pill measures it too, so it can travel there. */
+	const joinRef = useRef<HTMLAnchorElement | null>(null);
+	/** The bar itself: the held pill is laid out in its space and passes over every item. */
+	const navRef = useRef<HTMLElement | null>(null);
 	const dragRef = useRef<PillDrag | null>(null);
 	/** Set for the click a drag leaves behind, so the release does not also click its item. */
 	const suppressClick = useRef(false);
@@ -88,6 +110,16 @@ export function Nav() {
 	const dragTop = useMotionValue(0);
 	const dragHeight = useMotionValue(0);
 	const dragScale = useMotionValue(1);
+	/** 加入's box for the current drag, so the held glass can tell when it is on the white face. */
+	const dragJoinLeft = useMotionValue(Number.POSITIVE_INFINITY);
+	const dragJoinWidth = useMotionValue(1);
+	/** Share of the held pill lying over 加入's white face; its glass swaps as it crosses. */
+	const dragJoinMix = useTransform<number, number>(
+		[dragX, dragWidth, dragJoinLeft, dragJoinWidth],
+		([x, width, left, joinWidth]) =>
+			Math.min(Math.max((x + width - left) / joinWidth, 0), 1)
+	);
+	const dragGlassFade = useTransform(dragJoinMix, (value) => 1 - value);
 
 	/** Section the scroll position last reported, readable without an extra render. */
 	const scrollActive = useRef('');
@@ -125,6 +157,9 @@ export function Nav() {
 	const slider = reduced ? { duration: 0 } : SLIDER_SPRING;
 	const pillTransition = reduced ? { duration: 0 } : { ...slider, opacity: PILL_FADE_TRANSITION };
 
+	/** 加入 carries its glass until the pill is held, which then carries it instead. */
+	const holdingJoin = barActive && pill.section === 'join' && dragIndex === null;
+
 	/** Item whose centre lies nearest the pointer, measured along the list. */
 	const nearestItem = (x: number, items: ItemBox[]) => {
 		let nearest = 0;
@@ -139,14 +174,23 @@ export function Nav() {
 		return nearest;
 	};
 
+	/** Record 加入's box for the drag about to run, in the bar's layout space. */
+	const setJoinBox = (items: ItemBox[]) => {
+		const join = items[JOIN_INDEX];
+		dragJoinLeft.set(join ? join.left : Number.POSITIVE_INFINITY);
+		dragJoinWidth.set(join ? join.width : 1);
+	};
+
 	/** A press on the lit item holds its pill, ready to be dragged across the others. */
 	const startPillDrag = (event: ReactPointerEvent<HTMLAnchorElement>, index: number) => {
 		// A new press starts a new interaction; only the click a drag leaves behind is blocked.
 		suppressClick.current = false;
 		if (!barActive || dragRef.current) return;
 		if (event.pointerType === 'mouse' && event.button !== 0) return;
-		if (pill.section !== navLinks[index].href.slice(1)) return;
-		if (!listRef.current) return;
+		if (pill.section !== navItems[index].href.slice(1)) return;
+		const list = listRef.current;
+		// The links are only laid out once the bar condenses; narrower than that there is no slider.
+		if (!list || !list.offsetWidth) return;
 
 		// A press before the last release finished snapping takes the pill back from the snap.
 		dragEpoch.current += 1;
@@ -158,21 +202,40 @@ export function Nav() {
 		}
 
 		// Layout pixels, not screen boxes: the item under the press may be mid-scale, and the pill
-		// should leave at its resting size.
+		// should leave at its resting size. Boxes are measured in the bar's own space, so the pill can
+		// travel from the first link all the way onto 加入 without passing a boundary.
+		const nav = navRef.current;
+		if (!nav) return;
+		const baseLeft = list.offsetLeft;
+		const baseTop = list.offsetTop;
 		const items = itemRefs.current.map((el) => ({
-			left: el?.offsetLeft ?? 0,
+			left: baseLeft + (el?.offsetLeft ?? 0),
 			width: el?.offsetWidth ?? 0,
-			top: el?.offsetTop ?? 0,
+			top: baseTop + (el?.offsetTop ?? 0),
 			height: el?.offsetHeight ?? 0
 		}));
-		const listLeft = listRef.current.getBoundingClientRect().left;
+		// 加入 sits beside the list rather than in it; it is already measured against the bar.
+		const join = joinRef.current;
+		if (join) {
+			items.push({
+				left: join.offsetLeft,
+				width: join.offsetWidth,
+				top: join.offsetTop,
+				height: join.offsetHeight
+			});
+		}
+		// A press that resolves to no measured item has nothing to hold.
+		if (!items[index]) return;
+		const navLeft = nav.getBoundingClientRect().left + nav.clientLeft;
 		dragRef.current = {
 			pointerId: event.pointerId,
 			startX: event.clientX,
-			grab: event.clientX - (listLeft + items[index].left),
+			grab: event.clientX - (navLeft + items[index].left),
 			moved: false,
 			index,
-			items
+			items,
+			left: Math.min(...items.map((item) => item.left)),
+			right: Math.max(...items.map((item) => item.left + item.width))
 		};
 		event.currentTarget.setPointerCapture(event.pointerId);
 	};
@@ -190,6 +253,7 @@ export function Nav() {
 			dragWidth.set(source.width);
 			dragTop.set(source.top);
 			dragHeight.set(source.height);
+			setJoinBox(drag.items);
 			setDragIndex(drag.index);
 			// The item is held at its press scale; the pill leaves at that size and settles open.
 			if (!reduced) {
@@ -198,20 +262,25 @@ export function Nav() {
 			}
 		}
 
-		const list = listRef.current;
-		if (!list) return;
-		const localX = event.clientX - list.getBoundingClientRect().left;
+		const nav = navRef.current;
+		if (!nav) return;
+		const localX = event.clientX - (nav.getBoundingClientRect().left + nav.clientLeft);
 		dragX.set(
 			Math.min(
-				Math.max(localX - drag.grab, 0),
-				Math.max(0, list.clientWidth - dragWidth.get())
+				Math.max(localX - drag.grab, drag.left),
+				Math.max(drag.left, drag.right - dragWidth.get())
 			)
 		);
 
 		const index = nearestItem(localX, drag.items);
 		if (index !== drag.index) {
 			drag.index = index;
-			animate(dragWidth, drag.items[index].width, reduced ? { duration: 0 } : DRAG_WIDTH);
+			const target = drag.items[index];
+			const reshape = reduced ? { duration: 0 } : DRAG_WIDTH;
+			animate(dragWidth, target.width, reshape);
+			// 加入 sits at a slightly different height than the links; follow it as well.
+			animate(dragTop, target.top, reshape);
+			animate(dragHeight, target.height, reshape);
 			setDragIndex(index);
 		}
 	};
@@ -220,7 +289,7 @@ export function Nav() {
 	const finishPillDrag = (index: number, epoch: number) => {
 		// A fresh drag or a cancel took over before the snap landed.
 		if (dragRef.current || epoch !== dragEpoch.current) return;
-		const id = navLinks[index].href.slice(1);
+		const id = navItems[index].href.slice(1);
 		setDragIndex(null);
 		// Move the glass in the same commit the dragged pill leaves, so the handoff has no gap.
 		setPill({ section: id, shown: true, fresh: false });
@@ -229,7 +298,7 @@ export function Nav() {
 			behavior: reduced ? 'auto' : 'smooth',
 			block: 'start'
 		});
-		const { href } = navLinks[index];
+		const { href } = navItems[index];
 		if (window.location.hash !== href) window.history.pushState(null, '', href);
 	};
 
@@ -252,18 +321,22 @@ export function Nav() {
 
 		const index = drag.index;
 		const epoch = dragEpoch.current;
+		const item = drag.items[index];
 		if (reduced) {
 			finishPillDrag(index, epoch);
 			return;
 		}
-		const item = drag.items[index];
 		const snapX = animate(dragX, item.left, DRAG_SNAP);
 		const snapWidth = animate(dragWidth, item.width, DRAG_SNAP);
+		const snapTop = animate(dragTop, item.top, DRAG_SNAP);
+		const snapHeight = animate(dragHeight, item.height, DRAG_SNAP);
 		settleRef.current = () => {
 			snapX.stop();
 			snapWidth.stop();
+			snapTop.stop();
+			snapHeight.stop();
 		};
-		void Promise.all([snapX, snapWidth]).then(() => {
+		void Promise.all([snapX, snapWidth, snapTop, snapHeight]).then(() => {
 			settleRef.current = null;
 			finishPillDrag(index, epoch);
 		});
@@ -424,6 +497,7 @@ export function Nav() {
 					transition={{ duration: reduced ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
 				/>
 				<motion.nav
+					ref={navRef}
 					aria-label="主导航"
 					style={glass.style}
 					{...glass.handlers}
@@ -436,6 +510,32 @@ export function Nav() {
 					>
 						<GlassSheen sheen={glass.sheen} />
 					</motion.span>
+
+					{/* The held pill lives on the bar itself, not in the list, so it can travel the whole
+					    row: above 加入's white face, under every item's label. */}
+					{dragIndex !== null ? (
+						<motion.span
+							aria-hidden="true"
+							style={{
+								x: dragX,
+								width: dragWidth,
+								top: dragTop,
+								height: dragHeight,
+								scale: dragScale
+							}}
+							className={HELD_PILL}
+						>
+							{/* The glass swaps as the pill crosses onto 加入: white light would vanish on white. */}
+							<motion.span
+								style={{ opacity: dragGlassFade }}
+								className={`${HELD_SURFACE} ${PILL_SURFACE}`}
+							/>
+							<motion.span
+								style={{ opacity: dragJoinMix }}
+								className={`${HELD_SURFACE} ${JOIN_SURFACE}`}
+							/>
+						</motion.span>
+					) : null}
 
 					<motion.a
 						layout
@@ -464,24 +564,12 @@ export function Nav() {
 						inert={!barActive || undefined}
 						aria-hidden={!barActive || undefined}
 						className={[
-							'relative hidden items-center gap-0.5 transition-opacity duration-300 md:flex',
+							// Its own layer above the held pill, so labels always read over the glass.
+							'relative z-[2] hidden items-center gap-0.5 transition-opacity duration-300 md:flex',
 							barActive ? 'opacity-100' : 'pointer-events-none opacity-0',
 							dragIndex !== null ? 'select-none' : ''
 						].join(' ')}
 					>
-						{dragIndex !== null ? (
-							<motion.span
-								aria-hidden="true"
-								style={{
-									x: dragX,
-									width: dragWidth,
-									top: dragTop,
-									height: dragHeight,
-									scale: dragScale
-								}}
-								className={DRAGGED_PILL}
-							/>
-						) : null}
 						{navLinks.map((link, index) => {
 							const id = link.href.slice(1);
 							const isActive = active === id;
@@ -541,12 +629,35 @@ export function Nav() {
 					<motion.a
 						layout
 						transition={morph}
-						href="#join"
-						onClick={() => selectSection('join')}
+						ref={joinRef}
+						href={JOIN_LINK.href}
+						// The white button is the slider's last stop, so it holds and drags like a link.
+						draggable={false}
+						onPointerDown={(event) => startPillDrag(event, JOIN_INDEX)}
+						onPointerMove={movePillDrag}
+						onPointerUp={endPillDrag}
+						onPointerCancel={(event) => cancelPillDrag(event.pointerId)}
+						onLostPointerCapture={(event) => cancelPillDrag(event.pointerId)}
+						onClick={(event) => {
+							if (suppressClick.current) {
+								event.preventDefault();
+								return;
+							}
+							selectSection('join');
+						}}
 						aria-current={active === 'join' ? 'true' : undefined}
-						className="tap-scale relative ml-1 inline-flex shrink-0 items-center justify-center rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#14161b] shadow-[0_2px_10px_-4px_rgb(0_0_0/0.45)] hover:scale-[1.03]"
+						className={[
+							'tap-scale relative ml-1 inline-flex shrink-0 items-center justify-center rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#14161b] shadow-[0_2px_10px_-4px_rgb(0_0_0/0.45)]',
+							dragIndex !== null
+								? 'cursor-grabbing'
+								: holdingJoin
+									? 'cursor-grab active:cursor-grabbing touch-pan-y'
+									// No hover scale while the pill is held: the transform would lift the
+									// button and its label out of the layer the pill passes under.
+									: 'hover:scale-[1.03]'
+						].join(' ')}
 					>
-						{barActive && pill.section === 'join' ? (
+						{holdingJoin ? (
 							<motion.span
 								layoutId="nav-active"
 								initial={pill.fresh ? { opacity: 0 } : false}
@@ -556,7 +667,7 @@ export function Nav() {
 								aria-hidden="true"
 							/>
 						) : null}
-						<span className="relative z-10">加入</span>
+						<span className="relative z-10">{JOIN_LINK.label}</span>
 					</motion.a>
 
 					{barActive ? (
