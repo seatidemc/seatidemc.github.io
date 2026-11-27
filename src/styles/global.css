@@ -107,6 +107,21 @@
 		font-family: 'Recursive Casual', 'Inter', sans-serif;
 		font-synthesis: none;
 	}
+
+	/*
+	 * Pixel heading face. The glyphs are 16×16 bitmaps, so they only stay crisp at whole multiples
+	 * of 16px; the caller should pick such a size and keep tracking at 0.
+	 */
+	.font-minecraft-sc {
+		font-family: 'Minecraft SC', 'Inter', sans-serif;
+		font-weight: 400;
+		font-synthesis: none;
+		font-feature-settings: normal;
+		font-variant-ligatures: none;
+		letter-spacing: 0;
+		-webkit-font-smoothing: none;
+		text-rendering: geometricPrecision;
+	}
 }
 
 @layer utilities {

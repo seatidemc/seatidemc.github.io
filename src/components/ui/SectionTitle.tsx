@@ -122,7 +122,8 @@ export function SectionTitle({
 		<h2
 			ref={ref}
 			className={[
-				'relative text-6xl font-semibold tracking-[-0.02em] text-ink',
+				// Pixel bitmaps scale cleanly only at whole multiples of 16px: 32px on phones, 64px up.
+				'font-minecraft-sc relative text-[2rem] leading-[1.1] text-ink sm:text-[4rem]',
 				ALIGN[align],
 				className
 			]

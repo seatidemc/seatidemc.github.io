@@ -15,3 +15,14 @@
 	font-display: swap;
 	src: url('./fonts/recursive/recursive-casual-latin.woff2') format('woff2');
 }
+
+/* Minecraft SC — 16×16 pixel glyphs (CJK + latin), from GNU Unifont, SIL OFL 1.1.
+   License and build notes: ./fonts/minecraft-sc/NOTICE.md */
+@font-face {
+	font-family: 'Minecraft SC';
+	font-style: normal;
+	font-weight: 400;
+	/* The pixel face has very different metrics; keep the fallback visible rather than flash a jump. */
+	font-display: block;
+	src: url('./fonts/minecraft-sc/MinecraftSC-Regular.woff2') format('woff2');
+}
