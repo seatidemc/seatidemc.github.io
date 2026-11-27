@@ -11,13 +11,13 @@ export function Faq() {
 	return (
 		<section id="faq" className="py-[clamp(4.5rem,9vw,8rem)]">
 			<div className="mx-auto w-full max-w-[900px] px-5">
-				<Reveal>
-					<h2 className="text-[clamp(1.6rem,3vw,2.15rem)] font-semibold tracking-[-0.02em] text-ink">
+				<Reveal className="mt-8 mb-12">
+					<h2 className="text-center text-4xl font-semibold tracking-[-0.02em] text-ink">
 						常见问题
 					</h2>
 				</Reveal>
 
-				<div className="mt-7 flex flex-col gap-3">
+				<div className="flex flex-col gap-3">
 					{faqs.map((faq, index) => {
 						const isOpen = openIndex === index;
 						const buttonId = `${baseId}-q-${index}`;

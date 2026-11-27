@@ -18,7 +18,6 @@ const rootRoute = createRootRoute({
 		<>
 			<Outlet />
 			<Footer />
-			{/* <TanStackRouterDevtools /> */}
 		</>
 	)
 });

@@ -6,8 +6,8 @@ export function Features() {
 	return (
 		<section id="world" className="py-[clamp(4.5rem,9vw,8rem)]">
 			<div className="mx-auto w-full max-w-[1200px] px-5">
-				<Reveal className="mb-7">
-					<h2 className="text-[clamp(1.6rem,3vw,2.15rem)] font-semibold tracking-[-0.02em] text-ink">
+				<Reveal className="mt-8 mb-12">
+					<h2 className="text-center text-4xl font-semibold tracking-[-0.02em] text-ink">
 						玩法
 					</h2>
 				</Reveal>

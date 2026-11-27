@@ -62,7 +62,7 @@ function TimelineStatement({ entry }: { entry: TimelineEntry | null }) {
 			aria-hidden="true"
 			className="pointer-events-none mb-[clamp(2.5rem,5vw,4rem)] hidden px-4 xl:block"
 		>
-			<p className="relative mx-auto max-w-[52ch] text-center text-[clamp(1.6rem,2.9vw,2.8rem)] font-medium leading-[1.5] tracking-[-0.01em] text-white">
+			<p className="relative mx-auto max-w-[52ch] text-center text-4xl font-medium leading-[1.5] tracking-[-0.01em] text-white">
 				{entry ? (
 					<>
 						{/* An invisible copy of the whole story holds the final height, so typing never

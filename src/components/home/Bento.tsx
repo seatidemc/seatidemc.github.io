@@ -187,8 +187,8 @@ export function Bento() {
 				style={{ maskImage: GLOW_MASK, WebkitMaskImage: GLOW_MASK }}
 			/>
 			<div className="relative mx-auto w-full max-w-[1200px] px-5">
-				<Reveal className="mb-7 flex flex-wrap items-end justify-between gap-3">
-					<h2 className="text-[clamp(1.6rem,3vw,2.15rem)] font-semibold tracking-[-0.02em] text-ink">
+				<Reveal className="mt-8 mb-12 flex flex-wrap items-end justify-center gap-3">
+					<h2 className="text-center text-4xl font-semibold tracking-[-0.02em] text-ink">
 						服务器配置
 					</h2>
 				</Reveal>
