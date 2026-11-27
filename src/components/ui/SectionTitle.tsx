@@ -56,7 +56,7 @@ type TitleIconProps = {
  * a soft glow of that colour. It rides just past the typed characters rather than sitting in the
  * layout copy, so the heading never reflows while typing.
  */
-function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
+export function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
 	return (
 		<Icon
 			shapeRendering="crispEdges"
@@ -172,7 +172,6 @@ export function SectionTitle({
 		<h2
 			ref={ref}
 			className={[
-				// Pixel bitmaps scale cleanly only at whole multiples of 16px: 32px on phones, 64px up.
 				'font-minecraft-sc relative text-[2rem] leading-[1.1] text-ink sm:text-[4rem]',
 				ALIGN[align],
 				className
