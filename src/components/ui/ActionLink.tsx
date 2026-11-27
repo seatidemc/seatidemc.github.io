@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'pixelarticons/react';
 import { GlassButton } from '@/components/ui/GlassButton';
 
 export type ActionLinkProps = {
@@ -25,7 +25,7 @@ export function ActionLink({
 	glass = false,
 	className = ''
 }: ActionLinkProps) {
-	const Arrow = external ? ArrowUpRight : ArrowRight;
+	const Arrow = external ? ExternalLink : ArrowRight;
 	const row = 'group flex w-full items-center justify-between gap-6 rounded-[1.4rem] text-left';
 
 	const body = (
@@ -43,8 +43,9 @@ export function ActionLink({
 				) : null}
 			</span>
 			<Arrow
-				size={20}
-				strokeWidth={2}
+				width={20}
+				height={20}
+				shapeRendering="crispEdges"
 				className={`shrink-0 transition-transform duration-300 ${
 					external
 						? 'group-hover:-translate-y-0.5 group-hover:translate-x-0.5'

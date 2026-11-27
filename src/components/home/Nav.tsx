@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Close, Menu } from 'pixelarticons/react';
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { GlassSheen, useGlassHover } from '@/components/glassHover';
 import { Glass } from '@/components/ui/Glass';
@@ -570,7 +570,11 @@ export function Nav() {
 							aria-controls="mobile-nav"
 							onClick={() => setOpen((value) => !value)}
 						>
-							{open ? <X size={18} /> : <Menu size={18} />}
+							{open ? (
+								<Close width={18} height={18} shapeRendering="crispEdges" />
+							) : (
+								<Menu width={18} height={18} shapeRendering="crispEdges" />
+							)}
 						</motion.button>
 					) : null}
 				</motion.nav>

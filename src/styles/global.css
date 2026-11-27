@@ -36,6 +36,8 @@
 		background: transparent;
 		color: var(--color-ink);
 		font-family: var(--font-sans);
+		font-variant-numeric: proportional-nums;
+		font-feature-settings: 'tnum' 0;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 		font-synthesis-weight: none;
@@ -256,11 +258,41 @@
 	animation: pulse-dot 3.2s ease-in-out infinite;
 }
 
-/* A node under the pointer throws a brighter warm halo, so the hovered entry reads from the rail. */
-.node-glow {
-	filter: drop-shadow(0 0 3px rgb(255 200 80 / 0.95)) drop-shadow(0 0 10px rgb(255 181 38 / 0.7))
-		drop-shadow(0 0 22px rgb(232 161 42 / 0.42));
+/* A section title's trailing icon breathes from dim to white and back. */
+.title-icon-pulse {
+	animation: title-icon-pulse 2.4s ease-in-out infinite;
 }
+
+@keyframes title-icon-pulse {
+	0%,
+	100% {
+		color: var(--color-ink-faint);
+	}
+	50% {
+		color: #fff;
+	}
+}
+
+/* Once the title is typed, its icon snaps on in hard pixel steps: white, end colour, white, end. */
+.title-icon-end {
+	animation: title-icon-end 0.32s steps(1, end) forwards;
+}
+
+@keyframes title-icon-end {
+	0% {
+		color: #fff;
+	}
+	33% {
+		color: var(--title-icon-end, #fff);
+	}
+	66% {
+		color: #fff;
+	}
+	100% {
+		color: var(--title-icon-end, #fff);
+	}
+}
+
 
 /* ---------- Scroll reveal ---------- */
 [data-reveal] {
@@ -301,68 +333,6 @@
 
 [data-reveal='clip'][data-visible='true'] img {
 	transform: scale(1);
-}
-
-.rail {
-	transform: scaleX(0);
-	transform-origin: left center;
-	transition: transform 1.05s var(--ease-soft);
-}
-
-/* The dotted run past "now" draws on after the present entry settles, then keeps drifting
-   forward so the timeline never quite comes to rest. */
-.rail-future {
-	transform: scaleX(0);
-	transform-origin: left center;
-	transition: transform 0.9s var(--ease-soft) 0.65s;
-}
-
-/* Every horizontal segment draws out from the dot of the entry it hangs from. */
-[data-reveal][data-visible='true'] .rail,
-[data-reveal][data-visible='true'] .rail-future {
-	transform: scaleX(1);
-}
-
-.rail-dots-x,
-.rail-dots-y {
-	background-image: radial-gradient(circle, rgb(237 241 245 / 0.4) 1.1px, transparent 1.6px);
-}
-
-.rail-dots-x {
-	background-size: 9px 6px;
-	background-repeat: repeat-x;
-	background-position: 0 center;
-	animation: rail-dots-drift-x 9s linear infinite;
-}
-
-.rail-dots-y {
-	background-size: 6px 9px;
-	background-repeat: repeat-y;
-	background-position: center 0;
-	animation: rail-dots-drift-y 9s linear infinite;
-}
-
-@keyframes rail-dots-drift-x {
-	to {
-		background-position-x: 9px;
-	}
-}
-
-@keyframes rail-dots-drift-y {
-	to {
-		background-position-y: 9px;
-	}
-}
-
-.rail-y {
-	transform: scaleY(0);
-	transform-origin: center top;
-	transition: transform 0.8s var(--ease-soft);
-}
-
-/* A segment strung between two mobile timeline nodes grows with the entry it hangs from. */
-[data-reveal][data-visible='true'] .rail-y {
-	transform: scaleY(1);
 }
 
 /* ---------- Story wallpaper ----------
@@ -418,16 +388,6 @@
 		transition: none !important;
 	}
 
-	.rail,
-	.rail-y,
-	.rail-future,
-	.rail-dots-x,
-	.rail-dots-y {
-		transform: none !important;
-		transition: none !important;
-		animation: none !important;
-	}
-
 	.hero-media {
 		transform: none !important;
 	}
@@ -439,6 +399,14 @@
 	}
 
 	.pulse-dot {
+		animation: none;
+	}
+
+	.title-icon-pulse {
+		animation: none;
+	}
+
+	.title-icon-end {
 		animation: none;
 	}
 

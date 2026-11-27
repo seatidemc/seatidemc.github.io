@@ -56,7 +56,7 @@ export function Hero() {
 				<div className="mx-auto w-full max-w-[1400px]">
 					<div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-14">
 						<div className="lg:col-span-7">
-							<h1 className="text-[clamp(2.6rem,6vw,5.4rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-ink">
+							<h1 className="text-[clamp(2.6rem,6vw,5.4rem)] font-semibold leading-[1.16] tracking-[-0.035em] text-ink">
 								<span className="hero-line">
 									<span style={{ '--d': '80ms' } as CSSProperties}>高效运行的</span>
 								</span>

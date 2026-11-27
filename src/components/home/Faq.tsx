@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus } from 'pixelarticons/react';
 import { Reveal } from '@/components/motion/Reveal';
 import { Glass } from '@/components/ui/Glass';
 import { faqs, siteLinks } from '@/content/home';
@@ -39,8 +39,9 @@ export function Faq() {
 												{faq.question}
 											</span>
 											<Plus
-												size={18}
-												strokeWidth={1.8}
+												width={18}
+												height={18}
+												shapeRendering="crispEdges"
 												aria-hidden="true"
 												className={`shrink-0 text-ink-faint transition-transform duration-300 ease-out ${isOpen ? 'rotate-45' : ''}`}
 											/>
