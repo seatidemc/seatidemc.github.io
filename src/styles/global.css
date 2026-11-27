@@ -1,17 +1,590 @@
 @import 'tailwindcss';
 @import './font.css';
 
-html {
-	scroll-behavior: smooth;
+@theme {
+	--font-sans:
+		'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui,
+		-apple-system, sans-serif;
+
+	--color-canvas: #0b1015;
+	--color-canvas-deep: #070a0e;
+	--color-ink: #edf1f5;
+	--color-ink-soft: #b7c0ca;
+	--color-ink-faint: #8b95a1;
+	--color-brand: #e8a12a;
+	--color-brand-bright: #ffb526;
+	--color-brand-soft: #5a4316;
+	--color-sea: #7fb2c4;
+
+	--radius-glass: 1.5rem;
+	--radius-panel: 2rem;
+
+	--ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body {
-	@apply m-0;
-	font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Ubuntu', 'PingFang SC', '微软雅黑', 'Microsoft YaHei', sans-serif;
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
+@layer base {
+	html {
+		color-scheme: dark;
+		background-color: var(--color-canvas);
+		overflow-x: clip;
+		scroll-behavior: smooth;
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		margin: 0;
+		background: transparent;
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-variant-numeric: proportional-nums;
+		font-feature-settings: 'tnum' 0;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		font-synthesis-weight: none;
+	}
+
+	body::before {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		background:
+			radial-gradient(60rem 44rem at 6% -8%, rgb(36 92 148 / 0.44), transparent 62%),
+			radial-gradient(52rem 38rem at 102% 2%, rgb(112 78 30 / 0.28), transparent 64%),
+			radial-gradient(70rem 52rem at 48% 108%, rgb(38 66 136 / 0.42), transparent 68%);
+	}
+
+	body::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		z-index: 50;
+		pointer-events: none;
+		opacity: 0.028;
+		mix-blend-mode: screen;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+		background-size: 180px 180px;
+	}
+
+	::selection {
+		background: var(--color-brand);
+		color: #14161b;
+	}
+
+	:focus-visible {
+		outline: 2px solid #ffc75e;
+		outline-offset: 3px;
+		border-radius: 6px;
+	}
+
+	section[id] {
+		scroll-margin-top: 96px;
+	}
+
+	img {
+		-webkit-user-drag: none;
+	}
 }
 
-code {
-	font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+@layer components {
+	/* ---------- Chips & links ---------- */
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.25rem 0.7rem;
+		border-radius: 999px;
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		letter-spacing: 0.01em;
+		background: rgb(255 255 255 / 0.06);
+		border: 1px solid rgb(255 255 255 / 0.1);
+	}
+
+	/* Brand wordmark face; the caller pins the axes it wants. */
+	.font-recursive-casual {
+		font-family: 'Recursive Casual', 'Inter', sans-serif;
+		font-synthesis: none;
+	}
+
+	/*
+	 * Pixel heading face. The glyphs are 16×16 bitmaps, so they only stay crisp at whole multiples
+	 * of 16px; the caller should pick such a size and keep tracking at 0.
+	 */
+	.font-minecraft-sc {
+		font-family: 'Minecraft SC', 'Inter', sans-serif;
+		font-weight: 400;
+		font-synthesis: none;
+		font-feature-settings: normal;
+		font-variant-ligatures: none;
+		letter-spacing: 0;
+		-webkit-font-smoothing: none;
+		text-rendering: geometricPrecision;
+	}
+}
+
+@layer utilities {
+	/* A light scale bounce on press: quick dip in, spring back out. */
+	.tap-scale {
+		transition:
+			scale 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+			translate 0.3s var(--ease-soft),
+			background-color 0.3s ease,
+			border-color 0.3s ease,
+			color 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+
+	.tap-scale:active {
+		scale: 0.96;
+		transition-duration: 0.09s;
+		transition-timing-function: ease-out;
+	}
+
+	/* Press feedback for a whole surface whose header button owns the interaction:
+	   the card dips as one piece instead of shrinking the content inside it. Only scale
+	   transitions, so motion-driven glass shading keeps its own timing. */
+	.card-press {
+		transition: scale 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.card-press:has(button:active) {
+		scale: 0.97;
+		transition-duration: 0.09s;
+		transition-timing-function: ease-out;
+	}
+
+	/* Press response for a glass control. Its tint, edge and sheen are motion-driven every
+	   frame, so only `scale` is transitioned here and the glass keeps its own timing. */
+	.glass-button {
+		cursor: pointer;
+		user-select: none;
+		transition: scale 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+
+	.glass-button:active {
+		scale: 0.96;
+		transition-duration: 0.09s;
+		transition-timing-function: ease-out;
+	}
+}
+
+/* Glass sitting over photography keeps a legible focus ring. */
+.glass-dark:focus-visible,
+.glass-dark :focus-visible {
+	outline-color: #ffd666;
+}
+
+/* Without backdrop sampling, the tint alone would leave the surface too thin. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	[data-glass] {
+		background-color: rgb(17 23 30 / 0.92) !important;
+	}
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	[data-glass] {
+		-webkit-backdrop-filter: none !important;
+		backdrop-filter: none !important;
+		background-color: rgb(17 23 30 / 0.95) !important;
+	}
+}
+
+/* ---------- Hero load-in ---------- */
+@keyframes hero-media-in {
+	from {
+		opacity: 0;
+		transform: scale(1.08);
+		filter: blur(10px);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+		filter: blur(0);
+	}
+}
+
+@keyframes line-up {
+	from {
+		transform: translateY(112%);
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes pulse-dot {
+	0%,
+	100% {
+		opacity: 1;
+		box-shadow: 0 0 0 0 rgb(232 161 42 / 0.35);
+	}
+	50% {
+		opacity: 0.75;
+		box-shadow: 0 0 0 6px rgb(232 161 42 / 0);
+	}
+}
+
+.hero-media {
+	transform: translate3d(0, calc(var(--scroll, 0px) * 0.12), 0) scale(1.06);
+	will-change: transform;
+}
+
+/* The banner dissolves into the page background, so the next section continues it. */
+.hero-fade {
+	-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+	mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+}
+
+.hero-media img {
+	animation: hero-media-in 1.6s var(--ease-soft) both;
+}
+
+.hero-line {
+	display: block;
+	overflow: hidden;
+	padding-bottom: 0.06em;
+}
+
+.hero-line > span {
+	display: block;
+	animation: line-up 1.05s var(--ease-soft) both;
+	animation-delay: var(--d, 0ms);
+}
+
+.hero-in {
+	animation: fade-up 0.9s var(--ease-soft) both;
+	animation-delay: var(--d, 0ms);
+}
+
+.pulse-dot {
+	animation: pulse-dot 3.2s ease-in-out infinite;
+}
+
+/* A section title's trailing icon breathes from dim to white and back. */
+.title-icon-pulse {
+	animation: title-icon-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes title-icon-pulse {
+	0%,
+	100% {
+		color: var(--color-ink-faint);
+	}
+	50% {
+		color: #fff;
+	}
+}
+
+/* Once the title is typed, its icon snaps on in hard pixel steps: white, end colour, white, end. */
+.title-icon-end {
+	animation: title-icon-end 0.32s steps(1, end) forwards;
+}
+
+@keyframes title-icon-end {
+	0% {
+		color: #fff;
+	}
+	33% {
+		color: var(--title-icon-end, #fff);
+	}
+	66% {
+		color: #fff;
+	}
+	100% {
+		color: var(--title-icon-end, #fff);
+	}
+}
+
+
+/* ---------- Scroll reveal ---------- */
+[data-reveal] {
+	opacity: 0;
+	transform: translate3d(var(--rv-x, 0), var(--rv-y, 16px), 0) scale(var(--rv-scale, 1));
+	filter: blur(var(--rv-blur, 0px));
+	transition:
+		opacity var(--rv-duration, 0.7s) var(--ease-soft) var(--rv-delay, 0ms),
+		transform var(--rv-duration, 0.7s) var(--ease-soft) var(--rv-delay, 0ms),
+		filter var(--rv-duration, 0.7s) var(--ease-soft) var(--rv-delay, 0ms);
+}
+
+[data-reveal][data-visible='true'] {
+	opacity: 1;
+	transform: translate3d(0, 0, 0) scale(1);
+	filter: blur(0);
+}
+
+[data-reveal='clip'] {
+	opacity: 1;
+	transform: none;
+	filter: none;
+}
+
+[data-reveal='clip'] .reveal-clip {
+	clip-path: inset(0 0 100% 0 round var(--rv-radius, 0px));
+	transition: clip-path var(--rv-duration, 1s) var(--ease-soft) var(--rv-delay, 0ms);
+}
+
+[data-reveal='clip'][data-visible='true'] .reveal-clip {
+	clip-path: inset(0 0 0 0 round var(--rv-radius, 0px));
+}
+
+[data-reveal='clip'] img {
+	transform: scale(1.06);
+	transition: transform 1.4s var(--ease-soft) var(--rv-delay, 0ms);
+}
+
+[data-reveal='clip'][data-visible='true'] img {
+	transform: scale(1);
+}
+
+/* ---------- Story year odometer ----------
+   Only the digits that actually change roll. Moving forward lifts the new digit in from below
+   while the old one leaves above; moving back does the reverse. The rest hold perfectly still. */
+.story-year {
+	font-feature-settings: 'tnum' 1;
+	line-height: 1.1;
+}
+
+.story-year .year-digit {
+	position: relative;
+	display: inline-block;
+	overflow: hidden;
+	line-height: 1.1;
+}
+
+.year-digit-live,
+.year-digit-ghost {
+	display: block;
+	line-height: inherit;
+	white-space: pre;
+}
+
+.year-digit-ghost {
+	position: absolute;
+	inset: 0;
+}
+
+.year-digit[data-roll='true'] .year-digit-live {
+	animation: year-roll-in-down 0.52s var(--ease-soft) both;
+}
+
+.year-digit[data-roll='true'] .year-digit-ghost {
+	animation: year-roll-out-down 0.52s var(--ease-soft) both;
+}
+
+.story-year[data-dir='up'] .year-digit[data-roll='true'] .year-digit-live {
+	animation-name: year-roll-in-up;
+}
+
+.story-year[data-dir='up'] .year-digit[data-roll='true'] .year-digit-ghost {
+	animation-name: year-roll-out-up;
+}
+
+@keyframes year-roll-in-down {
+	from {
+		opacity: 0;
+		transform: translateY(72%);
+		filter: blur(0.12em);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+@keyframes year-roll-out-down {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-72%);
+		filter: blur(0.12em);
+	}
+}
+
+@keyframes year-roll-in-up {
+	from {
+		opacity: 0;
+		transform: translateY(-72%);
+		filter: blur(0.12em);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+@keyframes year-roll-out-up {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(72%);
+		filter: blur(0.12em);
+	}
+}
+
+/* The era's title and body settle in together whenever the active year changes. */
+.story-era-copy {
+	animation: era-copy-in 0.5s var(--ease-soft) both;
+}
+
+@keyframes era-copy-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+		filter: blur(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+/* ---------- Story wallpaper ----------
+   Screenshots hang still in the section until their era is hovered. The entering tile rises and
+   clears, the leaving one drops away sooner so the two eras do not sit on top of each other. */
+.timeline-tile {
+	opacity: 0;
+	transform: translate3d(0, 14px, 0) scale(1.035);
+	filter: blur(6px);
+	transition:
+		opacity 0.6s var(--ease-soft) var(--tile-enter-delay, 0ms),
+		transform 0.6s var(--ease-soft) var(--tile-enter-delay, 0ms),
+		filter 0.6s var(--ease-soft) var(--tile-enter-delay, 0ms);
+	will-change: opacity, transform;
+}
+
+.timeline-wall[data-shown='false'] .timeline-tile {
+	opacity: 0;
+	transform: translate3d(0, 14px, 0) scale(1.035);
+	filter: blur(6px);
+	transition-duration: 0.15s;
+	transition-timing-function: ease-in;
+	transition-delay: var(--tile-exit-delay, 0ms);
+}
+
+.timeline-wall[data-shown='true'] .timeline-tile {
+	opacity: 1;
+	transform: translate3d(0, 0, 0) scale(1);
+	filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	[data-reveal],
+	[data-reveal='clip'] {
+		opacity: 1 !important;
+		transform: none !important;
+		filter: none !important;
+		clip-path: none !important;
+		transition: none !important;
+	}
+
+	[data-reveal='clip'] .reveal-clip {
+		clip-path: none !important;
+		transition: none !important;
+	}
+
+	[data-reveal='clip'] img {
+		transform: none !important;
+		transition: none !important;
+	}
+
+	.hero-media {
+		transform: none !important;
+	}
+
+	.hero-media img,
+	.hero-line > span,
+	.hero-in {
+		animation: none !important;
+	}
+
+	.pulse-dot {
+		animation: none;
+	}
+
+	.title-icon-pulse {
+		animation: none;
+	}
+
+	.title-icon-end {
+		animation: none;
+	}
+
+	/* The year still swaps, but without the roll: the new digit simply replaces the old. */
+	.story-era-copy {
+		animation: none !important;
+	}
+
+	.year-digit-ghost {
+		display: none !important;
+	}
+
+	.year-digit[data-roll='true'] .year-digit-live {
+		animation: none !important;
+	}
+
+	/* Liquid glass keeps its light but drops every transform it would move on. */
+	[data-glass] {
+		transform: none !important;
+	}
+
+	.tap-scale,
+	.tap-scale:active {
+		transition: none;
+		scale: 1;
+	}
+
+	.card-press,
+	.card-press:has(button:active) {
+		transition: none;
+		scale: 1;
+	}
+
+	.glass-button,
+	.glass-button:active {
+		transition: none;
+		scale: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	/* The wallpaper still answers the pointer, but only by fading. */
+	.timeline-tile,
+	.timeline-wall[data-shown='false'] .timeline-tile,
+	.timeline-wall[data-shown='true'] .timeline-tile {
+		transform: none !important;
+		filter: none !important;
+		transition-property: opacity !important;
+		transition-duration: 0.2s !important;
+		transition-delay: 0ms !important;
+		transition-timing-function: linear !important;
+	}
 }

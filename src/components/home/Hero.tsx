@@ -1,0 +1,94 @@
+import { useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
+import { ActionLink } from '@/components/ui/ActionLink';
+import { heroActions } from '@/content/home';
+
+export function Hero() {
+	const ref = useRef<HTMLElement>(null);
+
+	useEffect(() => {
+		const el = ref.current;
+		if (!el) return;
+
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const narrow = window.matchMedia('(max-width: 767px)').matches;
+		if (reduce || narrow) return;
+
+		let raf = 0;
+		const onScroll = () => {
+			if (raf) return;
+			raf = requestAnimationFrame(() => {
+				raf = 0;
+				const offset = Math.min(window.scrollY, window.innerHeight);
+				el.style.setProperty('--scroll', `${offset}px`);
+			});
+		};
+
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			if (raf) cancelAnimationFrame(raf);
+		};
+	}, []);
+
+	return (
+		<section ref={ref} id="top" className="relative min-h-[100svh] overflow-hidden">
+			<div className="hero-fade pointer-events-none absolute inset-0" aria-hidden="true">
+				<div className="hero-media absolute inset-0">
+					<img
+						src="/img/hero-1280.webp"
+						srcSet="/img/hero-1280.webp 1280w, /img/hero-2560.webp 2560w"
+						sizes="100vw"
+						alt=""
+						width={2560}
+						height={1440}
+						fetchPriority="high"
+						decoding="async"
+						className="h-full w-full object-cover object-[40%_center]"
+					/>
+				</div>
+
+				<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(8_14_24/0.82)_0%,rgb(8_14_24/0.55)_14%,rgb(8_14_24/0.12)_34%,rgb(11_16_21/0)_58%,rgb(11_16_21/0.45)_100%)]" />
+			</div>
+
+			<div className="relative flex min-h-[100svh] flex-col justify-end px-5 pb-8 pt-28 sm:px-8 sm:pb-12">
+				<div className="mx-auto w-full max-w-[1400px]">
+					<div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-14">
+						<div className="lg:col-span-7">
+							<h1 className="text-[clamp(2.6rem,6vw,5.4rem)] font-semibold leading-[1.16] tracking-[-0.035em] text-ink">
+								<span className="hero-line">
+									<span style={{ '--d': '80ms' } as CSSProperties}>高效运行的</span>
+								</span>
+								<span className="hero-line">
+									<span style={{ '--d': '180ms' } as CSSProperties}>
+										Minecraft <span className="whitespace-nowrap">服务器</span>
+									</span>
+								</span>
+							</h1>
+
+							<p
+								className="hero-in mt-7 max-w-[46ch] text-[15px] leading-[1.85] text-ink-soft sm:text-[16px]"
+								style={{ '--d': '280ms' } as CSSProperties}
+							>
+								基于阿里云 ECS 抢占式实例，玩家主导、没有复杂权限体系。尽情探索、建造，和一群志同道合的人一起玩下去。
+							</p>
+						</div>
+
+						<div className="flex w-full flex-col gap-3 lg:col-span-5 lg:items-end">
+							{heroActions.map((link, index) => (
+								<div
+									key={link.label}
+									className="hero-in w-full max-w-[24rem]"
+									style={{ '--d': `${380 + index * 90}ms` } as CSSProperties}
+								>
+									<ActionLink {...link} />
+								</div>
+							))}
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	);
+}

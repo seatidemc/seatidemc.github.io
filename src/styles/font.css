@@ -1,32 +1,28 @@
-/* lato-regular - latin */
+/* Inter variable — latin subset, weights 100–900 (48 KB) */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Lato';
-  font-style: normal;
-  font-weight: 400;
-  src: url('./fonts/lato/lato-v25-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('./fonts/inter/inter-latin-wght-normal.woff2') format('woff2');
 }
-/* lato-italic - latin */
+
+/* Recursive Casual — latin, CASL 1 and MONO 0 pinned, wght 300–1000, slnt -15..0 */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Lato';
-  font-style: italic;
-  font-weight: 400;
-  src: url('./fonts/lato/lato-v25-latin-italic.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	font-family: 'Recursive Casual';
+	font-style: normal;
+	font-weight: 300 1000;
+	font-display: swap;
+	src: url('./fonts/recursive/recursive-casual-latin.woff2') format('woff2');
 }
-/* lato-700 - latin */
+
+/* Minecraft SC — 16×16 pixel glyphs (CJK + latin), from GNU Unifont, SIL OFL 1.1.
+   License and build notes: ./fonts/minecraft-sc/NOTICE.md */
 @font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Lato';
-  font-style: normal;
-  font-weight: 700;
-  src: url('./fonts/lato/lato-v25-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
-}
-/* lato-700italic - latin */
-@font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Lato';
-  font-style: italic;
-  font-weight: 700;
-  src: url('./fonts/lato/lato-v25-latin-700italic.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+	font-family: 'Minecraft SC';
+	font-style: normal;
+	font-weight: 400;
+	/* The pixel face has very different metrics; keep the fallback visible rather than flash a jump. */
+	font-display: block;
+	src: url('./fonts/minecraft-sc/MinecraftSC-Regular.woff2') format('woff2');
 }
