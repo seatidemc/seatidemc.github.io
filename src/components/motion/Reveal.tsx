@@ -22,6 +22,8 @@ type RevealProps = {
 	id?: string;
 	className?: string;
 	style?: CSSProperties;
+	/** Drive the reveal from a parent (e.g. a whole board) instead of this element's own viewport entry. */
+	active?: boolean;
 	children?: ReactNode;
 };
 
@@ -33,9 +35,11 @@ export function Reveal({
 	id,
 	className,
 	style,
+	active,
 	children
 }: RevealProps) {
 	const { ref, inView } = useInView<HTMLElement>();
+	const visible = active ?? inView;
 
 	const vars = {
 		...offsets[variant],
@@ -51,7 +55,7 @@ export function Reveal({
 			className={className}
 			style={vars}
 			data-reveal={variant}
-			data-visible={inView ? 'true' : 'false'}
+			data-visible={visible ? 'true' : 'false'}
 		>
 			{children}
 		</Tag>

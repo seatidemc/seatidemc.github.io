@@ -1,6 +1,7 @@
 import { ArrowUpRight, Cpu, Gauge, MemoryStick } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
+import { useInView } from '@/components/motion/useInView';
 import { Glass } from '@/components/ui/Glass';
 
 const valueClass = 'font-semibold leading-none tracking-[-0.045em] text-ink';
@@ -8,14 +9,16 @@ const valueClass = 'font-semibold leading-none tracking-[-0.045em] text-ink';
 function Card({
 	delay,
 	className,
+	active,
 	children
 }: {
 	delay: number;
 	className: string;
+	active: boolean;
 	children: ReactNode;
 }) {
 	return (
-		<Reveal variant="scale" delay={delay} className={className}>
+		<Reveal variant="scale" delay={delay} active={active} className={className}>
 			<Glass className="flex h-full flex-col justify-between gap-6 rounded-glass p-6">
 				{children}
 			</Glass>
@@ -179,6 +182,9 @@ function DailyTrend({ label, value }: { label: string; value: string }) {
 }
 
 export function Bento() {
+	/** The whole board watches for entry once, so its cards cascade as one left-top to right-bottom run. */
+	const { ref: boardRef, inView: boardInView } = useInView<HTMLDivElement>();
+
 	return (
 		<section id="specs" className="relative overflow-hidden py-[clamp(4.5rem,9vw,8rem)]">
 			<div
@@ -193,9 +199,12 @@ export function Bento() {
 					</h2>
 				</Reveal>
 
-				<div className="grid grid-cols-1 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]">
-					{/* CPU 型号 */}
-					<Card delay={0} className="sm:col-span-6 lg:col-span-6 lg:row-span-2">
+				<div
+					ref={boardRef}
+					className="grid grid-cols-1 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]"
+				>
+					{/* CPU 型号 — 左上第 1 张 */}
+					<Card delay={0} active={boardInView} className="sm:col-span-6 lg:col-span-6 lg:row-span-2">
 						<div className="flex h-full flex-col justify-between gap-4">
 							<span className="sr-only">CPU 型号</span>
 							<Cpu
@@ -231,8 +240,8 @@ export function Bento() {
 						</div>
 					</Card>
 
-					{/* 峰值带宽 */}
-					<Card delay={70} className="sm:col-span-3 lg:col-span-3">
+					{/* 峰值带宽 — 第 1 行，左起第 2 张 */}
+					<Card delay={70} active={boardInView} className="sm:col-span-3 lg:col-span-3">
 						<span className="sr-only">峰值带宽</span>
 						<Gauge
 							size={32}
@@ -248,8 +257,8 @@ export function Bento() {
 						</div>
 					</Card>
 
-					{/* 运行内存 */}
-					<Card delay={140} className="sm:col-span-3 lg:col-span-3">
+					{/* 运行内存 — 第 1 行，左起第 3 张 */}
+					<Card delay={140} active={boardInView} className="sm:col-span-3 lg:col-span-3">
 						<span className="sr-only">运行内存</span>
 						<MemoryStick
 							size={32}
@@ -265,8 +274,13 @@ export function Bento() {
 						</div>
 					</Card>
 
-					{/* TiLab */}
-					<Reveal variant="scale" delay={280} className="sm:col-span-6 lg:col-span-6">
+					{/* TiLab — 第 2 行 */}
+					<Reveal
+						variant="scale"
+						delay={210}
+						active={boardInView}
+						className="sm:col-span-6 lg:col-span-6"
+					>
 						<Glass
 							as="a"
 							href="https://lab.seatide.net"
@@ -293,8 +307,8 @@ export function Bento() {
 						</Glass>
 					</Reveal>
 
-					{/* 始于 2017 */}
-					<Card delay={350} className="sm:col-span-6 lg:col-span-5">
+					{/* 始于 2017 — 第 3 行左侧 */}
+					<Card delay={280} active={boardInView} className="sm:col-span-6 lg:col-span-5">
 						<div className="relative flex h-full flex-col items-start justify-end">
 							<img
 								src="/seatide.svg"
@@ -308,10 +322,11 @@ export function Bento() {
 						</div>
 					</Card>
 
-					{/* 照片 */}
+					{/* 照片 — 第 3 行右侧 */}
 					<Reveal
 						variant="scale"
-						delay={420}
+						delay={350}
+						active={boardInView}
 						className="sm:col-span-6 lg:col-span-7 lg:row-span-2"
 					>
 						<div className="group relative h-full min-h-[220px] overflow-hidden rounded-glass border border-white/15 shadow-[0_12px_22px_-14px_rgb(0_0_0/0.6),0_40px_54px_-22px_rgb(0_0_0/0.7)]">
@@ -331,8 +346,8 @@ export function Bento() {
 						</div>
 					</Reveal>
 
-					{/* 日均成本 */}
-					<Reveal variant="scale" delay={490} className="sm:col-span-6 lg:col-span-5">
+					{/* 日均成本 — 第 4 行 */}
+					<Reveal variant="scale" delay={420} active={boardInView} className="sm:col-span-6 lg:col-span-5">
 						<Glass className="h-full overflow-hidden rounded-glass">
 							<DailyTrend label="日均成本" value="0.35" />
 						</Glass>
