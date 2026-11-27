@@ -276,6 +276,11 @@
 /* A section title's trailing icon breathes from dim to white and back. */
 .title-icon-pulse {
 	animation: title-icon-pulse 2.4s ease-in-out infinite;
+	/*
+	 * The inert glow matches the shape of the end state's filter list, so the glow-up keyframes
+	 * below tween filter-to-filter in every engine rather than none-to-filter.
+	 */
+	filter: drop-shadow(0 0 0 transparent);
 }
 
 @keyframes title-icon-pulse {
@@ -288,9 +293,35 @@
 	}
 }
 
-/* Once the title is typed, its icon snaps on in hard pixel steps: white, end colour, white, end. */
+/*
+ * Once the title is typed, its icon snaps on in hard pixel steps: white, end colour, white, end.
+ * The moment it settles on that end colour, a soft glow of the same colour lights up around it.
+ */
 .title-icon-end {
-	animation: title-icon-end 0.32s steps(1, end) forwards;
+	/*
+	 * The settled glow; it is also what reduced-motion users get, since their animation is off.
+	 * The colour arrives as a plain hex/rgba() (see glowColor in SectionTitle): engines only tween
+	 * a drop-shadow's colour in legacy sRGB, and a color-mix() here would animate to near-black.
+	 */
+	filter: drop-shadow(0 0 0.16em var(--title-icon-glow, rgba(255, 255, 255, 0.65)));
+	/*
+	 * Glow-up: once the colour snaps have finished, the halo swells in a steady, near-linear ramp
+	 * across 0.2s, so it reads as the icon lighting up rather than a glow arriving all at once.
+	 * Keyframes rather than a filter transition: engines treat the swap from the pulse's inert
+	 * shadow as non-interpolable and discretely flip mid-timeline instead.
+	 */
+	animation:
+		title-icon-end 0.32s steps(1, end) forwards,
+		title-icon-glow 0.2s linear 0.32s both;
+}
+
+@keyframes title-icon-glow {
+	from {
+		filter: drop-shadow(0 0 0 transparent);
+	}
+	to {
+		filter: drop-shadow(0 0 0.16em var(--title-icon-glow, rgba(255, 255, 255, 0.65)));
+	}
 }
 
 @keyframes title-icon-end {
@@ -354,7 +385,6 @@
    Only the digits that actually change roll. Moving forward lifts the new digit in from below
    while the old one leaves above; moving back does the reverse. The rest hold perfectly still. */
 .story-year {
-	font-feature-settings: 'tnum' 1;
 	line-height: 1.1;
 }
 
@@ -476,6 +506,41 @@
 	}
 }
 
+/* ---------- Story phases ----------
+   The pinned panel opens with the section title. Once the title has typed itself away the era
+   wallpapers come forward and the era copy floats on top of them. */
+.story-wall {
+	opacity: 0;
+	transition: opacity 0.65s var(--ease-soft);
+}
+
+.story-wall[data-shown='true'] {
+	opacity: 1;
+	transition-delay: 0.1s;
+}
+
+.story-title-phase {
+	transition: opacity 0.45s var(--ease-soft);
+}
+
+.story-title-phase[data-shown='false'] {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.story-era-phase {
+	opacity: 0;
+	transition: opacity 0.55s var(--ease-soft) 0.12s;
+}
+
+.story-era-phase[data-shown='true'] {
+	opacity: 1;
+}
+
+.story-era-phase[data-shown='false'] {
+	pointer-events: none;
+}
+
 /* ---------- Story wallpaper ----------
    Screenshots hang still in the section until their era is hovered. The entering tile rises and
    clears, the leaving one drops away sooner so the two eras do not sit on top of each other. */
@@ -549,11 +614,18 @@
 
 	.title-icon-end {
 		animation: none;
+		transition: none;
 	}
 
 	/* The year still swaps, but without the roll: the new digit simply replaces the old. */
 	.story-era-copy {
 		animation: none !important;
+	}
+
+	.story-wall,
+	.story-title-phase,
+	.story-era-phase {
+		transition: none !important;
 	}
 
 	.year-digit-ghost {

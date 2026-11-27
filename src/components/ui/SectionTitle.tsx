@@ -6,6 +6,35 @@ import { useInView } from '@/components/motion/useInView';
 /** Milliseconds between the characters as a title types itself out. */
 const TYPE_STEP = 45;
 
+/** How opaque the icon's settled glow is, as a fraction of its end colour. */
+const GLOW_ALPHA = 0.65;
+
+/**
+ * The end colour softened for the icon's glow. Engines only tween a drop-shadow's colour when it
+ * is written in legacy sRGB (hex or rgb()); a modern colour function like color-mix() inside an
+ * animated filter is resolved to a broken legacy colour, and the halo paints near-black. So the
+ * glow colour is premixed here and passed to CSS as a plain hex or rgba() value.
+ */
+function glowColor(color: string, alpha = GLOW_ALPHA): string {
+	const value = color.trim();
+	const hex = /^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(value);
+	if (hex) {
+		let digits = hex[1];
+		if (digits.length <= 4) digits = [...digits].map((digit) => digit + digit).join('');
+		if (digits.length === 8) digits = digits.slice(0, 6);
+		const a = Math.round(alpha * 255)
+			.toString(16)
+			.padStart(2, '0');
+		return `#${digits}${a}`;
+	}
+	const fn = /^rgba?\(([^)]+)\)$/i.exec(value);
+	if (fn) {
+		const channels = fn[1].split(/[\s,/]+/).filter(Boolean);
+		if (channels.length >= 3) return `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${alpha})`;
+	}
+	return `rgba(255, 255, 255, ${alpha})`;
+}
+
 export type SectionTitleAlign = 'left' | 'center' | 'right';
 
 const ALIGN: Record<SectionTitleAlign, string> = {
@@ -23,9 +52,9 @@ type TitleIconProps = {
 };
 
 /**
- * The icon holds its plain pulse while the title types, then settles on its own colour. It rides
- * just past the typed characters rather than sitting in the layout copy, so the heading never
- * reflows while typing.
+ * The icon holds its plain pulse while the title types, then settles on its own colour and blooms
+ * a soft glow of that colour. It rides just past the typed characters rather than sitting in the
+ * layout copy, so the heading never reflows while typing.
  */
 function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
 	return (
@@ -33,7 +62,11 @@ function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
 			shapeRendering="crispEdges"
 			style={
 				typed && endColor
-					? ({ color: endColor, '--title-icon-end': endColor } as CSSProperties)
+					? ({
+							color: endColor,
+							'--title-icon-end': endColor,
+							'--title-icon-glow': glowColor(endColor)
+						} as CSSProperties)
 					: undefined
 			}
 			className={[
@@ -60,6 +93,12 @@ type SectionTitleProps = {
 	prefixIconEndColor?: string;
 	/** Milliseconds to wait after the title enters view before typing starts. */
 	delay?: number;
+	/**
+	 * Scrub for a reverse-typing exit: 0 keeps the title whole, 1 has typed it all away. The parent
+	 * drives it (for the story section, from scroll), so the exit follows the gesture and rewinds
+	 * if the page is scrolled back. It only takes effect once the title has finished typing.
+	 */
+	exitProgress?: number;
 	/** Called once the title has finished typing (immediately for reduced-motion users). */
 	onDone?: () => void;
 };
@@ -78,6 +117,7 @@ export function SectionTitle({
 	prefixIcon: PrefixIcon,
 	prefixIconEndColor,
 	delay = 0,
+	exitProgress,
 	onDone
 }: SectionTitleProps) {
 	const reduced = useReducedMotion();
@@ -115,8 +155,18 @@ export function SectionTitle({
 		onDone();
 	}, [count, children.length, onDone]);
 
-	/** The icon holds its plain pulse while the title types, then settles on its own colour. */
+	/** The icon holds its plain pulse while the title types, then settles on its own colour and glows. */
 	const typed = count >= children.length;
+
+	/**
+	 * While a scrub is supplied the exit types back from the end of the line, one whole character
+	 * at a time. It waits for the typewriter to finish, so the title is never eaten mid-reveal.
+	 */
+	const exit = Math.min(Math.max(exitProgress ?? 0, 0), 1);
+	const shown =
+		typed && exitProgress !== undefined
+			? Math.max(0, children.length - Math.ceil(exit * children.length))
+			: count;
 
 	return (
 		<h2
@@ -135,7 +185,7 @@ export function SectionTitle({
 				{children}
 			</span>
 			<span className="absolute inset-0" aria-hidden="true">
-				{PrefixIcon ? (
+				{PrefixIcon && shown > 0 ? (
 					<TitleIcon
 						Icon={PrefixIcon}
 						endColor={prefixIconEndColor}
@@ -143,8 +193,8 @@ export function SectionTitle({
 						className="mr-[0.25em]"
 					/>
 				) : null}
-				{children.slice(0, count)}
-				{Icon ? (
+				{children.slice(0, shown)}
+				{Icon && shown > 0 ? (
 					<TitleIcon
 						Icon={Icon}
 						endColor={iconEndColor}
