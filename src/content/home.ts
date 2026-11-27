@@ -13,8 +13,6 @@ export type TimelineEntry = {
 	body: string;
 	/** Screenshots from this era, gathered into the backdrop while its card is hovered. */
 	images?: string[];
-	/** The stage the server is in right now; it closes the timeline. */
-	present?: boolean;
 };
 
 export const timeline: TimelineEntry[] = [
@@ -25,7 +23,7 @@ export const timeline: TimelineEntry[] = [
 		images: ['/img/era/2017.webp']
 	},
 	{
-		year: '2019–2023',
+		year: '2019',
 		title: 'SoTap 子服务器',
 		body: 'SEATiDE 正式成立，作为 SoTap 的子服务器独立运行，主打周目模组玩法，峰值 12 人。',
 		images: [
@@ -53,13 +51,6 @@ export const timeline: TimelineEntry[] = [
 			'/img/era/2025-3.webp',
 			'/img/era/2025-4.webp'
 		]
-	},
-	{
-		year: '现在',
-		title: '公益原版生存',
-		body: 'SEATiDE（读音“C 态”）是一个始于 2017 年的 Minecraft 玩家社群，现为基于 Paper 服务端的公益原版生存服务器。',
-		images: ['/img/era/present.webp'],
-		present: true
 	}
 ];
 

@@ -335,6 +335,132 @@
 	transform: scale(1);
 }
 
+/* ---------- Story year odometer ----------
+   Only the digits that actually change roll. Moving forward lifts the new digit in from below
+   while the old one leaves above; moving back does the reverse. The rest hold perfectly still. */
+.story-year {
+	font-feature-settings: 'tnum' 1;
+	line-height: 1.1;
+}
+
+.story-year .year-digit {
+	position: relative;
+	display: inline-block;
+	overflow: hidden;
+	line-height: 1.1;
+	/* The padding box is the clipping edge; the mask feathers it so a rolling digit dissolves into
+	   the line instead of being severed by a hard top/bottom cut. Negative margins keep the layout
+	   height unchanged. */
+	padding-block: 0.25em;
+	margin-block: -0.25em;
+	-webkit-mask-image: linear-gradient(
+		to bottom,
+		transparent 0%,
+		#000 18%,
+		#000 82%,
+		transparent 100%
+	);
+	mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.year-digit-live,
+.year-digit-ghost {
+	display: block;
+	line-height: inherit;
+	white-space: pre;
+}
+
+.year-digit-ghost {
+	position: absolute;
+	inset: 0;
+}
+
+.year-digit[data-roll='true'] .year-digit-live {
+	animation: year-roll-in-down 0.52s var(--ease-soft) both;
+}
+
+.year-digit[data-roll='true'] .year-digit-ghost {
+	animation: year-roll-out-down 0.52s var(--ease-soft) both;
+}
+
+.story-year[data-dir='up'] .year-digit[data-roll='true'] .year-digit-live {
+	animation-name: year-roll-in-up;
+}
+
+.story-year[data-dir='up'] .year-digit[data-roll='true'] .year-digit-ghost {
+	animation-name: year-roll-out-up;
+}
+
+@keyframes year-roll-in-down {
+	from {
+		opacity: 0;
+		transform: translateY(46%);
+		filter: blur(0.07em);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+@keyframes year-roll-out-down {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-46%);
+		filter: blur(0.07em);
+	}
+}
+
+@keyframes year-roll-in-up {
+	from {
+		opacity: 0;
+		transform: translateY(-46%);
+		filter: blur(0.07em);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+@keyframes year-roll-out-up {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(46%);
+		filter: blur(0.07em);
+	}
+}
+
+/* The era's title and body settle in together whenever the active year changes. */
+.story-era-copy {
+	animation: era-copy-in 0.5s var(--ease-soft) both;
+}
+
+@keyframes era-copy-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+		filter: blur(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
 /* ---------- Story wallpaper ----------
    Screenshots hang still in the section until their era is hovered. The entering tile rises and
    clears, the leaving one drops away sooner so the two eras do not sit on top of each other. */
@@ -408,6 +534,19 @@
 
 	.title-icon-end {
 		animation: none;
+	}
+
+	/* The year still swaps, but without the roll: the new digit simply replaces the old. */
+	.story-era-copy {
+		animation: none !important;
+	}
+
+	.year-digit-ghost {
+		display: none !important;
+	}
+
+	.year-digit[data-roll='true'] .year-digit-live {
+		animation: none !important;
 	}
 
 	/* Liquid glass keeps its light but drops every transform it would move on. */

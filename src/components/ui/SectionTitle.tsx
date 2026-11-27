@@ -14,6 +14,37 @@ const ALIGN: Record<SectionTitleAlign, string> = {
 	right: 'text-right'
 };
 
+type TitleIconProps = {
+	Icon: ComponentType<SVGProps<SVGSVGElement>>;
+	/** Colour the icon settles on once typing completes. */
+	endColor?: string;
+	typed: boolean;
+	className: string;
+};
+
+/**
+ * The icon holds its plain pulse while the title types, then settles on its own colour. It rides
+ * just past the typed characters rather than sitting in the layout copy, so the heading never
+ * reflows while typing.
+ */
+function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
+	return (
+		<Icon
+			shapeRendering="crispEdges"
+			style={
+				typed && endColor
+					? ({ color: endColor, '--title-icon-end': endColor } as CSSProperties)
+					: undefined
+			}
+			className={[
+				'inline-block size-[0.95em] translate-y-[0.12em] align-baseline',
+				className,
+				typed ? 'title-icon-end text-ink-faint' : 'title-icon-pulse text-ink-faint'
+			].join(' ')}
+		/>
+	);
+}
+
 type SectionTitleProps = {
 	/** The title's plain text; it is typed out once the title scrolls into view. */
 	children: string;
@@ -23,6 +54,10 @@ type SectionTitleProps = {
 	icon?: ComponentType<SVGProps<SVGSVGElement>>;
 	/** Colour the trailing icon settles on once typing completes. */
 	iconEndColor?: string;
+	/** An icon that leads the title, sitting just before the first typed character. */
+	prefixIcon?: ComponentType<SVGProps<SVGSVGElement>>;
+	/** Colour the leading icon settles on once typing completes. */
+	prefixIconEndColor?: string;
 	/** Milliseconds to wait after the title enters view before typing starts. */
 	delay?: number;
 	/** Called once the title has finished typing (immediately for reduced-motion users). */
@@ -40,6 +75,8 @@ export function SectionTitle({
 	className,
 	icon: Icon,
 	iconEndColor,
+	prefixIcon: PrefixIcon,
+	prefixIconEndColor,
 	delay = 0,
 	onDone
 }: SectionTitleProps) {
@@ -97,22 +134,21 @@ export function SectionTitle({
 				{children}
 			</span>
 			<span className="absolute inset-0" aria-hidden="true">
+				{PrefixIcon ? (
+					<TitleIcon
+						Icon={PrefixIcon}
+						endColor={prefixIconEndColor}
+						typed={typed}
+						className="mr-[0.25em]"
+					/>
+				) : null}
 				{children.slice(0, count)}
 				{Icon ? (
-					<Icon
-						shapeRendering="crispEdges"
-						style={
-							typed && iconEndColor
-								? ({
-										color: iconEndColor,
-										'--title-icon-end': iconEndColor
-									} as CSSProperties)
-								: undefined
-						}
-						className={[
-							'ml-[0.25em] inline-block size-[0.95em] translate-y-[0.12em] align-baseline',
-							typed ? 'title-icon-end text-ink-faint' : 'title-icon-pulse text-ink-faint'
-						].join(' ')}
+					<TitleIcon
+						Icon={Icon}
+						endColor={iconEndColor}
+						typed={typed}
+						className="ml-[0.25em]"
 					/>
 				) : null}
 			</span>
