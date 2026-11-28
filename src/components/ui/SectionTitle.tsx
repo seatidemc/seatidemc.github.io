@@ -83,6 +83,10 @@ type SectionTitleProps = {
 	children: string;
 	align?: SectionTitleAlign;
 	className?: string;
+	/** An icon that leads the title, sitting just before the first typed character. */
+	prefixIcon?: ComponentType<SVGProps<SVGSVGElement>>;
+	/** Colour the leading icon settles on once typing completes. */
+	prefixIconEndColor?: string;
 	/** An icon that trails the title, riding just past the last typed character. */
 	icon?: ComponentType<SVGProps<SVGSVGElement>>;
 	/** Colour the trailing icon settles on once typing completes. */
@@ -102,6 +106,8 @@ export function SectionTitle({
 	children,
 	align = 'left',
 	className,
+	prefixIcon: PrefixIcon,
+	prefixIconEndColor,
 	icon: Icon,
 	iconEndColor,
 	delay = 0,
@@ -161,6 +167,14 @@ export function SectionTitle({
 				{children}
 			</span>
 			<span className="absolute inset-0" aria-hidden="true">
+				{PrefixIcon && count > 0 ? (
+					<TitleIcon
+						Icon={PrefixIcon}
+						endColor={prefixIconEndColor}
+						typed={typed}
+						className="mr-[0.25em]"
+					/>
+				) : null}
 				{children.slice(0, count)}
 				{Icon && count > 0 ? (
 					<TitleIcon
