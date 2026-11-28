@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Close, Menu } from 'pixelarticons/react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { GlassSheen, useGlassHover } from '@/components/glassHover';
 import { Glass } from '@/components/ui/Glass';
 import { navLinks } from '@/content/home';
@@ -57,10 +57,8 @@ const ACTIVE_PILL = `pointer-events-none absolute inset-0 ${PILL_SURFACE}`;
 /** The same glass over the white join button. */
 const JOIN_PILL = `pointer-events-none absolute inset-0 ${JOIN_SURFACE}`;
 
-/** A pill being dragged: laid out in the bar's own coordinates, above the join face. */
 const HELD_PILL = 'pointer-events-none absolute left-0 top-0 z-[1]';
 
-/** The two surfaces of a held pill; it crossfades between them over 加入's white face. */
 const HELD_SURFACE = 'absolute inset-0';
 
 /** One nav item's box, in the bar's layout pixels. */
@@ -110,16 +108,6 @@ export function Nav() {
 	const dragTop = useMotionValue(0);
 	const dragHeight = useMotionValue(0);
 	const dragScale = useMotionValue(1);
-	/** 加入's box for the current drag, so the held glass can tell when it is on the white face. */
-	const dragJoinLeft = useMotionValue(Number.POSITIVE_INFINITY);
-	const dragJoinWidth = useMotionValue(1);
-	/** Share of the held pill lying over 加入's white face; its glass swaps as it crosses. */
-	const dragJoinMix = useTransform<number, number>(
-		[dragX, dragWidth, dragJoinLeft, dragJoinWidth],
-		([x, width, left, joinWidth]) =>
-			Math.min(Math.max((x + width - left) / joinWidth, 0), 1)
-	);
-	const dragGlassFade = useTransform(dragJoinMix, (value) => 1 - value);
 
 	/** Section the scroll position last reported, readable without an extra render. */
 	const scrollActive = useRef('');
@@ -172,13 +160,6 @@ export function Nav() {
 			}
 		});
 		return nearest;
-	};
-
-	/** Record 加入's box for the drag about to run, in the bar's layout space. */
-	const setJoinBox = (items: ItemBox[]) => {
-		const join = items[JOIN_INDEX];
-		dragJoinLeft.set(join ? join.left : Number.POSITIVE_INFINITY);
-		dragJoinWidth.set(join ? join.width : 1);
 	};
 
 	/** A press on the lit item holds its pill, ready to be dragged across the others. */
@@ -253,7 +234,6 @@ export function Nav() {
 			dragWidth.set(source.width);
 			dragTop.set(source.top);
 			dragHeight.set(source.height);
-			setJoinBox(drag.items);
 			setDragIndex(drag.index);
 			// The item is held at its press scale; the pill leaves at that size and settles open.
 			if (!reduced) {
@@ -525,15 +505,7 @@ export function Nav() {
 							}}
 							className={HELD_PILL}
 						>
-							{/* The glass swaps as the pill crosses onto 加入: white light would vanish on white. */}
-							<motion.span
-								style={{ opacity: dragGlassFade }}
-								className={`${HELD_SURFACE} ${PILL_SURFACE}`}
-							/>
-							<motion.span
-								style={{ opacity: dragJoinMix }}
-								className={`${HELD_SURFACE} ${JOIN_SURFACE}`}
-							/>
+							<span className={`${HELD_SURFACE} ${PILL_SURFACE}`} />
 						</motion.span>
 					) : null}
 
