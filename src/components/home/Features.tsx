@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Blocks, Link, Sparkles, Users } from 'pixelarticons/react';
 import { milestones, scenes } from '@/content/home';
 import type { Scene, SceneItem } from '@/content/home';
@@ -39,6 +39,13 @@ const SCENE_TEXT =
 
 const SCENE_HALF_FADE_SVH = SCENE_FADE_SVH / 2;
 const SCENE_TYPE_STEP = 32;
+
+/** Milliseconds a scene glass takes to blur-and-scale in. Typing inside it starts at the same time. */
+const GLASS_ENTER_MS = 260;
+
+/** How strongly the scene glass is frosted as it enters, and how small it starts. */
+const GLASS_ENTER_BLUR = '10px';
+const GLASS_ENTER_SCALE = 0.82;
 
 type SceneSegment = { text: string; item?: SceneItem };
 
@@ -96,30 +103,52 @@ function SceneItemIcon({ item }: { item: SceneItem }) {
 }
 
 function SceneBody({ scene, count }: { scene: Scene; count: number }) {
-	let remaining = count;
+	const reduced = useReducedMotion();
+	let offset = 0;
 
 	return (
 		<>
 			{getSceneSegments(scene).map((segment, index) => {
-				if (remaining <= 0) return null;
+				const start = offset;
+				offset += segment.text.length;
 
-				const text = segment.item ? segment.text : segment.text.slice(0, remaining);
-				remaining -= segment.text.length;
+				if (!segment.item) {
+					const text = segment.text.slice(0, Math.max(0, count - start));
+					return text ? <Fragment key={index}>{text}</Fragment> : null;
+				}
 
-				if (!segment.item) return <Fragment key={index}>{text}</Fragment>;
+				// The pill opens with its first character, and the keyword types in as the glass settles.
+				if (count <= start) return null;
+				const typed = segment.text.slice(0, Math.max(0, count - start));
 
 				return (
-					<Glass
+					<motion.span
 						key={index}
-						as="span"
-						interactive={false}
-						tone={0.1}
-						blur={10}
-						className="mx-[0.14em] inline-block rounded-[0.2em] px-[0.18em] py-[0.16em] leading-none [text-shadow:0_0_14px_rgb(255_255_255/0.4)]"
+						className="mx-[0.14em] inline-block"
+						initial={
+							reduced
+								? false
+								: { opacity: 0, scale: GLASS_ENTER_SCALE, filter: `blur(${GLASS_ENTER_BLUR})` }
+						}
+						animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+						transition={{ duration: GLASS_ENTER_MS / 1000, ease: [0.16, 1, 0.3, 1] }}
 					>
-						<SceneItemIcon item={segment.item} />
-						{text}
-					</Glass>
+						<Glass
+							as="span"
+							interactive={false}
+							tone={0.1}
+							blur={10}
+							className="inline-block rounded-[0.2em] px-[0.18em] py-[0.16em] leading-none [text-shadow:0_0_14px_rgb(255_255_255/0.4)]"
+						>
+							<SceneItemIcon item={segment.item} />
+							<span className="relative inline-block whitespace-nowrap">
+								<span aria-hidden="true" className="invisible">
+									{segment.text}
+								</span>
+								<span className="absolute inset-0">{typed}</span>
+							</span>
+						</Glass>
+					</motion.span>
 				);
 			})}
 		</>
