@@ -20,24 +20,24 @@ const sectionIds = navItems.map((link) => link.href.slice(1));
 /** Scroll distance, in pixels, at which the bar condenses into the capsule. */
 const COMPACT_AT = 24;
 
-/** Smooth morph of the nav box as it condenses into the capsule. */
-const MORPH = { duration: 0.65, ease: [0.22, 1, 0.36, 1] } as const;
+/** The page's signature easing curve, shared with `--ease-soft` in global.css. */
+const EASE_SOFT = [0.22, 1, 0.36, 1] as const;
 
-/** Spring the active pill travels on between nav items. */
+/** Smooth morph of the nav box as it condenses into the capsule. */
+const MORPH = { duration: 0.65, ease: EASE_SOFT } as const;
+
+/** Spring the active pill travels on between nav items and snaps onto an item after a drag. */
 const SLIDER_SPRING = { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 } as const;
 
 /** Fade of the glass as it first enters and as it leaves the sections, in milliseconds. */
 const PILL_FADE = 240;
-const PILL_FADE_TRANSITION = { duration: 0.24, ease: [0.22, 1, 0.36, 1] } as const;
+const PILL_FADE_TRANSITION = { duration: PILL_FADE / 1000, ease: EASE_SOFT } as const;
 
 /** How long a clicked section keeps the slider before scroll position takes over again. */
 const CLICK_HOLD = 1600;
 
 /** Pixels the pointer must travel before a press on the active pill becomes a drag. */
 const DRAG_THRESHOLD = 4;
-
-/** Spring the pill snaps on when a drag is released over an item. */
-const DRAG_SNAP = { type: 'spring', stiffness: 420, damping: 36, mass: 0.7 } as const;
 
 /** Spring the dragged pill changes width on as it moves between items of different widths. */
 const DRAG_WIDTH = { type: 'spring', stiffness: 520, damping: 42, mass: 0.6 } as const;
@@ -238,7 +238,7 @@ export function Nav() {
 			// The item is held at its press scale; the pill leaves at that size and settles open.
 			if (!reduced) {
 				dragScale.set(0.96);
-				animate(dragScale, 1, { duration: 0.16, ease: [0.22, 1, 0.36, 1] });
+				animate(dragScale, 1, { duration: 0.16, ease: EASE_SOFT });
 			}
 		}
 
@@ -306,10 +306,10 @@ export function Nav() {
 			finishPillDrag(index, epoch);
 			return;
 		}
-		const snapX = animate(dragX, item.left, DRAG_SNAP);
-		const snapWidth = animate(dragWidth, item.width, DRAG_SNAP);
-		const snapTop = animate(dragTop, item.top, DRAG_SNAP);
-		const snapHeight = animate(dragHeight, item.height, DRAG_SNAP);
+		const snapX = animate(dragX, item.left, SLIDER_SPRING);
+		const snapWidth = animate(dragWidth, item.width, SLIDER_SPRING);
+		const snapTop = animate(dragTop, item.top, SLIDER_SPRING);
+		const snapHeight = animate(dragHeight, item.height, SLIDER_SPRING);
 		settleRef.current = () => {
 			snapX.stop();
 			snapWidth.stop();
@@ -336,7 +336,7 @@ export function Nav() {
 	useEffect(() => {
 		const controls = animate(presence, barActive ? 1 : 0, {
 			duration: reduced ? 0 : 0.6,
-			ease: [0.22, 1, 0.36, 1]
+			ease: EASE_SOFT
 		});
 		return () => controls.stop();
 	}, [barActive, presence, reduced]);
@@ -474,7 +474,7 @@ export function Nav() {
 					className="pointer-events-none absolute inset-0 rounded-full bg-[rgb(9_14_20/0.55)]"
 					initial={{ opacity: 0 }}
 					animate={{ opacity: barActive ? 1 : 0 }}
-					transition={{ duration: reduced ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+					transition={{ duration: reduced ? 0 : 0.5, ease: EASE_SOFT }}
 				/>
 				<motion.nav
 					ref={navRef}

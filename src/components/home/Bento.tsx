@@ -1,12 +1,26 @@
 import { Cloud, Cpu, ExternalLink, MemoryStick, SpeedFast } from 'pixelarticons/react';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { useInView } from '@/components/motion/useInView';
 import { Glass } from '@/components/ui/Glass';
+import { siteLinks } from '@/content/home';
 
 const valueClass = 'font-semibold leading-none tracking-[-0.045em] text-ink';
+
+/** Card icon: same size, pixel snapping and tone wherever a card leads with one. */
+function CardIcon({ Icon }: { Icon: ComponentType<SVGProps<SVGSVGElement>> }) {
+	return (
+		<Icon
+			width={32}
+			height={32}
+			shapeRendering="crispEdges"
+			aria-hidden="true"
+			className="text-ink-faint opacity-70"
+		/>
+	);
+}
 
 function Card({
 	delay,
@@ -43,6 +57,9 @@ const heroUnitClass = `${heroUnitSize} font-medium tracking-normal text-ink-fain
 /** Small secondary label above or beside a figure. */
 const subheadClass =
 	'text-[clamp(1.25rem,1.95vw,1.65rem)] font-medium leading-tight tracking-[-0.02em] text-ink-faint';
+
+/** CPU variants the instance pool draws from, one row each. */
+const CPU_MODELS = ['Platinum 8269 CY', 'Granite Rapids'];
 
 /** CPU model size, shared by the vendor line and the model line. */
 const modelSize = 'text-[clamp(1.7rem,2.8vw,2.4rem)]';
@@ -217,36 +234,17 @@ export function Bento() {
 					<Card delay={0} active={boardReady} className="sm:col-span-6 lg:col-span-6 lg:row-span-2">
 						<div className="flex h-full flex-col justify-between gap-4">
 							<span className="sr-only">CPU 型号</span>
-							<Cpu
-								width={32}
-								height={32}
-								shapeRendering="crispEdges"
-								aria-hidden="true"
-								className="text-ink-faint opacity-70"
-							/>
+							<CardIcon Icon={Cpu} />
 							<div className="flex flex-col gap-5">
-								<div>
-									<div className={modelSubheadClass}>
-										Intel® Xeon®
+								{CPU_MODELS.map((model) => (
+									<div key={model}>
+										<div className={modelSubheadClass}>Intel® Xeon®</div>
+										<div className={`mt-1.5 ${modelClass}`}>
+											{model}
+											<span className={`ml-2 align-baseline ${heroUnitClass}`}>×4</span>
+										</div>
 									</div>
-									<div className={`mt-1.5 ${modelClass}`}>
-										Platinum 8269 CY
-										<span className={`ml-2 align-baseline ${heroUnitClass}`}>
-											×4
-										</span>
-									</div>
-								</div>
-								<div>
-									<div className={modelSubheadClass}>
-										Intel® Xeon®
-									</div>
-									<div className={`mt-1.5 ${modelClass}`}>
-										Granite Rapids
-										<span className={`ml-2 align-baseline ${heroUnitClass}`}>
-											×4
-										</span>
-									</div>
-								</div>
+								))}
 							</div>
 						</div>
 					</Card>
@@ -254,13 +252,7 @@ export function Bento() {
 					{/* 峰值带宽 — 第 1 行，左起第 2 张 */}
 					<Card delay={70} active={boardReady} className="sm:col-span-3 lg:col-span-3">
 						<span className="sr-only">峰值带宽</span>
-						<SpeedFast
-							width={32}
-							height={32}
-							shapeRendering="crispEdges"
-							aria-hidden="true"
-							className="text-ink-faint opacity-70"
-						/>
+						<CardIcon Icon={SpeedFast} />
 						<div className={`${valueClass} ${heroSize}`}>
 							100
 							<span className={`ml-2 align-baseline ${heroUnitClass}`}>
@@ -272,14 +264,8 @@ export function Bento() {
 					{/* 运行内存 — 第 1 行，左起第 3 张 */}
 					<Card delay={140} active={boardReady} className="sm:col-span-3 lg:col-span-3">
 						<span className="sr-only">运行内存</span>
-						<MemoryStick
-							width={32}
-							height={32}
-							shapeRendering="crispEdges"
-							aria-hidden="true"
-							className="text-ink-faint opacity-70"
-						/>
-						<div className={`${valueClass} text-[clamp(2.5rem,4.4vw,3.4rem)]`}>
+						<CardIcon Icon={MemoryStick} />
+						<div className={`${valueClass} ${heroSize}`}>
 							8–64
 							<span className={`ml-2 align-baseline ${heroUnitClass}`}>
 								GiB
@@ -296,7 +282,7 @@ export function Bento() {
 					>
 						<Glass
 							as="a"
-							href="https://lab.seatide.net"
+							href={siteLinks.console}
 							target="_blank"
 							rel="noreferrer noopener"
 							className="group relative flex h-full flex-col overflow-hidden rounded-glass p-6"

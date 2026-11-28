@@ -110,50 +110,6 @@ export const scenes: Scene[] = [
 	}
 ];
 
-export type Feature = {
-	label: string;
-	labelClass: string;
-	title: string;
-	body: string;
-	image: string;
-	imageAlt: string;
-	width: number;
-	height: number;
-};
-
-export const features: Feature[] = [
-	{
-		label: '玩家主导',
-		labelClass: 'text-amber-200 bg-amber-400/12',
-		title: '作为一个游戏服务器，核心是“玩得开心”',
-		body: '没有管理员，没有复杂权限体系。玩家是服务器运转的核心，服务器只是联机的媒介。',
-		image: '/img/community.webp',
-		imageAlt: '夜里在营地边聊天的玩家',
-		width: 1600,
-		height: 820
-	},
-	{
-		label: '尽情发挥',
-		labelClass: 'text-emerald-200 bg-emerald-400/10',
-		title: '无限延伸的地图，提供无尽的创造空间',
-		body: '生存、建筑、交通，任何形式的创造都欢迎。受限于现在的体量，暂时无法稳定承载大型红石电路。',
-		image: '/img/world.webp',
-		imageAlt: '从空中俯瞰的城镇',
-		width: 1600,
-		height: 900
-	},
-	{
-		label: '高效运转',
-		labelClass: 'text-sky-200 bg-sky-400/10',
-		title: '基于阿里云 ECS 抢占式实例',
-		body: '自 2023 年起以自研平台自动化管理，兼顾成本、性能与网络。',
-		image: '/img/infrastructure.webp',
-		imageAlt: '地狱中的交通与仓储设施',
-		width: 1600,
-		height: 820
-	}
-];
-
 export type FaqEntry = { question: string; answer: string };
 
 export const faqs: FaqEntry[] = [
@@ -209,6 +165,5 @@ export const joinLinks: ActionLinkEntry[] = [
 export const siteLinks = {
 	wiki: 'https://seatidemc.github.io/wiki',
 	console: 'https://lab.seatide.net',
-	github: 'https://github.com/seatidemc',
-	domain: 'play.seatide.net'
+	github: 'https://github.com/seatidemc'
 };

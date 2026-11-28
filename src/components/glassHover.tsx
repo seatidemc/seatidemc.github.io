@@ -111,35 +111,6 @@ export function useGlassHover(props: {
 	};
 }
 
-/**
- * Glass of a pane that only follows its own presence, for surfaces the pointer does not answer.
- */
-export function useGlassPresence(props: {
-	/** Share of the pane's glass that is up, from zero to one. */
-	presence: MotionValue<number>;
-	/** Glass tone the pane carries at full presence. */
-	tone: number;
-	/** Blur the pane carries at full presence, in pixels. */
-	blur: number;
-}) {
-	const tint = useTransform(props.presence, (value) =>
-		`rgba(255, 255, 255, ${(props.tone * value).toFixed(4)})`
-	);
-	const edge = useTransform(props.presence, (value) => glassEdge(value));
-	const shade = useTransform(props.presence, (value) => glassShade(value));
-	const glass = useTransform(props.presence, (value) =>
-		value < 0.02 ? 'none' : `blur(${(props.blur * value).toFixed(2)}px)`
-	);
-
-	return {
-		backgroundColor: tint,
-		borderColor: edge,
-		boxShadow: shade,
-		backdropFilter: glass,
-		WebkitBackdropFilter: glass
-	};
-}
-
 /** Reflection a hover drags across the glass, drawn over the card's surface. */
 export function GlassSheen(props: { sheen: MotionValue<string> }) {
 	return (

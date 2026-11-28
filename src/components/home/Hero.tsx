@@ -15,11 +15,15 @@ export function Hero() {
 		if (reduce || narrow) return;
 
 		let raf = 0;
+		let last = -1;
 		const onScroll = () => {
 			if (raf) return;
 			raf = requestAnimationFrame(() => {
 				raf = 0;
+				// Past the first viewport the offset clamps; skip the redundant style write.
 				const offset = Math.min(window.scrollY, window.innerHeight);
+				if (offset === last) return;
+				last = offset;
 				el.style.setProperty('--scroll', `${offset}px`);
 			});
 		};

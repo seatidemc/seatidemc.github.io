@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import type { ReactNode } from 'react';
-import { GlassSheen, useGlassHover, useGlassPresence } from '@/components/glassHover';
+import { GlassSheen, useGlassHover } from '@/components/glassHover';
 
 type GlassProps = {
 	as?: 'div' | 'span' | 'a' | 'button';
@@ -58,8 +58,8 @@ export function Glass({
 }: GlassProps) {
 	const reduced = useReducedMotion();
 	const presence = useMotionValue(1);
+	// A non-interactive surface never changes its hover value, so this same style is its static glass.
 	const hover = useGlassHover({ presence, tone, blur, lift, growth });
-	const still = useGlassPresence({ presence, tone, blur });
 	// `lift` reads downwards; the card raises, so the applied offset is its negative.
 	const raise = useTransform(hover.lift, (value) => -value);
 
@@ -68,7 +68,7 @@ export function Glass({
 				...hover.style,
 				...(reduced ? {} : { y: raise, scale: hover.scale })
 			}
-		: still;
+		: hover.style;
 
 	const classes = ['relative border', className].filter(Boolean).join(' ');
 

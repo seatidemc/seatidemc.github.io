@@ -1,17 +1,14 @@
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 import { useInView } from './useInView';
 
-export type RevealVariant = 'up' | 'down' | 'left' | 'right' | 'fade' | 'scale' | 'blur' | 'clip';
+export type RevealVariant = 'up' | 'left' | 'right' | 'fade' | 'scale';
 
 const offsets: Record<RevealVariant, CSSProperties> = {
 	up: { '--rv-y': '22px' } as CSSProperties,
-	down: { '--rv-y': '-22px' } as CSSProperties,
 	left: { '--rv-x': '-28px' } as CSSProperties,
 	right: { '--rv-x': '28px' } as CSSProperties,
 	fade: {},
-	scale: { '--rv-scale': '0.96', '--rv-y': '10px' } as CSSProperties,
-	blur: { '--rv-blur': '10px', '--rv-y': '8px' } as CSSProperties,
-	clip: { '--rv-radius': '0px' } as CSSProperties
+	scale: { '--rv-scale': '0.96', '--rv-y': '10px' } as CSSProperties
 };
 
 type RevealProps = {
@@ -38,7 +35,8 @@ export function Reveal({
 	active,
 	children
 }: RevealProps) {
-	const { ref, inView } = useInView<HTMLElement>();
+	// When a parent owns visibility, this element needs no observer of its own.
+	const { ref, inView } = useInView<HTMLElement>(active === undefined);
 	const visible = active ?? inView;
 
 	const vars = {

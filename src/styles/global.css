@@ -12,12 +12,8 @@
 	--color-ink-soft: #b7c0ca;
 	--color-ink-faint: #8b95a1;
 	--color-brand: #e8a12a;
-	--color-brand-bright: #ffb526;
-	--color-brand-soft: #5a4316;
-	--color-sea: #7fb2c4;
 
 	--radius-glass: 1.5rem;
-	--radius-panel: 2rem;
 
 	--ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -88,20 +84,7 @@
 }
 
 @layer components {
-	/* ---------- Chips & links ---------- */
-	.chip {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		padding: 0.25rem 0.7rem;
-		border-radius: 999px;
-		font-size: 0.8125rem;
-		line-height: 1.4;
-		letter-spacing: 0.01em;
-		background: rgb(255 255 255 / 0.06);
-		border: 1px solid rgb(255 255 255 / 0.1);
-	}
-
+	/* ---------- Brand wordmark ---------- */
 	/* Brand wordmark face; the caller pins the axes it wants. */
 	.font-recursive-casual {
 		font-family: 'Recursive Casual', 'Inter', sans-serif;
@@ -166,12 +149,6 @@
 	}
 }
 
-/* Glass sitting over photography keeps a legible focus ring. */
-.glass-dark:focus-visible,
-.glass-dark :focus-visible {
-	outline-color: #ffd666;
-}
-
 /* Without backdrop sampling, the tint alone would leave the surface too thin. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 	[data-glass] {
@@ -221,18 +198,6 @@
 	}
 }
 
-@keyframes pulse-dot {
-	0%,
-	100% {
-		opacity: 1;
-		box-shadow: 0 0 0 0 rgb(232 161 42 / 0.35);
-	}
-	50% {
-		opacity: 0.75;
-		box-shadow: 0 0 0 6px rgb(232 161 42 / 0);
-	}
-}
-
 .hero-media {
 	transform: translate3d(0, calc(var(--scroll, 0px) * 0.12), 0) scale(1.06);
 	will-change: transform;
@@ -263,10 +228,6 @@
 .hero-in {
 	animation: fade-up 0.9s var(--ease-soft) both;
 	animation-delay: var(--d, 0ms);
-}
-
-.pulse-dot {
-	animation: pulse-dot 3.2s ease-in-out infinite;
 }
 
 /* A section title's trailing icon breathes from dim to white and back. */
@@ -340,41 +301,14 @@
 [data-reveal] {
 	opacity: 0;
 	transform: translate3d(var(--rv-x, 0), var(--rv-y, 16px), 0) scale(var(--rv-scale, 1));
-	filter: blur(var(--rv-blur, 0px));
 	transition:
 		opacity var(--rv-duration, 0.7s) var(--ease-soft) var(--rv-delay, 0ms),
-		transform var(--rv-duration, 0.7s) var(--ease-soft) var(--rv-delay, 0ms),
-		filter var(--rv-duration, 0.7s) var(--ease-soft) var(--rv-delay, 0ms);
+		transform var(--rv-duration, 0.7s) var(--ease-soft) var(--rv-delay, 0ms);
 }
 
 [data-reveal][data-visible='true'] {
 	opacity: 1;
 	transform: translate3d(0, 0, 0) scale(1);
-	filter: blur(0);
-}
-
-[data-reveal='clip'] {
-	opacity: 1;
-	transform: none;
-	filter: none;
-}
-
-[data-reveal='clip'] .reveal-clip {
-	clip-path: inset(0 0 100% 0 round var(--rv-radius, 0px));
-	transition: clip-path var(--rv-duration, 1s) var(--ease-soft) var(--rv-delay, 0ms);
-}
-
-[data-reveal='clip'][data-visible='true'] .reveal-clip {
-	clip-path: inset(0 0 0 0 round var(--rv-radius, 0px));
-}
-
-[data-reveal='clip'] img {
-	transform: scale(1.06);
-	transition: transform 1.4s var(--ease-soft) var(--rv-delay, 0ms);
-}
-
-[data-reveal='clip'][data-visible='true'] img {
-	transform: scale(1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -382,21 +316,8 @@
 		scroll-behavior: auto;
 	}
 
-	[data-reveal],
-	[data-reveal='clip'] {
+	[data-reveal] {
 		opacity: 1 !important;
-		transform: none !important;
-		filter: none !important;
-		clip-path: none !important;
-		transition: none !important;
-	}
-
-	[data-reveal='clip'] .reveal-clip {
-		clip-path: none !important;
-		transition: none !important;
-	}
-
-	[data-reveal='clip'] img {
 		transform: none !important;
 		transition: none !important;
 	}
@@ -409,10 +330,6 @@
 	.hero-line > span,
 	.hero-in {
 		animation: none !important;
-	}
-
-	.pulse-dot {
-		animation: none;
 	}
 
 	.title-icon-pulse {

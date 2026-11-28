@@ -5,6 +5,7 @@ import { Blocks, Link, Sparkles, Users } from 'pixelarticons/react';
 import { milestones, scenes } from '@/content/home';
 import type { Scene, SceneItem } from '@/content/home';
 import { Glass } from '@/components/ui/Glass';
+import { NODE_GLOW, TIMELINE_LINE } from '@/components/home/milestone';
 
 const ANIM_SVH = 160;
 const HOLD_SVH = 60;
@@ -18,9 +19,6 @@ const SCENE_FADE_MS = 400;
 const PRESENT = milestones[milestones.length - 1];
 const SUFFIX = '的我们，是一个基于Paper服务端的生存玩法公益服务器。';
 const SUFFIX_LENGTH = SUFFIX.length;
-
-const NODE_GLOW =
-	'shadow-[0_0_0_5px_rgb(255_255_255/0.07),0_0_10px_2px_rgb(255_255_255/0.65),0_0_28px_9px_rgb(255_255_255/0.32),0_0_60px_18px_rgb(255_255_255/0.14)]';
 
 const YEAR_CLASS = 'font-minecraft-sc leading-none';
 
@@ -431,6 +429,8 @@ export function Features() {
 						<img
 							src={PRESENT.image}
 							alt={PRESENT.imageAlt}
+							loading="lazy"
+							decoding="async"
 							className="h-full w-full object-cover"
 						/>
 					</div>
@@ -444,6 +444,7 @@ export function Features() {
 							<img
 								src={scene.image}
 								alt=""
+								loading="lazy"
 								decoding="async"
 								className="h-full w-full object-cover"
 							/>
@@ -452,7 +453,7 @@ export function Features() {
 
 					<div
 						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 bg-[#070a0e]"
+						className="pointer-events-none absolute inset-0 bg-canvas-deep"
 						style={{ opacity: 0.12 * eased }}
 					/>
 					<div
@@ -461,11 +462,7 @@ export function Features() {
 						style={{ opacity: eased }}
 					/>
 
-					<span
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-y-0 left-[13px] w-px bg-gradient-to-b from-white/0 via-white/15 to-white/0 md:left-1/2"
-						style={{ opacity: 1 - chrome }}
-					/>
+					<span aria-hidden="true" className={TIMELINE_LINE} style={{ opacity: 1 - chrome }} />
 
 					<div
 						className="pointer-events-none absolute inset-0 flex items-center"

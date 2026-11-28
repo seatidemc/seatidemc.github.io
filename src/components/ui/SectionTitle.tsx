@@ -56,7 +56,7 @@ type TitleIconProps = {
  * a soft glow of that colour. It rides just past the typed characters rather than sitting in the
  * layout copy, so the heading never reflows while typing.
  */
-export function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
+function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
 	return (
 		<Icon
 			shapeRendering="crispEdges"
@@ -87,18 +87,8 @@ type SectionTitleProps = {
 	icon?: ComponentType<SVGProps<SVGSVGElement>>;
 	/** Colour the trailing icon settles on once typing completes. */
 	iconEndColor?: string;
-	/** An icon that leads the title, sitting just before the first typed character. */
-	prefixIcon?: ComponentType<SVGProps<SVGSVGElement>>;
-	/** Colour the leading icon settles on once typing completes. */
-	prefixIconEndColor?: string;
 	/** Milliseconds to wait after the title enters view before typing starts. */
 	delay?: number;
-	/**
-	 * Scrub for a reverse-typing exit: 0 keeps the title whole, 1 has typed it all away. The parent
-	 * drives it (for the story section, from scroll), so the exit follows the gesture and rewinds
-	 * if the page is scrolled back. It only takes effect once the title has finished typing.
-	 */
-	exitProgress?: number;
 	/** Called once the title has finished typing (immediately for reduced-motion users). */
 	onDone?: () => void;
 };
@@ -114,10 +104,7 @@ export function SectionTitle({
 	className,
 	icon: Icon,
 	iconEndColor,
-	prefixIcon: PrefixIcon,
-	prefixIconEndColor,
 	delay = 0,
-	exitProgress,
 	onDone
 }: SectionTitleProps) {
 	const reduced = useReducedMotion();
@@ -158,16 +145,6 @@ export function SectionTitle({
 	/** The icon holds its plain pulse while the title types, then settles on its own colour and glows. */
 	const typed = count >= children.length;
 
-	/**
-	 * While a scrub is supplied the exit types back from the end of the line, one whole character
-	 * at a time. It waits for the typewriter to finish, so the title is never eaten mid-reveal.
-	 */
-	const exit = Math.min(Math.max(exitProgress ?? 0, 0), 1);
-	const shown =
-		typed && exitProgress !== undefined
-			? Math.max(0, children.length - Math.ceil(exit * children.length))
-			: count;
-
 	return (
 		<h2
 			ref={ref}
@@ -184,16 +161,8 @@ export function SectionTitle({
 				{children}
 			</span>
 			<span className="absolute inset-0" aria-hidden="true">
-				{PrefixIcon && shown > 0 ? (
-					<TitleIcon
-						Icon={PrefixIcon}
-						endColor={prefixIconEndColor}
-						typed={typed}
-						className="mr-[0.25em]"
-					/>
-				) : null}
-				{children.slice(0, shown)}
-				{Icon && shown > 0 ? (
+				{children.slice(0, count)}
+				{Icon && count > 0 ? (
 					<TitleIcon
 						Icon={Icon}
 						endColor={iconEndColor}

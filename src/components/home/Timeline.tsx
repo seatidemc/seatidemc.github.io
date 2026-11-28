@@ -2,9 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { milestones } from '@/content/home';
-
-const NODE_GLOW =
-	'shadow-[0_0_0_5px_rgb(255_255_255/0.07),0_0_10px_2px_rgb(255_255_255/0.65),0_0_28px_9px_rgb(255_255_255/0.32),0_0_60px_18px_rgb(255_255_255/0.14)]';
+import { NODE_GLOW, TIMELINE_LINE } from '@/components/home/milestone';
 
 const YEAR_TONE_LIT = 'text-white drop-shadow-[0_0_18px_rgb(255_255_255/0.45)]';
 const YEAR_TONE_DIM = 'text-white/40';
@@ -65,10 +63,7 @@ export function Timeline() {
 				</Reveal>
 
 				<div className="relative">
-					<span
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-y-0 left-[13px] w-px bg-gradient-to-b from-white/0 via-white/15 to-white/0 md:left-1/2"
-					/>
+					<span aria-hidden="true" className={TIMELINE_LINE} />
 
 					<ol className="flex flex-col gap-[clamp(4rem,9vw,7rem)]">
 						{HISTORY.map((milestone, index) => {
