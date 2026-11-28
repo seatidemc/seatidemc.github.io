@@ -2,8 +2,55 @@ export type NavLink = { label: string; href: string };
 
 export const navLinks: NavLink[] = [
 	{ label: '配置', href: '#specs' },
+	{ label: '历程', href: '#story' },
 	{ label: '玩法', href: '#world' },
 	{ label: '常见问题', href: '#faq' }
+];
+
+export type Milestone = {
+	year: string;
+	title: string;
+	body: string;
+	image: string;
+	imageAlt: string;
+};
+
+export const milestones: Milestone[] = [
+	{
+		year: '2017',
+		title: 'LANDLiFE',
+		body: '一个小型模组服务器。空岛主城，以及用 DreamWeaver 模板搭起来的网站。',
+		image: '/img/era/2017.webp',
+		imageAlt: '2017 年空岛主城的截图'
+	},
+	{
+		year: '2019',
+		title: 'SoTap 子服务器',
+		body: 'SEATiDE 正式成立，作为 SoTap 的子服务器独立运行，主打周目模组玩法，峰值 12 人。',
+		image: '/img/era/2019-2023-1.webp',
+		imageAlt: 'SoTap 子服务器时期的截图'
+	},
+	{
+		year: '2024',
+		title: 'Seati',
+		body: 'SoTap 解散后独立运行，全面转向阿里云抢占式实例；同年 9 月解散。',
+		image: '/img/era/2024-1.webp',
+		imageAlt: 'Seati 时期的服务器截图'
+	},
+	{
+		year: '2025',
+		title: 'SEATiDE_pre',
+		body: '重组为公益原版插件服务器，以迭代后的技术运行。',
+		image: '/img/era/2025-1.webp',
+		imageAlt: 'SEATiDE_pre 时期的服务器截图'
+	},
+	{
+		year: '现在',
+		title: 'SEATiDE',
+		body: '如今，服务器以公益原版插件服的形态持续运行：世界永久保存，版本紧跟 Mojang 正式版。',
+		image: '/img/era/present.webp',
+		imageAlt: '当前服务器的截图'
+	}
 ];
 
 export type Feature = {

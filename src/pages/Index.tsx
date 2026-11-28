@@ -4,6 +4,7 @@ import { Features } from '@/components/home/Features';
 import { Hero } from '@/components/home/Hero';
 import { Join } from '@/components/home/Join';
 import { Nav } from '@/components/home/Nav';
+import { Timeline } from '@/components/home/Timeline';
 
 export default function Index() {
 	return (
@@ -18,6 +19,7 @@ export default function Index() {
 			<main id="main" tabIndex={-1}>
 				<Hero />
 				<Bento />
+				<Timeline />
 				<Features />
 				<Faq />
 				<Join />
