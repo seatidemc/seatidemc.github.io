@@ -53,32 +53,60 @@ export const milestones: Milestone[] = [
 	}
 ];
 
+export type SceneItem = {
+	keyword: string;
+	texture: string;
+	name: string;
+};
+
 export type Scene = {
 	label: string;
 	body: string;
 	image: string;
+	items: SceneItem[];
 };
 
+// 物品材质来自 Minecraft 26.3 客户端 assets/minecraft/textures/item（16×16 透明 PNG）
 export const scenes: Scene[] = [
 	{
 		label: '简单的社群',
 		body: '作为一个和谐而简单的社群，我们没有复杂的圈层或权限组，管理组的概念也被淡化，只为你提供纯粹的游戏体验',
-		image: '/img/scenes/simple-community.webp'
+		image: '/img/scenes/simple-community.webp',
+		items: [
+			{ keyword: '和谐', texture: 'heart_of_the_sea', name: '海洋之心' },
+			{ keyword: '权限组', texture: 'trial_key', name: '试炼钥匙' },
+			{ keyword: '游戏体验', texture: 'experience_bottle', name: '附魔之瓶' }
+		]
 	},
 	{
 		label: '尽情发挥',
 		body: '无论是白手起家的硬核生存，还是收集材料去建筑，乃至构造整个服务器的交运基础设施，我们欢迎任何形式的创造',
-		image: '/img/scenes/creation.webp'
+		image: '/img/scenes/creation.webp',
+		items: [
+			{ keyword: '白手起家', texture: 'wooden_pickaxe', name: '木镐' },
+			{ keyword: '收集材料', texture: 'bundle', name: '收纳袋' },
+			{ keyword: '交运基础设施', texture: 'minecart', name: '矿车' }
+		]
 	},
 	{
 		label: '不止原版',
 		body: '在原版生存的基础上，我们加入了与世界观相融的额外游戏内容供你来探索和体验，并会不定期地增添全新内容',
-		image: '/img/scenes/beyond-vanilla.webp'
+		image: '/img/scenes/beyond-vanilla.webp',
+		items: [
+			{ keyword: '世界观', texture: 'filled_map', name: '地图' },
+			{ keyword: '探索', texture: 'spyglass', name: '望远镜' },
+			{ keyword: '体验', texture: 'experience_bottle', name: '附魔之瓶' }
+		]
 	},
 	{
 		label: '互联互通',
 		body: '游戏之外，我们开发了专门服务于玩家的网页，随时随地都可以通过浏览器查看游戏数据、分享游戏体验甚至参与游戏交互',
-		image: '/img/scenes/interconnect.webp'
+		image: '/img/scenes/interconnect.webp',
+		items: [
+			{ keyword: '网页', texture: 'paper', name: '纸' },
+			{ keyword: '随时随地', texture: 'compass_00', name: '指南针' },
+			{ keyword: '游戏数据', texture: 'knowledge_book', name: '知识之书' }
+		]
 	}
 ];
 

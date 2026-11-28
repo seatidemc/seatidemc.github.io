@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { GlassSheen, useGlassHover, useGlassPresence } from '@/components/glassHover';
 
 type GlassProps = {
-	as?: 'div' | 'a' | 'button';
+	as?: 'div' | 'span' | 'a' | 'button';
 	/** White tone the glass carries at full presence, from 0 (clear) to 1 (opaque). */
 	tone?: number;
 	/** Backdrop blur at full presence, in pixels. */
@@ -92,6 +92,10 @@ export function Glass({
 		onClick,
 		...(interactive ? hover.handlers : {})
 	};
+
+	if (as === 'span') {
+		return <motion.span {...shared}>{surface}</motion.span>;
+	}
 
 	if (as === 'a') {
 		return (

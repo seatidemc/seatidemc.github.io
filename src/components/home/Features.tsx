@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { Blocks, Link, Sparkles, Users } from 'pixelarticons/react';
 import { milestones, scenes } from '@/content/home';
+import type { Scene, SceneItem } from '@/content/home';
+import { Glass } from '@/components/ui/Glass';
 
 const ANIM_SVH = 160;
 const HOLD_SVH = 60;
@@ -37,6 +39,92 @@ const SCENE_TEXT =
 
 const SCENE_HALF_FADE_SVH = SCENE_FADE_SVH / 2;
 const SCENE_TYPE_STEP = 32;
+
+type SceneSegment = { text: string; item?: SceneItem };
+
+const sceneSegments = new WeakMap<Scene, SceneSegment[]>();
+
+function getSceneSegments(scene: Scene): SceneSegment[] {
+	const cached = sceneSegments.get(scene);
+	if (cached) return cached;
+
+	const segments: SceneSegment[] = [];
+	let rest = scene.body;
+
+	while (rest.length > 0) {
+		let match: { index: number; item: SceneItem } | null = null;
+
+		for (const item of scene.items) {
+			const index = rest.indexOf(item.keyword);
+			if (index < 0) continue;
+			if (
+				!match ||
+				index < match.index ||
+				(index === match.index && item.keyword.length > match.item.keyword.length)
+			) {
+				match = { index, item };
+			}
+		}
+
+		if (!match) {
+			segments.push({ text: rest });
+			break;
+		}
+
+		if (match.index > 0) segments.push({ text: rest.slice(0, match.index) });
+		segments.push({ text: match.item.keyword, item: match.item });
+		rest = rest.slice(match.index + match.item.keyword.length);
+	}
+
+	sceneSegments.set(scene, segments);
+	return segments;
+}
+
+function SceneItemIcon({ item }: { item: SceneItem }) {
+	return (
+		<img
+			src={`/img/items/${item.texture}.png`}
+			alt=""
+			title={item.name}
+			aria-hidden="true"
+			draggable={false}
+			width={16}
+			height={16}
+			className="mr-[0.12em] inline-block h-[1em] w-[1em] align-[-0.12em] [image-rendering:pixelated] drop-shadow-[0_2px_4px_rgb(0_0_0/0.5)]"
+		/>
+	);
+}
+
+function SceneBody({ scene, count }: { scene: Scene; count: number }) {
+	let remaining = count;
+
+	return (
+		<>
+			{getSceneSegments(scene).map((segment, index) => {
+				if (remaining <= 0) return null;
+
+				const text = segment.item ? segment.text : segment.text.slice(0, remaining);
+				remaining -= segment.text.length;
+
+				if (!segment.item) return <Fragment key={index}>{text}</Fragment>;
+
+				return (
+					<Glass
+						key={index}
+						as="span"
+						interactive={false}
+						tone={0.1}
+						blur={10}
+						className="mx-[0.14em] inline-block rounded-[0.2em] px-[0.18em] py-[0.16em] leading-none [text-shadow:0_0_14px_rgb(255_255_255/0.4)]"
+					>
+						<SceneItemIcon item={segment.item} />
+						{text}
+					</Glass>
+				);
+			})}
+		</>
+	);
+}
 
 type Rect = { left: number; top: number; width: number; height: number };
 
@@ -328,12 +416,12 @@ export function Features() {
 
 						{scenes.map((scene, index) => {
 							const Icon = SCENE_ICONS[index];
-							const body =
+							const count =
 								index === activeScene
 									? typing.scene === index
-										? scene.body.slice(0, typing.count)
-										: ''
-									: scene.body;
+										? typing.count
+										: 0
+									: scene.body.length;
 
 							return (
 								<div
@@ -350,7 +438,9 @@ export function Features() {
 										/>
 										{scene.label}
 									</span>
-									<p className={`mt-4 leading-[1.3] ${SCENE_TEXT}`}>{body}</p>
+									<p className={`mt-4 leading-[1.5] ${SCENE_TEXT}`}>
+										<SceneBody scene={scene} count={count} />
+									</p>
 								</div>
 							);
 						})}
