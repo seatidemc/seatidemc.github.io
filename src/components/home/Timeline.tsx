@@ -1,3 +1,4 @@
+import { Flag } from 'pixelarticons/react';
 import { useEffect, useRef, useState } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -59,7 +60,13 @@ export function Timeline() {
 		<section id="story" className="relative pt-[clamp(4.5rem,9vw,8rem)]">
 			<div className="mx-auto w-full max-w-[1200px] px-5">
 				<Reveal className="mb-[clamp(3rem,7vw,5rem)]">
-					<SectionTitle align="center">历程</SectionTitle>
+					<SectionTitle
+						align="center"
+						prefixIcon={Flag}
+						prefixIconEndColor="#ffd400"
+					>
+						历程
+					</SectionTitle>
 				</Reveal>
 
 				<div className="relative">
