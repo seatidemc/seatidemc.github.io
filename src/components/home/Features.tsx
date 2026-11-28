@@ -9,9 +9,11 @@ import { Glass } from '@/components/ui/Glass';
 const ANIM_SVH = 160;
 const HOLD_SVH = 60;
 const SCENE_SVH = 100;
-const SCENE_FADE_SVH = 40;
 const SCENE_START_SVH = ANIM_SVH + HOLD_SVH;
 const RUNWAY_SVH = SCENE_START_SVH + scenes.length * SCENE_SVH;
+
+/** Milliseconds a scene cross-fade takes to run to completion once scrolling has triggered it. */
+const SCENE_FADE_MS = 400;
 
 const PRESENT = milestones[milestones.length - 1];
 const SUFFIX = '的我们，是一个基于Paper服务端的生存玩法公益服务器。';
@@ -40,7 +42,6 @@ const SCENE_LAYOUT = [
 const SCENE_TEXT =
 	'font-minecraft-sc text-[2rem] text-white drop-shadow-[0_0_16px_rgb(255_255_255/0.4)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(2.25rem,3.6vw,3.25rem)]';
 
-const SCENE_HALF_FADE_SVH = SCENE_FADE_SVH / 2;
 const SCENE_TYPE_STEP = 32;
 
 /** Backdrop swap follows the archive story's prints: the entering shot starts larger, lower and defocused, then settles. */
@@ -199,9 +200,19 @@ export function Features() {
 	const ghostWideRef = useRef<HTMLSpanElement>(null);
 	const ghostCompactRef = useRef<HTMLSpanElement>(null);
 	const slotRef = useRef<HTMLDivElement>(null);
-	const [view, setView] = useState({ p: 0, u: 0 });
+	const [progress, setProgress] = useState(0);
 	const [geometry, setGeometry] = useState<Geometry | null>(null);
 	const [typing, setTyping] = useState({ scene: -1, count: 0 });
+
+	// Scene backdrops cross-fade on their own clock: scrolling only flips their targets.
+	const fadeRef = useRef<number[]>(scenes.map(() => 0));
+	const targetRef = useRef<number[]>(scenes.map(() => 0));
+	const reducedRef = useRef(reduced);
+	reducedRef.current = reduced;
+	const [fades, setFades] = useState<number[]>(() => scenes.map(() => 0));
+
+	const sceneStart = (index: number) => SCENE_START_SVH + index * SCENE_SVH;
+	const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 	useLayoutEffect(() => {
 		let cancelled = false;
@@ -241,6 +252,53 @@ export function Features() {
 
 	useEffect(() => {
 		let raf = 0;
+		let fadeRaf = 0;
+		let fadeClock = 0;
+		let started = false;
+
+		const syncFades = (targets: number[], snap: boolean) => {
+			targetRef.current = targets;
+
+			if (reducedRef.current || snap) {
+				if (fadeRaf) {
+					cancelAnimationFrame(fadeRaf);
+					fadeRaf = 0;
+				}
+				fadeClock = 0;
+				if (targets.some((value, index) => value !== fadeRef.current[index])) {
+					fadeRef.current = [...targets];
+					setFades([...targets]);
+				}
+				return;
+			}
+
+			if (fadeRaf) return;
+			if (targets.every((value, index) => value === fadeRef.current[index])) return;
+
+			const step = (now: number) => {
+				const dt = fadeClock === 0 ? 0 : now - fadeClock;
+				fadeClock = now;
+
+				let moving = false;
+				const next = fadeRef.current.map((value, index) => {
+					const target = targetRef.current[index] ?? 0;
+					const gap = target - value;
+					if (gap === 0) return value;
+					const delta = dt / SCENE_FADE_MS;
+					if (Math.abs(gap) <= delta) return target;
+					moving = true;
+					return value + Math.sign(gap) * delta;
+				});
+
+				fadeRef.current = next;
+				setFades(next);
+
+				fadeRaf = moving ? requestAnimationFrame(step) : 0;
+				if (!fadeRaf) fadeClock = 0;
+			};
+
+			fadeRaf = requestAnimationFrame(step);
+		};
 
 		const update = () => {
 			raf = 0;
@@ -249,10 +307,14 @@ export function Features() {
 			if (!runway || !stage) return;
 			const stageH = stage.clientHeight || window.innerHeight;
 			const scrolled = Math.max(0, -runway.getBoundingClientRect().top);
-			setView({
-				p: Math.min(scrolled / ((ANIM_SVH / 100) * stageH), 1),
-				u: (scrolled / stageH) * 100
-			});
+			const u = (scrolled / stageH) * 100;
+
+			setProgress(Math.min(scrolled / ((ANIM_SVH / 100) * stageH), 1));
+			syncFades(
+				scenes.map((_, index) => (u >= sceneStart(index) ? 1 : 0)),
+				!started
+			);
+			started = true;
 		};
 
 		const schedule = () => {
@@ -267,11 +329,10 @@ export function Features() {
 			window.removeEventListener('scroll', schedule);
 			window.removeEventListener('resize', schedule);
 			if (raf) cancelAnimationFrame(raf);
+			if (fadeRaf) cancelAnimationFrame(fadeRaf);
 		};
 	}, []);
 
-	const progress = view.p;
-	const u = view.u;
 	const eased = reduced ? 1 : smooth(progress);
 	const chrome = reduced ? 1 : Math.min(1, Math.max(0, progress / 0.35));
 	const typed = reduced
@@ -281,21 +342,16 @@ export function Features() {
 				Math.max(0, Math.floor(((progress - 0.35) / 0.6) * SUFFIX_LENGTH))
 			);
 
-	const sceneStart = (index: number) => SCENE_START_SVH + index * SCENE_SVH;
-	const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+	const fadeOf = (index: number) => fades[index] ?? 0;
 
 	/** How far a scene's backdrop has come in, and how far the next scene has pushed it out. */
-	const sceneEnter = (index: number) => clamp01((u - sceneStart(index)) / SCENE_FADE_SVH);
-	const sceneLeave = (index: number) =>
-		index === scenes.length - 1 ? 0 : clamp01((u - sceneStart(index + 1)) / SCENE_FADE_SVH);
-
 	const sceneBackdropStyle = (index: number): CSSProperties => {
-		const enter = sceneEnter(index);
+		const enter = fadeOf(index);
 		if (reduced) {
 			return { opacity: enter, visibility: enter > 0 ? 'visible' : 'hidden' };
 		}
 
-		const leave = sceneLeave(index);
+		const leave = index === scenes.length - 1 ? 0 : fadeOf(index + 1);
 		const covered = leave >= 1;
 		const visible = enter > 0 && !covered;
 
@@ -314,21 +370,15 @@ export function Features() {
 	};
 
 	// Typing waits until the backdrop swap has fully settled, so scene text never types on a translucent shot.
-	const sceneActivate = (index: number) => sceneStart(index) + SCENE_FADE_SVH;
-	const activeScene = scenes.reduce(
-		(acc, _, index) => (u >= sceneActivate(index) ? index : acc),
-		-1
-	);
-	const canvasOpacity = Math.min(
-		1,
-		Math.max(0, 1 - (u - SCENE_START_SVH) / SCENE_HALF_FADE_SVH)
-	);
+	const activeScene = scenes.reduce((acc, _, index) => (fadeOf(index) >= 1 ? index : acc), -1);
+	const canvasOpacity = 1 - clamp01(fadeOf(0) * 2);
 	const sceneTextOpacity = (index: number) => {
-		const shown = u >= sceneActivate(index) ? 1 : 0;
+		const shown = fadeOf(index) >= 1 ? 1 : 0;
 		if (index === scenes.length - 1) return shown;
-		const fadeAt = sceneStart(index + 1) + SCENE_FADE_SVH * SCENE_TEXT_OUT_START;
-		const fadeSpan = SCENE_FADE_SVH * (1 - SCENE_TEXT_OUT_START);
-		return Math.min(shown, 1 - clamp01((u - fadeAt) / fadeSpan));
+		return Math.min(
+			shown,
+			1 - clamp01((fadeOf(index + 1) - SCENE_TEXT_OUT_START) / (1 - SCENE_TEXT_OUT_START))
+		);
 	};
 
 	useEffect(() => {
