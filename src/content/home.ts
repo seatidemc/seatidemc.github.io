@@ -2,56 +2,8 @@ export type NavLink = { label: string; href: string };
 
 export const navLinks: NavLink[] = [
 	{ label: '配置', href: '#specs' },
-	{ label: '历程', href: '#story' },
 	{ label: '玩法', href: '#world' },
 	{ label: '常见问题', href: '#faq' }
-];
-
-export type TimelineEntry = {
-	year: string;
-	title: string;
-	body: string;
-	/** Screenshots from this era, gathered into the backdrop while its card is hovered. */
-	images?: string[];
-};
-
-export const timeline: TimelineEntry[] = [
-	{
-		year: '2017',
-		title: 'LANDLiFE',
-		body: '一个小型模组服务器。空岛主城，以及用 DreamWeaver 模板搭起来的网站。',
-		images: ['/img/era/2017.webp']
-	},
-	{
-		year: '2019',
-		title: 'SoTap 子服务器',
-		body: 'SEATiDE 正式成立，作为 SoTap 的子服务器独立运行，主打周目模组玩法，峰值 12 人。',
-		images: [
-			'/img/era/2019-2023-1.webp',
-			'/img/era/2019-2023-2.webp',
-			'/img/era/2019-2023-3.webp',
-			'/img/era/2019-2023-4.webp',
-			'/img/era/2019-2023-5.webp',
-			'/img/era/2019-2023-6.webp'
-		]
-	},
-	{
-		year: '2024',
-		title: 'Seati',
-		body: 'SoTap 解散后独立运行，全面转向阿里云抢占式实例；同年 9 月解散。',
-		images: ['/img/era/2024-1.webp', '/img/era/2024-2.webp', '/img/era/2024-3.webp']
-	},
-	{
-		year: '2025',
-		title: 'SEATiDE_pre',
-		body: '重组为公益原版插件服务器，以迭代后的技术运行。',
-		images: [
-			'/img/era/2025-1.webp',
-			'/img/era/2025-2.webp',
-			'/img/era/2025-3.webp',
-			'/img/era/2025-4.webp'
-		]
-	}
 ];
 
 export type Feature = {
