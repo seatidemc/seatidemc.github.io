@@ -42,7 +42,7 @@ const SCENE_TEXT =
 
 const SCENE_TYPE_STEP = 32;
 
-/** Backdrop swap follows the archive story's prints: the entering shot starts larger, lower and defocused, then settles. */
+/** Backdrop swap follows the story's prints: the entering shot starts larger, lower and defocused, then settles. */
 const SCENE_ENTER_Y = 16;
 const SCENE_ENTER_SCALE = 0.04;
 const SCENE_ENTER_BLUR = 7;

@@ -298,7 +298,7 @@ export function Bento() {
 							<div className={`flex flex-1 flex-col items-center justify-center text-center ${heroSize}`}>
 								<div
 									className="font-recursive-casual font-semibold leading-none tracking-[-0.01em] text-ink"
-									style={{ fontVariationSettings: '"CASL" 1, "wght" 700, "slnt" -8, "MONO" 0' }}
+									style={{ fontVariationSettings: '"wght" 700, "slnt" -8' }}
 								>
 									TiLab
 								</div>
