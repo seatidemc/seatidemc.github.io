@@ -43,6 +43,17 @@ const SCENE_TEXT =
 const SCENE_HALF_FADE_SVH = SCENE_FADE_SVH / 2;
 const SCENE_TYPE_STEP = 32;
 
+/** Backdrop swap follows the archive story's prints: the entering shot starts larger, lower and defocused, then settles. */
+const SCENE_ENTER_Y = 16;
+const SCENE_ENTER_SCALE = 0.04;
+const SCENE_ENTER_BLUR = 7;
+const SCENE_LEAVE_Y = 8;
+const SCENE_LEAVE_SCALE = 0.015;
+const SCENE_LEAVE_BLUR = 3;
+
+/** The old scene's text holds through most of the swap, then clears before the next scene starts typing. */
+const SCENE_TEXT_OUT_START = 0.65;
+
 /** Milliseconds a scene glass takes to blur-and-scale in. Typing inside it starts at the same time. */
 const GLASS_ENTER_MS = 260;
 
@@ -270,14 +281,40 @@ export function Features() {
 				Math.max(0, Math.floor(((progress - 0.35) / 0.6) * SUFFIX_LENGTH))
 			);
 
-	const sceneFades = scenes.map((_, index) =>
-		Math.min(
-			1,
-			Math.max(0, (u - (SCENE_START_SVH + index * SCENE_SVH)) / SCENE_FADE_SVH)
-		)
-	);
-	const sceneActivate = (index: number) =>
-		SCENE_START_SVH + index * SCENE_SVH + SCENE_HALF_FADE_SVH;
+	const sceneStart = (index: number) => SCENE_START_SVH + index * SCENE_SVH;
+	const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+	/** How far a scene's backdrop has come in, and how far the next scene has pushed it out. */
+	const sceneEnter = (index: number) => clamp01((u - sceneStart(index)) / SCENE_FADE_SVH);
+	const sceneLeave = (index: number) =>
+		index === scenes.length - 1 ? 0 : clamp01((u - sceneStart(index + 1)) / SCENE_FADE_SVH);
+
+	const sceneBackdropStyle = (index: number): CSSProperties => {
+		const enter = sceneEnter(index);
+		if (reduced) {
+			return { opacity: enter, visibility: enter > 0 ? 'visible' : 'hidden' };
+		}
+
+		const leave = sceneLeave(index);
+		const covered = leave >= 1;
+		const visible = enter > 0 && !covered;
+
+		const inEase = smooth(enter);
+		const outEase = smooth(leave);
+		const blur = (1 - inEase) * SCENE_ENTER_BLUR + outEase * SCENE_LEAVE_BLUR;
+		const shift = (1 - inEase) * SCENE_ENTER_Y + outEase * SCENE_LEAVE_Y;
+		const scale = (1 + (1 - inEase) * SCENE_ENTER_SCALE) * (1 + outEase * SCENE_LEAVE_SCALE);
+
+		return {
+			opacity: inEase,
+			visibility: visible ? 'visible' : 'hidden',
+			transform: shift === 0 && scale === 1 ? undefined : `translate3d(0, ${shift}px, 0) scale(${scale})`,
+			filter: blur === 0 ? undefined : `blur(${blur}px)`
+		};
+	};
+
+	// Typing waits until the backdrop swap has fully settled, so scene text never types on a translucent shot.
+	const sceneActivate = (index: number) => sceneStart(index) + SCENE_FADE_SVH;
 	const activeScene = scenes.reduce(
 		(acc, _, index) => (u >= sceneActivate(index) ? index : acc),
 		-1
@@ -289,11 +326,9 @@ export function Features() {
 	const sceneTextOpacity = (index: number) => {
 		const shown = u >= sceneActivate(index) ? 1 : 0;
 		if (index === scenes.length - 1) return shown;
-		const next = SCENE_START_SVH + (index + 1) * SCENE_SVH;
-		return Math.min(
-			shown,
-			Math.min(1, Math.max(0, 1 - (u - next) / SCENE_HALF_FADE_SVH))
-		);
+		const fadeAt = sceneStart(index + 1) + SCENE_FADE_SVH * SCENE_TEXT_OUT_START;
+		const fadeSpan = SCENE_FADE_SVH * (1 - SCENE_TEXT_OUT_START);
+		return Math.min(shown, 1 - clamp01((u - fadeAt) / fadeSpan));
 	};
 
 	useEffect(() => {
@@ -356,7 +391,7 @@ export function Features() {
 						<div
 							key={scene.image}
 							className="pointer-events-none absolute inset-0"
-							style={{ opacity: sceneFades[index] }}
+							style={sceneBackdropStyle(index)}
 						>
 							<img
 								src={scene.image}
