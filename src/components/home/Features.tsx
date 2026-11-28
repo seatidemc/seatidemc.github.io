@@ -1,65 +1,360 @@
-import { Reveal } from '@/components/motion/Reveal';
-import { Glass } from '@/components/ui/Glass';
-import { features } from '@/content/home';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { Blocks, Link, Sparkles, Users } from 'pixelarticons/react';
+import { milestones, scenes } from '@/content/home';
+
+const ANIM_SVH = 160;
+const HOLD_SVH = 60;
+const SCENE_SVH = 100;
+const SCENE_FADE_SVH = 40;
+const SCENE_START_SVH = ANIM_SVH + HOLD_SVH;
+const RUNWAY_SVH = SCENE_START_SVH + scenes.length * SCENE_SVH;
+
+const PRESENT = milestones[milestones.length - 1];
+const SUFFIX = '的我们，是一个基于Paper服务端的生存玩法公益服务器。';
+const SUFFIX_LENGTH = SUFFIX.length;
+
+const NODE_GLOW =
+	'shadow-[0_0_0_5px_rgb(255_255_255/0.07),0_0_10px_2px_rgb(255_255_255/0.65),0_0_28px_9px_rgb(255_255_255/0.32),0_0_60px_18px_rgb(255_255_255/0.14)]';
+
+const YEAR_CLASS = 'font-minecraft-sc leading-none';
+
+const TITLE_TEXT =
+	'font-minecraft-sc text-[2.5rem] text-white drop-shadow-[0_0_18px_rgb(255_255_255/0.45)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(3rem,5.5vw,4.5rem)]';
+
+const SCENE_ICONS = [Users, Blocks, Sparkles, Link];
+
+const SCENE_LAYOUT = [
+	'inset-x-5 bottom-[12svh]',
+	'inset-x-5 top-[22svh]',
+	'inset-x-5 top-1/2 -translate-y-1/2',
+	'inset-x-5 bottom-[12svh]'
+];
+
+const SCENE_TEXT =
+	'font-minecraft-sc text-[2rem] text-white drop-shadow-[0_0_16px_rgb(255_255_255/0.4)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(2.25rem,3.6vw,3.25rem)]';
+
+const SCENE_HALF_FADE_SVH = SCENE_FADE_SVH / 2;
+const SCENE_TYPE_STEP = 32;
+
+type Rect = { left: number; top: number; width: number; height: number };
+
+type Geometry = {
+	stageW: number;
+	stageH: number;
+	start: Rect;
+	finalLeft: number;
+	finalTop: number;
+	slot: Rect;
+};
+
+const smooth = (p: number) => p * p * (3 - 2 * p);
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+const toRect = (rect: DOMRect, base: DOMRect): Rect => ({
+	left: rect.left - base.left,
+	top: rect.top - base.top,
+	width: rect.width,
+	height: rect.height
+});
 
 export function Features() {
+	const reduced = useReducedMotion();
+	const runwayRef = useRef<HTMLDivElement>(null);
+	const stageRef = useRef<HTMLDivElement>(null);
+	const hostRef = useRef<HTMLDivElement>(null);
+	const titleRef = useRef<HTMLHeadingElement>(null);
+	const ghostWideRef = useRef<HTMLSpanElement>(null);
+	const ghostCompactRef = useRef<HTMLSpanElement>(null);
+	const slotRef = useRef<HTMLDivElement>(null);
+	const [view, setView] = useState({ p: 0, u: 0 });
+	const [geometry, setGeometry] = useState<Geometry | null>(null);
+	const [typing, setTyping] = useState({ scene: -1, count: 0 });
+
+	useLayoutEffect(() => {
+		let cancelled = false;
+
+		const measure = () => {
+			const stage = stageRef.current;
+			const host = hostRef.current;
+			const title = titleRef.current;
+			const slot = slotRef.current;
+			const ghost = [ghostWideRef.current, ghostCompactRef.current].find(
+				(el) => el && el.offsetParent !== null
+			);
+			if (!stage || !host || !title || !slot || !ghost) return;
+
+			const stageRect = stage.getBoundingClientRect();
+			const hostRect = host.getBoundingClientRect();
+
+			if (cancelled) return;
+			setGeometry({
+				stageW: stage.clientWidth,
+				stageH: stage.clientHeight,
+				start: toRect(ghost.getBoundingClientRect(), stageRect),
+				finalLeft: hostRect.left - stageRect.left + title.offsetLeft,
+				finalTop: hostRect.top - stageRect.top + title.offsetTop,
+				slot: toRect(slot.getBoundingClientRect(), stageRect)
+			});
+		};
+
+		measure();
+		window.addEventListener('resize', measure);
+		void document.fonts.ready.then(measure).catch(() => undefined);
+		return () => {
+			cancelled = true;
+			window.removeEventListener('resize', measure);
+		};
+	}, []);
+
+	useEffect(() => {
+		let raf = 0;
+
+		const update = () => {
+			raf = 0;
+			const runway = runwayRef.current;
+			const stage = stageRef.current;
+			if (!runway || !stage) return;
+			const stageH = stage.clientHeight || window.innerHeight;
+			const scrolled = Math.max(0, -runway.getBoundingClientRect().top);
+			setView({
+				p: Math.min(scrolled / ((ANIM_SVH / 100) * stageH), 1),
+				u: (scrolled / stageH) * 100
+			});
+		};
+
+		const schedule = () => {
+			if (raf) return;
+			raf = requestAnimationFrame(update);
+		};
+
+		update();
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+		return () => {
+			window.removeEventListener('scroll', schedule);
+			window.removeEventListener('resize', schedule);
+			if (raf) cancelAnimationFrame(raf);
+		};
+	}, []);
+
+	const progress = view.p;
+	const u = view.u;
+	const eased = reduced ? 1 : smooth(progress);
+	const chrome = reduced ? 1 : Math.min(1, Math.max(0, progress / 0.35));
+	const typed = reduced
+		? SUFFIX_LENGTH
+		: Math.min(
+				SUFFIX_LENGTH,
+				Math.max(0, Math.floor(((progress - 0.35) / 0.6) * SUFFIX_LENGTH))
+			);
+
+	const sceneFades = scenes.map((_, index) =>
+		Math.min(
+			1,
+			Math.max(0, (u - (SCENE_START_SVH + index * SCENE_SVH)) / SCENE_FADE_SVH)
+		)
+	);
+	const sceneActivate = (index: number) =>
+		SCENE_START_SVH + index * SCENE_SVH + SCENE_HALF_FADE_SVH;
+	const activeScene = scenes.reduce(
+		(acc, _, index) => (u >= sceneActivate(index) ? index : acc),
+		-1
+	);
+	const canvasOpacity = Math.min(
+		1,
+		Math.max(0, 1 - (u - SCENE_START_SVH) / SCENE_HALF_FADE_SVH)
+	);
+	const sceneTextOpacity = (index: number) => {
+		const shown = u >= sceneActivate(index) ? 1 : 0;
+		if (index === scenes.length - 1) return shown;
+		const next = SCENE_START_SVH + (index + 1) * SCENE_SVH;
+		return Math.min(
+			shown,
+			Math.min(1, Math.max(0, 1 - (u - next) / SCENE_HALF_FADE_SVH))
+		);
+	};
+
+	useEffect(() => {
+		if (activeScene < 0) return;
+		const body = scenes[activeScene].body;
+		if (reduced) {
+			setTyping({ scene: activeScene, count: body.length });
+			return;
+		}
+		setTyping({ scene: activeScene, count: 0 });
+		let count = 0;
+		const interval = window.setInterval(() => {
+			count += 1;
+			setTyping({ scene: activeScene, count });
+			if (count >= body.length) window.clearInterval(interval);
+		}, SCENE_TYPE_STEP);
+		return () => window.clearInterval(interval);
+	}, [activeScene, reduced]);
+
+	const imageStyle: CSSProperties = geometry
+		? {
+				left: `${lerp(geometry.slot.left, 0, eased)}px`,
+				top: `${lerp(geometry.slot.top, 0, eased)}px`,
+				width: `${lerp(geometry.slot.width, geometry.stageW, eased)}px`,
+				height: `${lerp(geometry.slot.height, geometry.stageH, eased)}px`,
+				borderRadius: `${24 * (1 - eased)}px`,
+				borderWidth: `${1 - eased}px`,
+				borderColor: `rgb(255 255 255 / ${0.1 * (1 - eased)})`,
+				boxShadow: `0 30px 70px -40px rgb(0 0 0 / ${0.9 * (1 - eased)})`
+			}
+		: { opacity: 0 };
+
+	const titleStyle: CSSProperties = geometry
+		? {
+				transform: `translate3d(${(geometry.start.left - geometry.finalLeft) * (1 - eased)}px, ${(geometry.start.top - geometry.finalTop) * (1 - eased)}px, 0)`,
+				opacity: canvasOpacity
+			}
+		: { opacity: 0 };
+
 	return (
-		<section id="world" className="py-[clamp(4.5rem,9vw,8rem)]">
-			<div className="mx-auto w-full max-w-[1200px] px-5">
-				<Reveal className="mt-8 mb-12">
-					<h2 className="text-center text-4xl font-semibold tracking-[-0.02em] text-ink">
-						玩法
-					</h2>
-				</Reveal>
+		<section id="world" className="relative">
+			<div
+				ref={runwayRef}
+				className="relative"
+				style={{ height: `calc(100svh + ${RUNWAY_SVH}svh)` }}
+			>
+				<div ref={stageRef} className="sticky top-0 h-svh overflow-hidden">
+					<div
+						className="pointer-events-none absolute overflow-hidden border border-solid"
+						style={imageStyle}
+					>
+						<img
+							src={PRESENT.image}
+							alt={PRESENT.imageAlt}
+							className="h-full w-full object-cover"
+						/>
+					</div>
 
-				<div className="flex flex-col gap-6">
-					{features.map((feature, index) => (
-						<Glass key={feature.label} className="overflow-hidden rounded-panel">
-							<div className="grid lg:grid-cols-2">
-								<Reveal
-									variant="clip"
-									delay={60}
-									className={[
-										'relative order-1 min-h-[240px] sm:min-h-[300px] lg:min-h-[380px]',
-										index % 2 === 1 ? 'lg:order-2' : ''
-									].join(' ')}
-								>
-									<div className="reveal-clip absolute inset-0">
-										<img
-											src={feature.image}
-											alt={feature.imageAlt}
-											width={feature.width}
-											height={feature.height}
-											loading="lazy"
-											decoding="async"
-											className="h-full w-full object-cover"
-										/>
-									</div>
-								</Reveal>
+					{scenes.map((scene, index) => (
+						<div
+							key={scene.image}
+							className="pointer-events-none absolute inset-0"
+							style={{ opacity: sceneFades[index] }}
+						>
+							<img
+								src={scene.image}
+								alt=""
+								decoding="async"
+								className="h-full w-full object-cover"
+							/>
+						</div>
+					))}
 
-								<div
-									className={[
-										'order-2 flex flex-col justify-center gap-4 p-7 sm:p-10 lg:p-12',
-										index % 2 === 1 ? 'lg:order-1' : ''
-									].join(' ')}
-								>
-									<Reveal variant="up" delay={120}>
-										<span className={`chip ${feature.labelClass}`}>{feature.label}</span>
-									</Reveal>
-									<Reveal variant="up" delay={190}>
-										<h3 className="max-w-[16em] text-[clamp(1.5rem,2.6vw,2.15rem)] font-semibold leading-[1.3] tracking-[-0.025em] text-ink">
-											{feature.title}
+					<div
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-0 bg-[#070a0e]"
+						style={{ opacity: 0.12 * eased }}
+					/>
+					<div
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_10_14/0.38),rgb(7_10_14/0.03)_34%,rgb(7_10_14/0.04)_58%,rgb(7_10_14/0.45))]"
+						style={{ opacity: eased }}
+					/>
+
+					<span
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-y-0 left-[13px] w-px bg-gradient-to-b from-white/0 via-white/15 to-white/0 md:left-1/2"
+						style={{ opacity: 1 - chrome }}
+					/>
+
+					<div
+						className="pointer-events-none absolute inset-0 flex items-center"
+						style={{ opacity: 1 - chrome }}
+					>
+						<div className="relative mx-auto w-full max-w-[1200px] px-5">
+							<div className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-x-10">
+								<div className="hidden md:order-1 md:flex md:justify-end">
+									<span
+										ref={ghostWideRef}
+										className={`invisible ${YEAR_CLASS} text-[clamp(3rem,5.5vw,4.5rem)]`}
+									>
+										{PRESENT.year}
+									</span>
+								</div>
+
+								<div className="relative z-10 flex items-center justify-center self-start pt-3 md:order-2 md:self-stretch md:pt-0">
+									<span
+										aria-hidden="true"
+										className={`block size-3.5 rounded-full bg-white ${NODE_GLOW}`}
+									/>
+								</div>
+
+								<div className="min-w-0 md:order-3">
+									<div className="md:mr-auto md:max-w-[30rem]">
+										<span
+											ref={ghostCompactRef}
+											className={`invisible md:hidden ${YEAR_CLASS} text-[2.5rem]`}
+										>
+											{PRESENT.year}
+										</span>
+										<h3 className="mt-3 text-[clamp(1.4rem,2.4vw,1.9rem)] font-semibold leading-[1.35] tracking-[-0.02em] text-ink md:mt-0">
+											{PRESENT.title}
 										</h3>
-									</Reveal>
-									<Reveal variant="up" delay={260}>
-										<p className="max-w-[34em] text-[15px] leading-[1.85] text-ink-soft">
-											{feature.body}
+										<p className="mt-3 text-[15px] leading-[1.85] text-ink-soft">
+											{PRESENT.body}
 										</p>
-									</Reveal>
+										<div ref={slotRef} aria-hidden="true" className="mt-6 aspect-[16/9] w-full" />
+									</div>
 								</div>
 							</div>
-						</Glass>
-					))}
+						</div>
+					</div>
+
+					<div
+						ref={hostRef}
+						className="pointer-events-none absolute inset-0 mx-auto w-full max-w-[1200px] px-5"
+					>
+						<h2
+							ref={titleRef}
+							className={`absolute left-5 top-[clamp(6rem,20svh,12rem)] ${TITLE_TEXT}`}
+							style={{ ...titleStyle, lineHeight: 1.3 }}
+						>
+							<span className="sr-only">
+								{PRESENT.year}
+								{SUFFIX}
+							</span>
+							<span aria-hidden="true">
+								{PRESENT.year}
+								{SUFFIX.slice(0, typed)}
+							</span>
+						</h2>
+
+						{scenes.map((scene, index) => {
+							const Icon = SCENE_ICONS[index];
+							const body =
+								index === activeScene
+									? typing.scene === index
+										? scene.body.slice(0, typing.count)
+										: ''
+									: scene.body;
+
+							return (
+								<div
+									key={scene.label}
+									className={`absolute ${SCENE_LAYOUT[index]}`}
+									style={{ opacity: sceneTextOpacity(index) }}
+								>
+									<span className="flex items-center gap-2 text-[16px] font-medium tracking-[0.08em] text-white/70 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
+										<Icon
+											width={20}
+											height={20}
+											shapeRendering="crispEdges"
+											aria-hidden="true"
+										/>
+										{scene.label}
+									</span>
+									<p className={`mt-4 leading-[1.3] ${SCENE_TEXT}`}>{body}</p>
+								</div>
+							);
+						})}
+					</div>
 				</div>
 			</div>
 		</section>

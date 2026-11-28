@@ -53,6 +53,35 @@ export const milestones: Milestone[] = [
 	}
 ];
 
+export type Scene = {
+	label: string;
+	body: string;
+	image: string;
+};
+
+export const scenes: Scene[] = [
+	{
+		label: '简单的社群',
+		body: '作为一个和谐而简单的社群，我们没有复杂的圈层或权限组，管理组的概念也被淡化，只为你提供纯粹的游戏体验',
+		image: '/img/scenes/simple-community.webp'
+	},
+	{
+		label: '尽情发挥',
+		body: '无论是白手起家的硬核生存，还是收集材料去建筑，乃至构造整个服务器的交运基础设施，我们欢迎任何形式的创造',
+		image: '/img/scenes/creation.webp'
+	},
+	{
+		label: '不止原版',
+		body: '在原版生存的基础上，我们加入了与世界观相融的额外游戏内容供你来探索和体验，并会不定期地增添全新内容',
+		image: '/img/scenes/beyond-vanilla.webp'
+	},
+	{
+		label: '互联互通',
+		body: '游戏之外，我们开发了专门服务于玩家的网页，随时随地都可以通过浏览器查看游戏数据、分享游戏体验甚至参与游戏交互',
+		image: '/img/scenes/interconnect.webp'
+	}
+];
+
 export type Feature = {
 	label: string;
 	labelClass: string;

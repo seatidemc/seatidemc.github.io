@@ -14,6 +14,8 @@ const YEAR_CLASS =
 
 const CONTENT_MAX = 'md:max-w-[30rem]';
 
+const HISTORY = milestones.slice(0, -1);
+
 export function Timeline() {
 	const [active, setActive] = useState(0);
 	const itemsRef = useRef<(HTMLLIElement | null)[]>([]);
@@ -56,7 +58,7 @@ export function Timeline() {
 	}, []);
 
 	return (
-		<section id="story" className="relative py-[clamp(4.5rem,9vw,8rem)]">
+		<section id="story" className="relative pt-[clamp(4.5rem,9vw,8rem)]">
 			<div className="mx-auto w-full max-w-[1200px] px-5">
 				<Reveal className="mb-[clamp(3rem,7vw,5rem)]">
 					<SectionTitle align="center">历程</SectionTitle>
@@ -65,19 +67,11 @@ export function Timeline() {
 				<div className="relative">
 					<span
 						aria-hidden="true"
-						className="pointer-events-none absolute left-[13px] top-0 h-full w-px bg-gradient-to-b from-white/0 to-white/15 md:left-1/2"
-					/>
-					<span
-						aria-hidden="true"
-						className="pointer-events-none absolute left-[13px] top-full h-[clamp(6rem,14vw,11rem)] w-px bg-gradient-to-b from-white/15 to-white/0 md:left-1/2"
-					/>
-					<span
-						aria-hidden="true"
-						className="pointer-events-none absolute left-[13px] top-[calc(100%_+_clamp(6rem,14vw,11rem))] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.09),transparent_70%)] md:left-1/2"
+						className="pointer-events-none absolute inset-y-0 left-[13px] w-px bg-gradient-to-b from-white/0 via-white/15 to-white/0 md:left-1/2"
 					/>
 
 					<ol className="flex flex-col gap-[clamp(4rem,9vw,7rem)]">
-						{milestones.map((milestone, index) => {
+						{HISTORY.map((milestone, index) => {
 							const flipped = index % 2 === 1;
 							const lit = active === index;
 
