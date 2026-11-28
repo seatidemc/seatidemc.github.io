@@ -3,7 +3,7 @@ export type NavLink = { label: string; href: string };
 export const navLinks: NavLink[] = [
 	{ label: '配置', href: '#specs' },
 	{ label: '历程', href: '#story' },
-	{ label: '玩法', href: '#world' },
+	{ label: '特色', href: '#world' },
 	{ label: '常见问题', href: '#faq' }
 ];
 
@@ -70,10 +70,10 @@ export type Scene = {
 export const scenes: Scene[] = [
 	{
 		label: '简单的社群',
-		body: '作为一个和谐而简单的社群，我们没有复杂的圈层或权限组，管理组的概念也被淡化，只为你提供纯粹的游戏体验',
+		body: '作为一个和谐而简单的社群，我们没有复杂的圈层或权限组，管理员的概念也被淡化，只为你提供纯粹的游戏体验',
 		image: '/img/scenes/simple-community.webp',
 		items: [
-			{ keyword: '和谐', texture: 'heart_of_the_sea', name: '海洋之心' },
+			{ keyword: '和谐而简单', texture: 'heart_of_the_sea', name: '海洋之心' },
 			{ keyword: '权限组', texture: 'trial_key', name: '试炼钥匙' },
 			{ keyword: '游戏体验', texture: 'experience_bottle', name: '附魔之瓶' }
 		]
@@ -100,12 +100,12 @@ export const scenes: Scene[] = [
 	},
 	{
 		label: '互联互通',
-		body: '游戏之外，我们开发了专门服务于玩家的网页，随时随地都可以通过浏览器查看游戏数据、分享游戏体验甚至参与游戏交互',
+		body: '游戏之外，我们开发了专门服务于玩家的网页，随时随地都可以通过浏览器查看游戏数据、分享游戏体验和参与游戏交互',
 		image: '/img/scenes/interconnect.webp',
 		items: [
 			{ keyword: '网页', texture: 'paper', name: '纸' },
 			{ keyword: '随时随地', texture: 'compass_00', name: '指南针' },
-			{ keyword: '游戏数据', texture: 'knowledge_book', name: '知识之书' }
+			{ keyword: '浏览器', texture: 'chrome', name: 'Chrome' }
 		]
 	}
 ];
@@ -126,7 +126,7 @@ export const features: Feature[] = [
 		label: '玩家主导',
 		labelClass: 'text-amber-200 bg-amber-400/12',
 		title: '作为一个游戏服务器，核心是“玩得开心”',
-		body: '没有管理组，没有复杂权限体系。玩家是服务器运转的核心，服务器只是联机的媒介。',
+		body: '没有管理员，没有复杂权限体系。玩家是服务器运转的核心，服务器只是联机的媒介。',
 		image: '/img/community.webp',
 		imageAlt: '夜里在营地边聊天的玩家',
 		width: 1600,

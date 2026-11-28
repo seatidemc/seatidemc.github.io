@@ -52,8 +52,7 @@ const SCENE_LEAVE_Y = 8;
 const SCENE_LEAVE_SCALE = 0.015;
 const SCENE_LEAVE_BLUR = 3;
 
-/** The old scene's text holds through most of the swap, then clears before the next scene starts typing. */
-const SCENE_TEXT_OUT_START = 0.65;
+/** The old scene's text fades out across the whole backdrop swap, clearing as the next scene starts typing. */
 
 /** Milliseconds a scene glass takes to blur-and-scale in. Typing inside it starts at the same time. */
 const GLASS_ENTER_MS = 260;
@@ -375,10 +374,9 @@ export function Features() {
 	const sceneTextOpacity = (index: number) => {
 		const shown = fadeOf(index) >= 1 ? 1 : 0;
 		if (index === scenes.length - 1) return shown;
-		return Math.min(
-			shown,
-			1 - clamp01((fadeOf(index + 1) - SCENE_TEXT_OUT_START) / (1 - SCENE_TEXT_OUT_START))
-		);
+		// The outgoing text follows the incoming backdrop's clock: it dims from the moment the
+		// swap starts and is gone exactly when the next scene's typing begins.
+		return Math.min(shown, 1 - clamp01(fadeOf(index + 1)));
 	};
 
 	useEffect(() => {
@@ -550,7 +548,7 @@ export function Features() {
 									className={`absolute ${SCENE_LAYOUT[index]}`}
 									style={{ opacity: sceneTextOpacity(index) }}
 								>
-									<span className="flex items-center gap-2 text-[16px] font-medium tracking-[0.08em] text-white/70 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
+									<span className="font-minecraft-sc flex items-center gap-2 text-[16px] text-white/70 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
 										<Icon
 											width={20}
 											height={20}
