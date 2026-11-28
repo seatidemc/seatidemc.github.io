@@ -23,7 +23,10 @@ const NODE_GLOW =
 const YEAR_CLASS = 'font-minecraft-sc leading-none';
 
 const TITLE_TEXT =
-	'font-minecraft-sc text-[2.5rem] text-white drop-shadow-[0_0_18px_rgb(255_255_255/0.45)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(3rem,5.5vw,4.5rem)]';
+	'font-minecraft-sc text-[2.5rem] text-white [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(3rem,5.5vw,4.5rem)]';
+
+/** The title's white bloom. It sits on the painted copy alone: a filter over the hidden layout copy would paint its glow. */
+const TITLE_GLOW = 'drop-shadow-[0_0_18px_rgb(255_255_255/0.45)]';
 
 const SCENE_ICONS = [Users, Blocks, Sparkles, Link];
 
@@ -430,14 +433,18 @@ export function Features() {
 					>
 						<h2
 							ref={titleRef}
-							className={`absolute left-5 top-[clamp(6rem,20svh,12rem)] ${TITLE_TEXT}`}
+							className={`absolute bottom-[clamp(3.5rem,9svh,7rem)] left-5 ${TITLE_TEXT}`}
 							style={{ ...titleStyle, lineHeight: 1.3 }}
 						>
 							<span className="sr-only">
 								{PRESENT.year}
 								{SUFFIX}
 							</span>
-							<span aria-hidden="true">
+							<span aria-hidden="true" className="invisible">
+								{PRESENT.year}
+								{SUFFIX}
+							</span>
+							<span aria-hidden="true" className={`absolute inset-0 ${TITLE_GLOW}`}>
 								{PRESENT.year}
 								{SUFFIX.slice(0, typed)}
 							</span>
