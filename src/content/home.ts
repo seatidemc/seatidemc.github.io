@@ -70,10 +70,9 @@ export type Scene = {
 export const scenes: Scene[] = [
 	{
 		label: '简单的社群',
-		body: '作为一个和谐而简单的社群，我们没有复杂的圈层或权限组，管理员的概念也被淡化，只为你提供纯粹的游戏体验',
+		body: '这里没有复杂的圈层或权限组，管理员的概念也被淡化，只为你提供纯粹的游戏体验',
 		image: '/img/scenes/simple-community.webp',
 		items: [
-			{ keyword: '和谐而简单', texture: 'heart_of_the_sea', name: '海洋之心' },
 			{ keyword: '权限组', texture: 'trial_key', name: '试炼钥匙' },
 			{ keyword: '游戏体验', texture: 'experience_bottle', name: '附魔之瓶' }
 		]

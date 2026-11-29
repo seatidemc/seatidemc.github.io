@@ -83,6 +83,8 @@ type SectionTitleProps = {
 	children: string;
 	align?: SectionTitleAlign;
 	className?: string;
+	/** Replaces the default heading type scale, for headings that sit at a different size. */
+	textClassName?: string;
 	/** An icon that leads the title, sitting just before the first typed character. */
 	prefixIcon?: ComponentType<SVGProps<SVGSVGElement>>;
 	/** Colour the leading icon settles on once typing completes. */
@@ -97,6 +99,9 @@ type SectionTitleProps = {
 	onDone?: () => void;
 };
 
+/** Default type scale of a section heading, replaced by `textClassName` when a caller needs another. */
+const TITLE_TEXT_SCALE = 'text-[2rem] sm:text-[4rem]';
+
 /**
  * A section heading with a plain typewriter reveal. The full text is always present for layout and
  * assistive technology; only the visible copy fills in, so the heading never reflows while typing.
@@ -106,6 +111,7 @@ export function SectionTitle({
 	children,
 	align = 'left',
 	className,
+	textClassName,
 	prefixIcon: PrefixIcon,
 	prefixIconEndColor,
 	icon: Icon,
@@ -155,7 +161,8 @@ export function SectionTitle({
 		<h2
 			ref={ref}
 			className={[
-				'font-minecraft-sc relative text-[2rem] leading-[1.1] text-ink sm:text-[4rem]',
+				'font-minecraft-sc relative leading-[1.1] text-ink',
+				textClassName ?? TITLE_TEXT_SCALE,
 				ALIGN[align],
 				className
 			]

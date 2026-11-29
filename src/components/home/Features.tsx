@@ -5,6 +5,7 @@ import { Blocks, Link, Sparkles, Users } from 'pixelarticons/react';
 import { milestones, scenes } from '@/content/home';
 import type { Scene, SceneItem } from '@/content/home';
 import { Glass } from '@/components/ui/Glass';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { NODE_GLOW, TIMELINE_LINE } from '@/components/home/milestone';
 
 const ANIM_SVH = 160;
@@ -30,6 +31,9 @@ const TITLE_GLOW = 'drop-shadow-[0_0_18px_rgb(255_255_255/0.45)]';
 
 const SCENE_ICONS = [Users, Blocks, Sparkles, Link];
 
+/** Accents each scene's icon settles on, pulled from its backdrop: autumn amber, grass green, cherry pink, web blue. */
+const SCENE_ICON_COLORS = ['#efb64a', '#8fd66e', '#f2a9d1', '#6ec1ff'];
+
 const SCENE_LAYOUT = [
 	'inset-x-5 bottom-[12svh]',
 	'inset-x-5 top-[22svh]',
@@ -37,8 +41,11 @@ const SCENE_LAYOUT = [
 	'inset-x-5 bottom-[12svh]'
 ];
 
+/** A scene's label is its heading; it keeps the title scale, a step above the body copy. */
+const SCENE_TITLE_SCALE = 'text-[1.75rem] md:text-[3.5rem]';
+
 const SCENE_TEXT =
-	'font-minecraft-sc text-[2rem] text-white drop-shadow-[0_0_16px_rgb(255_255_255/0.4)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(2.25rem,3.6vw,3.25rem)]';
+	'font-minecraft-sc text-[1.5rem] text-white drop-shadow-[0_0_16px_rgb(255_255_255/0.4)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(2rem,2.8vw,2.5rem)]';
 
 const SCENE_TYPE_STEP = 32;
 
@@ -575,22 +582,25 @@ export function Features() {
 							const Icon = SCENE_ICONS[index];
 							const count =
 								index === typing.scene ? typing.count : scene.body.length;
+							const textOpacity = sceneTextOpacity(index);
 
 							return (
 								<div
 									key={scene.label}
 									className={`absolute ${SCENE_LAYOUT[index]}`}
-									style={{ opacity: sceneTextOpacity(index) }}
+									style={{ opacity: textOpacity }}
 								>
-									<span className="font-minecraft-sc flex items-center gap-2 text-[16px] text-white/70 [text-shadow:0_1px_6px_rgb(0_0_0/0.6)]">
-										<Icon
-											width={20}
-											height={20}
-											shapeRendering="crispEdges"
-											aria-hidden="true"
-										/>
-										{scene.label}
-									</span>
+									{/* Mounted with its scene so the heading types as the scene arrives. */}
+									{textOpacity > 0 ? (
+										<SectionTitle
+											className="[text-shadow:0_1px_6px_rgb(0_0_0/0.6)]"
+											textClassName={SCENE_TITLE_SCALE}
+											prefixIcon={Icon}
+											prefixIconEndColor={SCENE_ICON_COLORS[index]}
+										>
+											{scene.label}
+										</SectionTitle>
+									) : null}
 									<p className={`mt-4 leading-[1.5] ${SCENE_TEXT}`}>
 										<SceneBody scene={scene} count={count} />
 									</p>
