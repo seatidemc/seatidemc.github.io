@@ -10,17 +10,21 @@ import { NODE_GLOW, TIMELINE_LINE } from '@/components/home/milestone';
 const ANIM_SVH = 160;
 /** A short pause with the intro copy and its four labels fully settled. */
 const HOLD_SVH = 50;
-/** The stretch of scroll over which the labels leave the row and fold into the scene rail. */
+/** The stretch of scroll over which the labels leave the row and fold onto the scene ring. */
 const RELAY_SVH = 100;
 const SCENE_SVH = 100;
 const RELAY_START_SVH = ANIM_SVH + HOLD_SVH;
 const SCENE_START_SVH = RELAY_START_SVH + RELAY_SVH;
 const RUNWAY_SVH = SCENE_START_SVH + scenes.length * SCENE_SVH;
 
-/** Time constant of the label rail's follow of the scroll, in milliseconds. */
+/** Time constant of the ring labels' follow of the scroll, in milliseconds. */
 const RELAY_LAG_MS = 90;
-/** Share of the relay each following label waits before it starts folding up into the rail. */
-const LABEL_RELAY_STAGGER = 0.07;
+/** Share of the relay each following label waits before it starts folding onto the ring. */
+const LABEL_RELAY_STAGGER = 0.1;
+/** Angle, as a share of π, used to fit the ring's radius and label spread to the stage's height. */
+const RING_SPREAD_FRACTION = 0.2;
+/** Horizontal station of the ring's centre, as a share of the stage width. */
+const RING_CENTER_X = 0.66;
 /** Milliseconds a label's brightness takes to travel from one scene's highlight to the next. */
 const LABEL_LIT_MS = 460;
 
@@ -186,14 +190,15 @@ function SceneBody({ scene, count }: { scene: Scene; count: number }) {
 
 type Rect = { left: number; top: number; width: number; height: number };
 
-/** A label's laid-out box inside the heading, and where the rail wants it. Both are heading-local. */
+/** A label's laid-out box inside the heading, and where the ring wants it. Both are heading-local. */
 type LabelBox = Rect & { targetLeft: number; targetTop: number };
 
 type SceneTextBox = {
 	left: number;
 	width: number;
+	/** The copy's vertical centre beside the ring; the top of the block on narrow stages. */
 	top: number;
-	/** Wide stages set the copy beside the rail; narrow ones set it below it. */
+	/** Wide stages set the copy in the ring's centre; narrow ones set it below the rail. */
 	beside: boolean;
 };
 
@@ -206,6 +211,14 @@ type Geometry = {
 	slot: Rect;
 	labels: LabelBox[];
 	text: SceneTextBox;
+	/** The thin arc the labels settle on. Absent on stages too narrow to wear it. */
+	ring: {
+		centerX: number;
+		centerY: number;
+		radius: number;
+		/** Angle between two neighbouring labels, and how far one scroll step turns the wheel. */
+		angleStep: number;
+	} | null;
 };
 
 const smooth = (p: number) => p * p * (3 - 2 * p);
@@ -229,10 +242,14 @@ export function Features() {
 	const slotRef = useRef<HTMLDivElement>(null);
 	const labelRefs = useRef<(HTMLElement | null)[]>([]);
 	const [progress, setProgress] = useState(0);
-	/** 0 while the intro holds, 1 once the labels have folded into the scene rail. */
+	/** 0 while the intro holds, 1 once the labels have folded onto the scene ring. */
 	const [relay, setRelay] = useState(0);
-	/** Index of the scene whose label is lit; -1 while the intro and relay own the stage. */
+	/** Wheel rotation in scene steps: label `i` reaches the ring's station at spin `i`. */
+	const [spin, setSpin] = useState(0);
+	/** Index of the scene whose label is lit; -1 while the labels still sit in the row. */
 	const [litLabel, setLitLabel] = useState(-1);
+	/** True from the moment the first label lands on the station until the wheel is scrolled back off it. */
+	const [arrived, setArrived] = useState(false);
 	const [geometry, setGeometry] = useState<Geometry | null>(null);
 	const [typing, setTyping] = useState({ scene: -1, count: 0 });
 	// Scenes that have already typed once this page load: scrolling back shows their text whole.
@@ -269,7 +286,7 @@ export function Features() {
 			const finalTop = hostRect.top - stageRect.top + title.offsetTop;
 
 			// The labels are measured in the heading's own layout box, so the heading's intro transform
-			// (and the labels' entry scale) can never skew the rail target they travel to.
+			// (and the labels' entry scale) can never skew the ring target they travel to.
 			const boxes = labelRefs.current.map((el) =>
 				el
 					? {
@@ -283,44 +300,111 @@ export function Features() {
 			if (boxes.some((box) => !box)) return;
 			const rows = boxes as Rect[];
 
-			const beside = stageW >= 768;
-			const gap = beside
-				? Math.max(14, Math.min(26, stageH * 0.022))
-				: Math.max(10, Math.min(16, stageH * 0.018));
-			const columnHeight =
-				rows.reduce((sum, box) => sum + box.height, 0) + gap * Math.max(0, rows.length - 1);
-
 			const contentRight = hostRect.left - stageRect.left + host.clientWidth - title.offsetLeft;
-			const narrowGap = Math.max(18, Math.min(40, stageH * 0.045));
-			// Below the rail the copy needs a whole block under it; keep the rail high enough that the
-			// longest paragraph still ends inside the stage, even on a short landscape phone.
-			const narrowWidth = Math.max(220, contentRight - finalLeft);
-			const lineChars = Math.max(1, Math.floor(narrowWidth / 24));
-			const longestBody = scenes.reduce((longest, scene) => Math.max(longest, scene.body.length), 0);
-			const narrowTextHeight = Math.ceil(longestBody / lineChars) * 24 * 1.5;
-			const columnTop = beside
-				? (stageH - columnHeight) / 2
-				: Math.max(
-						16,
-						Math.min(
-							stageH * 0.12,
-							stageH - columnHeight - narrowGap - narrowTextHeight - 16
-						)
-					);
+			const beside = stageW >= 768;
 
-			let cursor = columnTop - finalTop;
-			const labels = rows.map((box) => {
-				const targetTop = cursor;
-				cursor += box.height + gap;
-				return { ...box, targetLeft: 0, targetTop };
-			});
+			let labels: LabelBox[];
+			let text: SceneTextBox;
+			let ring: Geometry['ring'] = null;
 
-			// The copy sits to the right of the rail where the stage is wide enough; on narrower stages
-			// it drops below the rail and uses the full content width.
-			const railWidth = Math.max(...rows.map((box) => box.width));
-			const textGap = Math.max(52, Math.min(96, stageW * 0.055));
-			const textLeft = beside ? finalLeft + railWidth + textGap : finalLeft;
-			const textTop = beside ? 0 : columnTop + columnHeight + narrowGap;
+			if (beside) {
+				// The circle's centre sits on the right; only its left arc becomes the labels' track.
+				const centerX = stageW * RING_CENTER_X;
+				const centerY = stageH / 2;
+				const spreadCap = RING_SPREAD_FRACTION * Math.PI;
+				const maxHalfHeight = Math.max(...rows.map((box) => box.height / 2));
+				const maxHalfWidth = Math.max(...rows.map((box) => box.width / 2));
+
+				// As large a radius as still shows the whole arc and keeps the pills on stage;
+				// the bigger it is, the further left the track reaches across the page.
+				const visibleCap = Math.min(centerY, stageH - centerY) / Math.sin(spreadCap);
+				const horizontalCap = centerX - maxHalfWidth - 16;
+				const radius = Math.max(120, Math.min(visibleCap, horizontalCap));
+
+				// The wheel spans as much arc as the stage's height allows about the station, capped
+				// so the circle keeps reading as a circle rather than as a straight line.
+				const verticalRoom = Math.min(centerY, stageH - centerY) - maxHalfHeight - 16;
+				const wheelSpan = Math.min(
+					2 * spreadCap,
+					2 * Math.asin(Math.max(0, Math.min(1, verticalRoom / radius)))
+				);
+
+				// The station is the circle's leftmost point, level with its centre. The first scene's
+				// label rests there and the rest hang below it a step apart; a step per scene turns
+				// the wheel, and labels past the stage's edge stay hidden until it brings them up.
+				const angleStep = wheelSpan / Math.max(1, rows.length - 1);
+				labels = rows.map((box, index) => {
+					const angle = Math.PI - index * angleStep;
+					return {
+						...box,
+						targetLeft:
+							centerX + radius * Math.cos(angle) - box.width / 2 - finalLeft,
+						targetTop:
+							centerY + radius * Math.sin(angle) - box.height / 2 - finalTop
+					};
+				});
+
+				// The pills nearest the station bound how far the copy may reach back towards the arc;
+				// beyond that it takes all the room the stage's right side offers.
+				const midRight = Math.max(
+					...[0, 1].map((index) => {
+						const angle = Math.PI - index * angleStep;
+						return centerX + radius * Math.cos(angle) + rows[index].width / 2;
+					})
+				);
+				const textWidth = Math.max(
+					240,
+					Math.min(
+						720,
+						2 * (stageW - centerX - 40),
+						2 * (centerX - midRight - 24)
+					)
+				);
+				text = {
+					left: centerX - textWidth / 2,
+					width: textWidth,
+					top: centerY,
+					beside: true
+				};
+				ring = { centerX, centerY, radius, angleStep };
+			} else {
+				// Too narrow for a ring: keep the old vertical rail with the copy underneath it.
+				const gap = Math.max(10, Math.min(16, stageH * 0.018));
+				const columnHeight =
+					rows.reduce((sum, box) => sum + box.height, 0) +
+					gap * Math.max(0, rows.length - 1);
+				const narrowGap = Math.max(18, Math.min(40, stageH * 0.045));
+				// Keep the rail high enough that the longest paragraph still ends inside the stage,
+				// even on a short landscape phone.
+				const narrowWidth = Math.max(220, contentRight - finalLeft);
+				const lineChars = Math.max(1, Math.floor(narrowWidth / 24));
+				const longestBody = scenes.reduce(
+					(longest, scene) => Math.max(longest, scene.body.length),
+					0
+				);
+				const narrowTextHeight = Math.ceil(longestBody / lineChars) * 24 * 1.5;
+				const columnTop = Math.max(
+					16,
+					Math.min(
+						stageH * 0.12,
+						stageH - columnHeight - narrowGap - narrowTextHeight - 16
+					)
+				);
+
+				let cursor = columnTop - finalTop;
+				labels = rows.map((box) => {
+					const targetTop = cursor;
+					cursor += box.height + gap;
+					return { ...box, targetLeft: 0, targetTop };
+				});
+
+				text = {
+					left: finalLeft,
+					width: Math.max(220, contentRight - finalLeft),
+					top: columnTop + columnHeight + narrowGap,
+					beside: false
+				};
+			}
 
 			if (cancelled) return;
 			setGeometry({
@@ -331,14 +415,8 @@ export function Features() {
 				finalTop,
 				slot: toRect(slot.getBoundingClientRect(), stageRect),
 				labels,
-				text: {
-					left: textLeft,
-					width: beside
-						? Math.max(220, Math.min(contentRight - textLeft, 736))
-						: Math.max(220, contentRight - textLeft),
-					top: textTop,
-					beside
-				}
+				text,
+				ring
 			});
 		};
 
@@ -361,7 +439,7 @@ export function Features() {
 		let relayTarget = 0;
 		let started = false;
 
-		// The rail follows the scroll through a short exponential lag, so a coarse wheel step still
+		// The fold follows the scroll through a short exponential lag, so a coarse wheel step still
 		// reads as one continuous fold instead of a jump. Reduced motion snaps on the spot.
 		const syncRelay = (target: number, snap: boolean) => {
 			relayTarget = target;
@@ -475,14 +553,32 @@ export function Features() {
 				: clamp01((u - RELAY_START_SVH) / RELAY_SVH);
 			syncRelay(relayGoal, !started);
 
+			// The first label lights as soon as the row starts folding onto the ring, so it is already
+			// glowing while it travels to the station; the rest light in turn as the wheel brings
+			// them up. Nothing is lit while the intro still owns the stage.
 			const nextLit =
-				u >= SCENE_START_SVH
+				u >= RELAY_START_SVH
 					? Math.min(
 							scenes.length - 1,
-							Math.floor((u - SCENE_START_SVH) / SCENE_SVH)
+							Math.max(0, Math.floor((u - SCENE_START_SVH) / SCENE_SVH))
 						)
 					: -1;
 			setLitLabel((previous) => (previous === nextLit ? previous : nextLit));
+
+			// The first label has landed: from here the scene copy is on its own clock, starting at
+			// once even while its backdrop is still settling in.
+			const nextArrived = u >= SCENE_START_SVH;
+			setArrived((previous) => (previous === nextArrived ? previous : nextArrived));
+
+			// The wheel turns with the scroll: a label reaches the station exactly as its scene
+			// starts, and the last scene's label stops there. Reduced motion snaps it a step at a
+			// time, in step with the lit label.
+			const wheel =
+				u >= SCENE_START_SVH
+					? Math.min(scenes.length - 1, (u - SCENE_START_SVH) / SCENE_SVH)
+					: 0;
+			const nextSpin = reducedRef.current ? Math.max(0, nextLit) : wheel;
+			setSpin((previous) => (previous === nextSpin ? previous : nextSpin));
 
 			started = true;
 		};
@@ -511,8 +607,8 @@ export function Features() {
 	const labelsIn = reduced || progress >= 1;
 
 	/**
-	 * How far a label has folded up into the rail. The labels leave one after another, so the row
-	 * unfolds into a column instead of every pill cutting the same diagonal at once.
+	 * How far a label has folded onto the ring. The labels leave one after another, so the row
+	 * unfolds around the circle instead of every pill cutting the same diagonal at once.
 	 */
 	const labelMove = (index: number) => {
 		if (reduced) return relay;
@@ -571,11 +667,18 @@ export function Features() {
 		return Math.max(1 - inEase, smooth(leave) * (SCENE_LEAVE_BLUR / SCENE_ENTER_BLUR));
 	};
 
-	// Typing waits until the backdrop swap has fully settled, so scene text never types on a translucent shot.
+	// Typing waits until the backdrop swap has fully settled, so scene text never types on a
+	// translucent shot. The first scene is the exception: its copy starts the instant its label
+	// lands on the station, ahead of its backdrop, so the wheel and the story change together.
 	const activeScene = scenes.reduce((acc, _, index) => (fadeOf(index) >= 1 ? index : acc), -1);
 	// A scene owns the stage only until the next backdrop starts moving in. From that moment its
 	// typing stops, even though it stays active until the swap completes.
-	const typingScene = activeScene >= 0 && fadeOf(activeScene + 1) === 0 ? activeScene : -1;
+	const typingScene =
+		activeScene >= 0 && fadeOf(activeScene + 1) === 0
+			? activeScene
+			: arrived && fadeOf(1) === 0
+				? 0
+				: -1;
 	const canvasOpacity = 1 - clamp01(fadeOf(0) * 2);
 	const sceneTextOpacity = (index: number) => {
 		// A scene that has yet to type stays hidden, so one scrolled past before its backdrop settled
@@ -583,8 +686,12 @@ export function Features() {
 		// it fades in with its own backdrop and out with the next one, in either scroll direction.
 		if (index !== typing.scene && !typedScenesRef.current.has(index)) return 0;
 		// The copy shares the backdrop's clock, but leans on the ends: the outgoing paragraph clears
-		// before the incoming one arrives, so the fixed right-hand column never holds two of them.
-		const enter = smooth(clamp01((clamp01(fadeOf(index)) - 0.42) / 0.58));
+		// before the incoming one arrives, so the fixed centre never holds two of them. The first
+		// scene skips the wait and shows as soon as its label lands.
+		const enter =
+			index === 0 && arrived
+				? 1
+				: smooth(clamp01((clamp01(fadeOf(index)) - 0.42) / 0.58));
 		const leave = smooth(clamp01(clamp01(fadeOf(index + 1)) * 1.45));
 		return Math.min(enter, 1 - leave);
 	};
@@ -633,6 +740,19 @@ export function Features() {
 			}
 		: { opacity: 0 };
 	const titleCopyOpacity = Math.min(canvasOpacity, relayCopyOpacity);
+
+	// Only the left side of the ring is drawn. The track spans every station the wheel can put a
+	// label on, so a label never leaves the hairline as the wheel turns; its ends run off stage.
+	const ringArcPath = (() => {
+		if (!geometry?.ring) return null;
+		const { centerX, centerY, radius, angleStep } = geometry.ring;
+		const half = angleStep * (scenes.length - 1);
+		const startX = centerX + radius * Math.cos(Math.PI - half);
+		const startY = centerY + radius * Math.sin(Math.PI - half);
+		const endX = centerX + radius * Math.cos(Math.PI + half);
+		const endY = centerY + radius * Math.sin(Math.PI + half);
+		return `M ${startX} ${startY} A ${radius} ${radius} 0 0 1 ${endX} ${endY}`;
+	})();
 
 	return (
 		<section id="world" className="relative">
@@ -696,13 +816,33 @@ export function Features() {
 						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_10_14/0.38),rgb(7_10_14/0.03)_34%,rgb(7_10_14/0.04)_58%,rgb(7_10_14/0.45))]"
 						style={{ opacity: eased }}
 					/>
-					{/* Once the rail is out, the sides darken a touch so both the lit label and the copy keep
+					{/* Once the ring is out, the sides darken a touch so both the lit label and the copy keep
 					    their contrast over the shot, while its centre stays open. */}
 					<div
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(7_10_14/0.55),rgb(7_10_14/0.16)_24%,rgb(7_10_14/0.03)_52%,rgb(7_10_14/0.44))]"
 						style={{ opacity: relay }}
 					/>
+					{/* A hairline arc: the labels ride it like a wheel, the copy stays at the circle's centre. */}
+					{geometry?.ring && ringArcPath ? (
+						<svg
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0"
+							width={geometry.stageW}
+							height={geometry.stageH}
+							viewBox={`0 0 ${geometry.stageW} ${geometry.stageH}`}
+							preserveAspectRatio="none"
+							style={{ opacity: relay }}
+						>
+							<path
+								d={ringArcPath}
+								fill="none"
+								stroke="rgb(255 255 255 / 0.22)"
+								strokeWidth={1}
+								strokeLinecap="round"
+							/>
+						</svg>
+					) : null}
 
 					<span aria-hidden="true" className={TIMELINE_LINE} style={{ opacity: 1 - chrome }} />
 
@@ -780,10 +920,29 @@ export function Features() {
 							<span className="mt-5 flex flex-wrap items-center gap-3 font-minecraft-sc text-[2.5rem] text-white md:gap-4 lg:text-[4rem]">
 								{scenes.map((scene, index) => {
 									const Icon = SCENE_ICONS[index];
-									const box = geometry?.labels[index];
+									const g = geometry;
+									const box = g?.labels[index];
+									const ring = g?.ring;
 									const move = box ? labelMove(index) : 0;
-									const dx = box ? (box.targetLeft - box.left) * move : 0;
-									const dy = box ? (box.targetTop - box.top) * move : 0;
+									let targetLeft = box?.targetLeft ?? 0;
+									let targetTop = box?.targetTop ?? 0;
+									if (g && box && ring) {
+										// The wheel rotates with the scroll: label 0 hangs a step below the
+										// station, and each scene's label comes up to it in turn.
+										const angle = Math.PI + (spin - index) * ring.angleStep;
+										targetLeft =
+											ring.centerX +
+											ring.radius * Math.cos(angle) -
+											box.width / 2 -
+											g.finalLeft;
+										targetTop =
+											ring.centerY +
+											ring.radius * Math.sin(angle) -
+											box.height / 2 -
+											g.finalTop;
+									}
+									const dx = box ? (targetLeft - box.left) * move : 0;
+									const dy = box ? (targetTop - box.top) * move : 0;
 									const lit = litLabel === index;
 									const dimmed = litLabel >= 0 && !lit;
 									return (
@@ -815,7 +974,7 @@ export function Features() {
 													: { duration: 0, delay: 0 }
 											}
 										>
-											{/* The fold is a pure translate: the pill keeps the row's size all the way into the rail. */}
+											{/* The fold is a pure translate: the pill keeps the row's size all the way onto the ring. */}
 											<span
 												className="inline-block will-change-transform"
 												style={{ transform: `translate3d(${dx}px, ${dy}px, 0)` }}
@@ -874,8 +1033,8 @@ export function Features() {
 						</h2>
 					</div>
 
-					{/* Scene copy lives in one stable column beside the rail. Only its opacity and a short
-					    rise move; the paragraphs themselves hold still, so the lit label carries the story. */}
+					{/* Scene copy lives at the centre of the ring and holds still for every scene. Only
+					    its opacity and a short rise move, so the lit label carries the story. */}
 					<div
 						className="pointer-events-none absolute"
 						style={
@@ -883,8 +1042,7 @@ export function Features() {
 								? {
 										left: `${geometry.text.left}px`,
 										width: `${geometry.text.width}px`,
-										top: geometry.text.beside ? 0 : `${geometry.text.top}px`,
-										height: geometry.text.beside ? '100%' : undefined
+										top: `${geometry.text.top}px`
 									}
 								: { opacity: 0 }
 						}
@@ -894,29 +1052,25 @@ export function Features() {
 								index === typing.scene ? typing.count : scene.body.length;
 							const textOpacity = sceneTextOpacity(index);
 							const rise = (1 - clamp01(textOpacity)) * 12;
-							const labelBox = geometry?.labels[index];
-							// Beside the rail, each scene's copy centres on its own label's row, so the
-							// paragraph travels down the column with the highlight rather than hovering mid-air.
-							const labelCenter =
-								geometry && labelBox
-									? geometry.finalTop + labelBox.targetTop + labelBox.height / 2
-									: geometry
-										? geometry.stageH / 2
-										: 0;
 
 							return (
 								<div
 									key={scene.label}
 									className="absolute inset-x-0"
 									style={{
-										top: geometry?.text.beside ? `${labelCenter}px` : 0,
+										top: 0,
 										opacity: textOpacity,
+										// The keyword pills use backdrop-filter, whose composited layers can
+										// leak through an opacity-0 ancestor; visibility closes them off.
+										visibility: textOpacity > 0 ? 'visible' : 'hidden',
 										transform: geometry?.text.beside
 											? `translate3d(0, calc(-50% + ${rise}px), 0)`
 											: `translate3d(0, ${rise}px, 0)`
 									}}
 								>
-									<p className={`leading-[1.5] ${SCENE_TEXT}`}>
+									<p
+										className={`leading-[1.5] ${geometry?.text.beside ? 'text-balance text-center' : ''} ${SCENE_TEXT}`}
+									>
 										<SceneBody scene={scene} count={count} />
 									</p>
 								</div>
