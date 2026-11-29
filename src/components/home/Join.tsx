@@ -31,14 +31,19 @@ export function Join() {
 
 			<div className="relative mx-auto w-full max-w-[1100px] px-5 py-[clamp(6rem,12vw,9rem)]">
 				<div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
-					<Reveal variant="up" className="mt-8 mb-10 max-w-[34rem]">
-						<SectionTitle
-							align="left"
-							prefixIcon={SeatideMoonIcon}
-							prefixIconEndColor="#ffcf1e"
-						>
-							加入 SEATiDE
-						</SectionTitle>
+					<Reveal variant="up" className="mt-8 mb-10 max-w-[34rem] lg:flex-1">
+						{/* The heading scales to this block's width (not the viewport's), so the moon mark
+						    and "加入 SEATiDE" stay on one line even if the column gets narrow. */}
+						<div className="[container-type:inline-size]">
+							<SectionTitle
+								align="left"
+								prefixIcon={SeatideMoonIcon}
+								prefixIconEndColor="#ffcf1e"
+								textClassName="text-[min(2rem,13cqi)] sm:text-[min(4rem,13cqi)]"
+							>
+								加入 SEATiDE
+							</SectionTitle>
+						</div>
 						<p className="mt-6 max-w-[34ch] text-[15px] leading-[1.8] text-white/70">
 							要开始游戏，你需要 IP 地址与白名单，可能还需要一个客户端。
 						</p>
