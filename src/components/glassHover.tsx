@@ -10,12 +10,12 @@ const GROWTH = 0.012;
 /** Tone a hover adds to the glass. */
 const TONE = 0.08;
 
-/** Blur a hover frosts into the glass, in pixels. */
-const BLUR = 8;
-
-/** Saturation and brightness a hover pulls out of the backdrop. */
-const SATURATE = 0.45;
-const BRIGHT = 0.09;
+/**
+ * A hover deliberately does not touch `backdrop-filter`. Re-rasterising the backdrop every frame
+ * makes Chromium composite the filtered layer against stale neighbouring surfaces, which shows up
+ * as bright one-off seams between glass cards. The filter stays at its resting blur; hover depth
+ * comes from the tint, rim and lift instead.
+ */
 
 /** Radius of the specular spot the pointer drags across the glass, in pixels, and the light it carries. */
 const SPECULAR_RADIUS = 400;
@@ -28,9 +28,9 @@ const GLOSS_TONE = 0.1;
 const SPRING = { type: 'spring', stiffness: 340, damping: 28, mass: 0.6 } as const;
 
 /**
- * Pointer response of a glass card: the card grows (and optionally lifts) and frosted deeper, and a
- * specular spot follows the pointer across it. The style it returns keeps the card's own presence
- * ramp, so the glass still comes up with the card it belongs to.
+ * Pointer response of a glass card: the card grows (and optionally lifts), takes a little more of
+ * the glass tone, and a specular spot follows the pointer across it. The style it returns keeps the
+ * card's own presence ramp, so the glass still comes up with the card it belongs to.
  */
 export function useGlassHover(props: {
 	/** Share of the card's glass that is up, from zero to one. */
@@ -59,12 +59,9 @@ export function useGlassHover(props: {
 	const shade = useTransform<number, string>([props.presence, hover], ([presence, lifted]) =>
 		glassShade(presence, lifted)
 	);
-	const glass = useTransform<number, string>([props.presence, hover], ([presence, lifted]) => {
-		if (presence < 0.02) return 'none';
-		const blur = `blur(${(props.blur * presence + BLUR * presence * lifted).toFixed(2)}px)`;
-		if (lifted < 0.01) return blur;
-		return `${blur} saturate(${(1 + SATURATE * lifted).toFixed(3)}) brightness(${(1 + BRIGHT * lifted).toFixed(3)})`;
-	});
+	const glass = useTransform(props.presence, (presence) =>
+		presence < 0.02 ? 'none' : `blur(${(props.blur * presence).toFixed(2)}px)`
+	);
 	const sheen = useTransform<number, string>([spotX, spotY, hover], ([x, y, lifted]) => {
 		const spot = SPECULAR_TONE * lifted;
 		// The spot falls off through a long tail, so its edge never reads as a disc.
