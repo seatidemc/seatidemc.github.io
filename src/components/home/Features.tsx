@@ -5,14 +5,24 @@ import { Blocks, Link, Sparkles, Users } from 'pixelarticons/react';
 import { milestones, scenes } from '@/content/home';
 import type { Scene, SceneItem } from '@/content/home';
 import { Glass } from '@/components/ui/Glass';
-import { SectionTitle } from '@/components/ui/SectionTitle';
 import { NODE_GLOW, TIMELINE_LINE } from '@/components/home/milestone';
 
 const ANIM_SVH = 160;
-const HOLD_SVH = 60;
+/** A short pause with the intro copy and its four labels fully settled. */
+const HOLD_SVH = 50;
+/** The stretch of scroll over which the labels leave the row and fold into the scene rail. */
+const RELAY_SVH = 100;
 const SCENE_SVH = 100;
-const SCENE_START_SVH = ANIM_SVH + HOLD_SVH;
+const RELAY_START_SVH = ANIM_SVH + HOLD_SVH;
+const SCENE_START_SVH = RELAY_START_SVH + RELAY_SVH;
 const RUNWAY_SVH = SCENE_START_SVH + scenes.length * SCENE_SVH;
+
+/** Time constant of the label rail's follow of the scroll, in milliseconds. */
+const RELAY_LAG_MS = 90;
+/** Share of the relay each following label waits before it starts folding up into the rail. */
+const LABEL_RELAY_STAGGER = 0.07;
+/** Milliseconds a label's brightness takes to travel from one scene's highlight to the next. */
+const LABEL_LIT_MS = 460;
 
 /** Milliseconds a scene cross-fade takes to run to completion once scrolling has triggered it. */
 const SCENE_FADE_MS = 400;
@@ -33,16 +43,6 @@ const SCENE_ICONS = [Users, Blocks, Sparkles, Link];
 
 /** Accents each scene's icon settles on, pulled from its backdrop: autumn amber, grass green, cherry pink, web blue. */
 const SCENE_ICON_COLORS = ['#efb64a', '#8fd66e', '#f2a9d1', '#6ec1ff'];
-
-const SCENE_LAYOUT = [
-	'inset-x-5 bottom-[12svh]',
-	'inset-x-5 top-[22svh]',
-	'inset-x-5 top-1/2 -translate-y-1/2',
-	'inset-x-5 bottom-[12svh]'
-];
-
-/** A scene's label is its heading; it keeps the title scale, a step above the body copy. */
-const SCENE_TITLE_SCALE = 'text-[1.75rem] md:text-[3.5rem]';
 
 const SCENE_TEXT =
 	'font-minecraft-sc text-[1.5rem] text-white drop-shadow-[0_0_16px_rgb(255_255_255/0.4)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(2rem,2.8vw,2.5rem)]';
@@ -72,6 +72,9 @@ const GLASS_ENTER_MS = 260;
 /** How strongly the scene glass is frosted as it enters, and how small it starts. */
 const GLASS_ENTER_BLUR = '10px';
 const GLASS_ENTER_SCALE = 0.82;
+
+/** Milliseconds between the scene labels as they appear in turn below the intro sentence. */
+const LABEL_STAGGER_MS = 160;
 
 type SceneSegment = { text: string; item?: SceneItem };
 
@@ -183,6 +186,17 @@ function SceneBody({ scene, count }: { scene: Scene; count: number }) {
 
 type Rect = { left: number; top: number; width: number; height: number };
 
+/** A label's laid-out box inside the heading, and where the rail wants it. Both are heading-local. */
+type LabelBox = Rect & { targetLeft: number; targetTop: number };
+
+type SceneTextBox = {
+	left: number;
+	width: number;
+	top: number;
+	/** Wide stages set the copy beside the rail; narrow ones set it below it. */
+	beside: boolean;
+};
+
 type Geometry = {
 	stageW: number;
 	stageH: number;
@@ -190,6 +204,8 @@ type Geometry = {
 	finalLeft: number;
 	finalTop: number;
 	slot: Rect;
+	labels: LabelBox[];
+	text: SceneTextBox;
 };
 
 const smooth = (p: number) => p * p * (3 - 2 * p);
@@ -211,12 +227,16 @@ export function Features() {
 	const ghostWideRef = useRef<HTMLSpanElement>(null);
 	const ghostCompactRef = useRef<HTMLSpanElement>(null);
 	const slotRef = useRef<HTMLDivElement>(null);
+	const labelRefs = useRef<(HTMLElement | null)[]>([]);
 	const [progress, setProgress] = useState(0);
+	/** 0 while the intro holds, 1 once the labels have folded into the scene rail. */
+	const [relay, setRelay] = useState(0);
+	/** Index of the scene whose label is lit; -1 while the intro and relay own the stage. */
+	const [litLabel, setLitLabel] = useState(-1);
 	const [geometry, setGeometry] = useState<Geometry | null>(null);
 	const [typing, setTyping] = useState({ scene: -1, count: 0 });
-	// The latest typing state, so a scene resumed by scrolling back continues from where it stopped.
-	const typingRef = useRef(typing);
-	typingRef.current = typing;
+	// Scenes that have already typed once this page load: scrolling back shows their text whole.
+	const typedScenesRef = useRef(new Set<number>());
 
 	// Scene backdrops cross-fade on their own clock: scrolling only flips their targets.
 	const fadeRef = useRef<number[]>(scenes.map(() => 0));
@@ -243,15 +263,82 @@ export function Features() {
 
 			const stageRect = stage.getBoundingClientRect();
 			const hostRect = host.getBoundingClientRect();
+			const stageW = stage.clientWidth;
+			const stageH = stage.clientHeight;
+			const finalLeft = hostRect.left - stageRect.left + title.offsetLeft;
+			const finalTop = hostRect.top - stageRect.top + title.offsetTop;
+
+			// The labels are measured in the heading's own layout box, so the heading's intro transform
+			// (and the labels' entry scale) can never skew the rail target they travel to.
+			const boxes = labelRefs.current.map((el) =>
+				el
+					? {
+							left: el.offsetLeft,
+							top: el.offsetTop,
+							width: el.offsetWidth,
+							height: el.offsetHeight
+						}
+					: null
+			);
+			if (boxes.some((box) => !box)) return;
+			const rows = boxes as Rect[];
+
+			const beside = stageW >= 768;
+			const gap = beside
+				? Math.max(14, Math.min(26, stageH * 0.022))
+				: Math.max(10, Math.min(16, stageH * 0.018));
+			const columnHeight =
+				rows.reduce((sum, box) => sum + box.height, 0) + gap * Math.max(0, rows.length - 1);
+
+			const contentRight = hostRect.left - stageRect.left + host.clientWidth - title.offsetLeft;
+			const narrowGap = Math.max(18, Math.min(40, stageH * 0.045));
+			// Below the rail the copy needs a whole block under it; keep the rail high enough that the
+			// longest paragraph still ends inside the stage, even on a short landscape phone.
+			const narrowWidth = Math.max(220, contentRight - finalLeft);
+			const lineChars = Math.max(1, Math.floor(narrowWidth / 24));
+			const longestBody = scenes.reduce((longest, scene) => Math.max(longest, scene.body.length), 0);
+			const narrowTextHeight = Math.ceil(longestBody / lineChars) * 24 * 1.5;
+			const columnTop = beside
+				? (stageH - columnHeight) / 2
+				: Math.max(
+						16,
+						Math.min(
+							stageH * 0.12,
+							stageH - columnHeight - narrowGap - narrowTextHeight - 16
+						)
+					);
+
+			let cursor = columnTop - finalTop;
+			const labels = rows.map((box) => {
+				const targetTop = cursor;
+				cursor += box.height + gap;
+				return { ...box, targetLeft: 0, targetTop };
+			});
+
+			// The copy sits to the right of the rail where the stage is wide enough; on narrower stages
+			// it drops below the rail and uses the full content width.
+			const railWidth = Math.max(...rows.map((box) => box.width));
+			const textGap = Math.max(52, Math.min(96, stageW * 0.055));
+			const textLeft = beside ? finalLeft + railWidth + textGap : finalLeft;
+			const textTop = beside ? 0 : columnTop + columnHeight + narrowGap;
 
 			if (cancelled) return;
 			setGeometry({
-				stageW: stage.clientWidth,
-				stageH: stage.clientHeight,
+				stageW,
+				stageH,
 				start: toRect(ghost.getBoundingClientRect(), stageRect),
-				finalLeft: hostRect.left - stageRect.left + title.offsetLeft,
-				finalTop: hostRect.top - stageRect.top + title.offsetTop,
-				slot: toRect(slot.getBoundingClientRect(), stageRect)
+				finalLeft,
+				finalTop,
+				slot: toRect(slot.getBoundingClientRect(), stageRect),
+				labels,
+				text: {
+					left: textLeft,
+					width: beside
+						? Math.max(220, Math.min(contentRight - textLeft, 736))
+						: Math.max(220, contentRight - textLeft),
+					top: textTop,
+					beside
+				}
 			});
 		};
 
@@ -268,7 +355,59 @@ export function Features() {
 		let raf = 0;
 		let fadeRaf = 0;
 		let fadeClock = 0;
+		let relayRaf = 0;
+		let relayClock = 0;
+		let relayValue = 0;
+		let relayTarget = 0;
 		let started = false;
+
+		// The rail follows the scroll through a short exponential lag, so a coarse wheel step still
+		// reads as one continuous fold instead of a jump. Reduced motion snaps on the spot.
+		const syncRelay = (target: number, snap: boolean) => {
+			relayTarget = target;
+
+			if (reducedRef.current || snap) {
+				if (relayRaf) {
+					cancelAnimationFrame(relayRaf);
+					relayRaf = 0;
+				}
+				relayClock = 0;
+				if (relayValue !== target) {
+					relayValue = target;
+					setRelay(target);
+				}
+				return;
+			}
+
+			if (relayRaf) return;
+			if (Math.abs(target - relayValue) < 0.0004) {
+				if (relayValue !== target) {
+					relayValue = target;
+					setRelay(target);
+				}
+				return;
+			}
+
+			const step = (now: number) => {
+				const dt = relayClock === 0 ? 16 : now - relayClock;
+				relayClock = now;
+				const gap = relayTarget - relayValue;
+
+				if (Math.abs(gap) < 0.0006) {
+					relayValue = relayTarget;
+					setRelay(relayValue);
+					relayRaf = 0;
+					relayClock = 0;
+					return;
+				}
+
+				relayValue += gap * (1 - Math.exp(-dt / RELAY_LAG_MS));
+				setRelay(relayValue);
+				relayRaf = requestAnimationFrame(step);
+			};
+
+			relayRaf = requestAnimationFrame(step);
+		};
 
 		const syncFades = (targets: number[], snap: boolean) => {
 			targetRef.current = targets;
@@ -328,6 +467,23 @@ export function Features() {
 				scenes.map((_, index) => (u >= sceneStart(index) ? 1 : 0)),
 				!started
 			);
+
+			const relayGoal = reducedRef.current
+				? u >= RELAY_START_SVH
+					? 1
+					: 0
+				: clamp01((u - RELAY_START_SVH) / RELAY_SVH);
+			syncRelay(relayGoal, !started);
+
+			const nextLit =
+				u >= SCENE_START_SVH
+					? Math.min(
+							scenes.length - 1,
+							Math.floor((u - SCENE_START_SVH) / SCENE_SVH)
+						)
+					: -1;
+			setLitLabel((previous) => (previous === nextLit ? previous : nextLit));
+
 			started = true;
 		};
 
@@ -344,11 +500,34 @@ export function Features() {
 			window.removeEventListener('resize', schedule);
 			if (raf) cancelAnimationFrame(raf);
 			if (fadeRaf) cancelAnimationFrame(fadeRaf);
+			if (relayRaf) cancelAnimationFrame(relayRaf);
 		};
 	}, []);
 
 	const eased = reduced ? 1 : smooth(progress);
 	const chrome = reduced ? 1 : Math.min(1, Math.max(0, progress / 0.35));
+	// The scene labels belong to the enlarged canvas: they exist only while it fills the stage, so every
+	// forward entry replays their entrance from scratch, while coming back from a scene leaves them as is.
+	const labelsIn = reduced || progress >= 1;
+
+	/**
+	 * How far a label has folded up into the rail. The labels leave one after another, so the row
+	 * unfolds into a column instead of every pill cutting the same diagonal at once.
+	 */
+	const labelMove = (index: number) => {
+		if (reduced) return relay;
+		const spread = 1 - LABEL_RELAY_STAGGER * (scenes.length - 1);
+		return smooth(clamp01((relay - index * LABEL_RELAY_STAGGER) / spread));
+	};
+
+	/** The intro copy clears at once; the painted shot lingers a beat behind it. */
+	const relayCopyOpacity = reduced ? (relay > 0 ? 0 : 1) : 1 - smooth(clamp01(relay / 0.45));
+	const relayImageOpacity = reduced
+		? relay > 0
+			? 0
+			: 1
+		: 1 - smooth(clamp01((relay - 0.05) / 0.6));
+
 	const typed = reduced
 		? SUFFIX_LENGTH
 		: Math.min(
@@ -399,25 +578,30 @@ export function Features() {
 	const typingScene = activeScene >= 0 && fadeOf(activeScene + 1) === 0 ? activeScene : -1;
 	const canvasOpacity = 1 - clamp01(fadeOf(0) * 2);
 	const sceneTextOpacity = (index: number) => {
-		// Only the scene that actually got to type shows text: one scrolled past before its backdrop
-		// settled never flashes in. Its copy then rides its own backdrop and the incoming one, so it
-		// dims from the moment the swap starts and is gone exactly when the next scene's typing begins.
-		if (index !== typing.scene) return 0;
-		return Math.min(clamp01(fadeOf(index)), 1 - clamp01(fadeOf(index + 1)));
+		// A scene that has yet to type stays hidden, so one scrolled past before its backdrop settled
+		// never flashes in. Once its copy is settled it rides the backdrop swap like the shot itself:
+		// it fades in with its own backdrop and out with the next one, in either scroll direction.
+		if (index !== typing.scene && !typedScenesRef.current.has(index)) return 0;
+		// The copy shares the backdrop's clock, but leans on the ends: the outgoing paragraph clears
+		// before the incoming one arrives, so the fixed right-hand column never holds two of them.
+		const enter = smooth(clamp01((clamp01(fadeOf(index)) - 0.42) / 0.58));
+		const leave = smooth(clamp01(clamp01(fadeOf(index + 1)) * 1.45));
+		return Math.min(enter, 1 - leave);
 	};
 
 	useEffect(() => {
 		if (typingScene < 0) return;
 		const body = scenes[typingScene].body;
-		if (reduced) {
+
+		// Typing runs at most once per scene per page load: a scene seen before shows its text whole.
+		if (reduced || typedScenesRef.current.has(typingScene)) {
 			setTyping({ scene: typingScene, count: body.length });
 			return;
 		}
 
-		// Continue from what was already typed if scrolling brought this scene back into view.
-		let count = typingRef.current.scene === typingScene ? typingRef.current.count : 0;
+		typedScenesRef.current.add(typingScene);
+		let count = 0;
 		setTyping({ scene: typingScene, count });
-		if (count >= body.length) return;
 
 		const interval = window.setInterval(() => {
 			count += 1;
@@ -436,16 +620,19 @@ export function Features() {
 				borderRadius: `${24 * (1 - eased)}px`,
 				borderWidth: `${1 - eased}px`,
 				borderColor: `rgb(255 255 255 / ${0.1 * (1 - eased)})`,
-				boxShadow: `0 30px 70px -40px rgb(0 0 0 / ${0.9 * (1 - eased)})`
+				boxShadow: `0 30px 70px -40px rgb(0 0 0 / ${0.9 * (1 - eased)})`,
+				opacity: relayImageOpacity
 			}
 		: { opacity: 0 };
 
+	// The heading carries the labels from here on, so only its copy fades; the labels themselves stay.
 	const titleStyle: CSSProperties = geometry
 		? {
 				transform: `translate3d(${(geometry.start.left - geometry.finalLeft) * (1 - eased)}px, ${(geometry.start.top - geometry.finalTop) * (1 - eased)}px, 0)`,
-				opacity: canvasOpacity
+				opacity: 1
 			}
 		: { opacity: 0 };
+	const titleCopyOpacity = Math.min(canvasOpacity, relayCopyOpacity);
 
 	return (
 		<section id="world" className="relative">
@@ -508,6 +695,13 @@ export function Features() {
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_10_14/0.38),rgb(7_10_14/0.03)_34%,rgb(7_10_14/0.04)_58%,rgb(7_10_14/0.45))]"
 						style={{ opacity: eased }}
+					/>
+					{/* Once the rail is out, the sides darken a touch so both the lit label and the copy keep
+					    their contrast over the shot, while its centre stays open. */}
+					<div
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(7_10_14/0.55),rgb(7_10_14/0.16)_24%,rgb(7_10_14/0.03)_52%,rgb(7_10_14/0.44))]"
+						style={{ opacity: relay }}
 					/>
 
 					<span aria-hidden="true" className={TIMELINE_LINE} style={{ opacity: 1 - chrome }} />
@@ -572,36 +766,157 @@ export function Features() {
 								{PRESENT.year}
 								{SUFFIX}
 							</span>
-							<span aria-hidden="true" className={`absolute inset-0 ${TITLE_GLOW}`}>
+							<span
+								aria-hidden="true"
+								className={`absolute inset-0 ${TITLE_GLOW}`}
+								style={{ opacity: titleCopyOpacity }}
+							>
 								{PRESENT.year}
 								{SUFFIX.slice(0, typed)}
 							</span>
-						</h2>
 
+							{/* The four scenes' labels, held under the sentence. They belong to the enlarged canvas: hidden
+							    while it shrinks back, and every forward entry replays their entrance from zero. */}
+							<span className="mt-5 flex flex-wrap items-center gap-3 font-minecraft-sc text-[2.5rem] text-white md:gap-4 lg:text-[4rem]">
+								{scenes.map((scene, index) => {
+									const Icon = SCENE_ICONS[index];
+									const box = geometry?.labels[index];
+									const move = box ? labelMove(index) : 0;
+									const dx = box ? (box.targetLeft - box.left) * move : 0;
+									const dy = box ? (box.targetTop - box.top) * move : 0;
+									const lit = litLabel === index;
+									const dimmed = litLabel >= 0 && !lit;
+									return (
+										<motion.span
+											key={scene.label}
+											ref={(el) => {
+												labelRefs.current[index] = el;
+											}}
+											className="inline-block"
+											initial={false}
+											animate={
+												labelsIn
+													? { opacity: 1, scale: 1, filter: 'blur(0px)' }
+													: {
+															opacity: 0,
+															scale: GLASS_ENTER_SCALE,
+															filter: `blur(${GLASS_ENTER_BLUR})`
+														}
+											}
+											// Entering plays the keywords' glass entrance in sequence; leaving resets at once,
+											// so the next forward entry starts the whole animation over.
+											transition={
+												labelsIn && !reduced
+													? {
+															duration: GLASS_ENTER_MS / 1000,
+															ease: [0.16, 1, 0.3, 1],
+															delay: (index * LABEL_STAGGER_MS) / 1000
+														}
+													: { duration: 0, delay: 0 }
+											}
+										>
+											{/* The fold is a pure translate: the pill keeps the row's size all the way into the rail. */}
+											<span
+												className="inline-block will-change-transform"
+												style={{ transform: `translate3d(${dx}px, ${dy}px, 0)` }}
+											>
+												<span
+													className="relative inline-block"
+													style={{
+														opacity: dimmed ? 0.32 : 1,
+														transition: reduced
+															? 'none'
+															: `opacity ${LABEL_LIT_MS}ms var(--ease-soft)`
+													}}
+												>
+													<span
+														aria-hidden="true"
+														className="pointer-events-none absolute inset-0 rounded-[0.2em] transition-opacity duration-500"
+														style={{
+															opacity: lit ? 1 : 0,
+															boxShadow: lit
+																? '0 0 16px 2px rgb(255 255 255 / 0.4), 0 0 38px 10px rgb(255 255 255 / 0.16), inset 0 0 18px rgb(255 255 255 / 0.16)'
+																: 'none'
+														}}
+													/>
+													<Glass
+														as="span"
+														interactive={false}
+														tone={0.1}
+														blur={10}
+														className="inline-flex items-center overflow-hidden rounded-[0.2em] px-[0.35em] py-[0.22em] leading-none [text-shadow:0_0_14px_rgb(255_255_255/0.4)]"
+													>
+														{/* A lit label takes a little more white in the glass; the dimmed ones give theirs back. */}
+														<span
+															aria-hidden="true"
+															className="pointer-events-none absolute inset-0 rounded-[0.2em] bg-white transition-opacity"
+															style={{
+																opacity: lit ? 0.09 : 0,
+																transitionDuration: `${LABEL_LIT_MS}ms`
+															}}
+														/>
+														<span className="relative flex items-center gap-[0.3em]">
+															<Icon
+																shapeRendering="crispEdges"
+																aria-hidden="true"
+																className="size-[0.9em] shrink-0"
+																style={{ color: SCENE_ICON_COLORS[index] }}
+															/>
+															<span className="whitespace-nowrap">{scene.label}</span>
+														</span>
+													</Glass>
+												</span>
+											</span>
+										</motion.span>
+									);
+								})}
+							</span>
+						</h2>
+					</div>
+
+					{/* Scene copy lives in one stable column beside the rail. Only its opacity and a short
+					    rise move; the paragraphs themselves hold still, so the lit label carries the story. */}
+					<div
+						className="pointer-events-none absolute"
+						style={
+							geometry
+								? {
+										left: `${geometry.text.left}px`,
+										width: `${geometry.text.width}px`,
+										top: geometry.text.beside ? 0 : `${geometry.text.top}px`,
+										height: geometry.text.beside ? '100%' : undefined
+									}
+								: { opacity: 0 }
+						}
+					>
 						{scenes.map((scene, index) => {
-							const Icon = SCENE_ICONS[index];
 							const count =
 								index === typing.scene ? typing.count : scene.body.length;
 							const textOpacity = sceneTextOpacity(index);
+							const rise = (1 - clamp01(textOpacity)) * 12;
+							const labelBox = geometry?.labels[index];
+							// Beside the rail, each scene's copy centres on its own label's row, so the
+							// paragraph travels down the column with the highlight rather than hovering mid-air.
+							const labelCenter =
+								geometry && labelBox
+									? geometry.finalTop + labelBox.targetTop + labelBox.height / 2
+									: geometry
+										? geometry.stageH / 2
+										: 0;
 
 							return (
 								<div
 									key={scene.label}
-									className={`absolute ${SCENE_LAYOUT[index]}`}
-									style={{ opacity: textOpacity }}
+									className="absolute inset-x-0"
+									style={{
+										top: geometry?.text.beside ? `${labelCenter}px` : 0,
+										opacity: textOpacity,
+										transform: geometry?.text.beside
+											? `translate3d(0, calc(-50% + ${rise}px), 0)`
+											: `translate3d(0, ${rise}px, 0)`
+									}}
 								>
-									{/* Mounted with its scene so the heading types as the scene arrives. */}
-									{textOpacity > 0 ? (
-										<SectionTitle
-											className="[text-shadow:0_1px_6px_rgb(0_0_0/0.6)]"
-											textClassName={SCENE_TITLE_SCALE}
-											prefixIcon={Icon}
-											prefixIconEndColor={SCENE_ICON_COLORS[index]}
-										>
-											{scene.label}
-										</SectionTitle>
-									) : null}
-									<p className={`mt-4 leading-[1.5] ${SCENE_TEXT}`}>
+									<p className={`leading-[1.5] ${SCENE_TEXT}`}>
 										<SceneBody scene={scene} count={count} />
 									</p>
 								</div>
