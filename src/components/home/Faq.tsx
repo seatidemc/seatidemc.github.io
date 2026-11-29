@@ -5,13 +5,23 @@ import { Glass } from '@/components/ui/Glass';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { faqs, siteLinks } from '@/content/home';
 
+/** The canvas colour the section head fades out of, carrying the feature backdrop's foot fade on. */
+const HEAD_FADE = 'linear-gradient(to bottom, var(--color-canvas) 0%, transparent 100%)';
+
 export function Faq() {
 	const [openIndex, setOpenIndex] = useState<number | null>(null);
 	const baseId = useId();
 
 	return (
-		<section id="faq" className="py-[clamp(4.5rem,9vw,8rem)]">
-			<div className="mx-auto w-full max-w-[900px] px-5">
+		<section id="faq" className="relative py-[clamp(4.5rem,9vw,8rem)]">
+			{/* The feature backdrop above dissolves into the canvas; the section head picks that same
+			    canvas up and lets it go, so the two backgrounds meet in one gradient. */}
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-x-0 top-0 h-[clamp(7rem,16vh,14rem)]"
+				style={{ background: HEAD_FADE }}
+			/>
+			<div className="relative mx-auto w-full max-w-[900px] px-5">
 				<Reveal className="mt-8 mb-12">
 					<SectionTitle
 						align="center"

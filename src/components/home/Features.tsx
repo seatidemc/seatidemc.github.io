@@ -17,6 +17,11 @@ const RELAY_START_SVH = ANIM_SVH + HOLD_SVH;
 const SCENE_START_SVH = RELAY_START_SVH + RELAY_SVH;
 const RUNWAY_SVH = SCENE_START_SVH + scenes.length * SCENE_SVH;
 
+/** Share of the stage's height the backdrop's foot feathers through once the section starts leaving. */
+const EXIT_FEATHER = 0.16;
+/** Stretch of scroll, in svh, over which the feather reaches its full length as the stage exits. */
+const EXIT_FEATHER_RAMP_SVH = 18;
+
 /** Time constant of the ring labels' follow of the scroll, in milliseconds. */
 const RELAY_LAG_MS = 90;
 /** Share of the relay each following label waits before it starts folding onto the ring. */
@@ -25,6 +30,14 @@ const LABEL_RELAY_STAGGER = 0.1;
 const RING_SPREAD_FRACTION = 0.2;
 /** Horizontal station of the ring's centre, as a share of the stage width. */
 const RING_CENTER_X = 0.66;
+/** How far past the wheel's last station the ring's root runs on, in radians. */
+const RING_ROOT_TAIL = 0.22;
+/** Share of the stage the root's fade-out occupies, and the range that share is kept within, in px. */
+const RING_ROOT_FADE_SHARE = 0.18;
+const RING_ROOT_FADE_MIN = 90;
+const RING_ROOT_FADE_MAX = 180;
+/** Id of the gradient that thins the ring's root out; one arc is drawn per page. */
+const RING_ARC_FADE_ID = 'ring-arc-root-fade';
 /** Milliseconds a label's brightness takes to travel from one scene's highlight to the next. */
 const LABEL_LIT_MS = 460;
 
@@ -250,6 +263,8 @@ export function Features() {
 	const [litLabel, setLitLabel] = useState(-1);
 	/** True from the moment the first label lands on the station until the wheel is scrolled back off it. */
 	const [arrived, setArrived] = useState(false);
+	/** How far the exiting stage has feathered its foot into the canvas, 0–1. */
+	const [leaving, setLeaving] = useState(0);
 	const [geometry, setGeometry] = useState<Geometry | null>(null);
 	const [typing, setTyping] = useState({ scene: -1, count: 0 });
 	// Scenes that have already typed once this page load: scrolling back shows their text whole.
@@ -580,6 +595,15 @@ export function Features() {
 			const nextSpin = reducedRef.current ? Math.max(0, nextLit) : wheel;
 			setSpin((previous) => (previous === nextSpin ? previous : nextSpin));
 
+			// Once the runway is spent the stage slides away. Feathering its foot into the canvas
+			// hands the scene over to the FAQ; reduced motion takes the feather in one step.
+			const nextLeaving = reducedRef.current
+				? u > RUNWAY_SVH
+					? 1
+					: 0
+				: clamp01((u - RUNWAY_SVH) / EXIT_FEATHER_RAMP_SVH);
+			setLeaving((previous) => (previous === nextLeaving ? previous : nextLeaving));
+
 			started = true;
 		};
 
@@ -742,17 +766,41 @@ export function Features() {
 	const titleCopyOpacity = Math.min(canvasOpacity, relayCopyOpacity);
 
 	// Only the left side of the ring is drawn. The track spans every station the wheel can put a
-	// label on, so a label never leaves the hairline as the wheel turns; its ends run off stage.
-	const ringArcPath = (() => {
+	// label on, and below the last one its root runs on a little further before thinning out, so
+	// the hairline never ends in mid-air.
+	const ringArc = (() => {
 		if (!geometry?.ring) return null;
 		const { centerX, centerY, radius, angleStep } = geometry.ring;
 		const half = angleStep * (scenes.length - 1);
-		const startX = centerX + radius * Math.cos(Math.PI - half);
-		const startY = centerY + radius * Math.sin(Math.PI - half);
+		const tail = Math.max(0, Math.min(RING_ROOT_TAIL, Math.PI / 2 - half));
+		const lower = half + tail;
+		const startX = centerX + radius * Math.cos(Math.PI - lower);
+		const startY = centerY + radius * Math.sin(Math.PI - lower);
 		const endX = centerX + radius * Math.cos(Math.PI + half);
 		const endY = centerY + radius * Math.sin(Math.PI + half);
-		return `M ${startX} ${startY} A ${radius} ${radius} 0 0 1 ${endX} ${endY}`;
+		// The stroke keeps its weight through the stations and thins to nothing along the root.
+		// Where the root leaves the stage before it can finish, the fade is pulled up so the
+		// hairline still dissolves instead of being cut by the stage edge.
+		const fadeEnd = Math.min(centerY + radius * Math.sin(lower), geometry.stageH);
+		const fadeSpan = Math.min(
+			RING_ROOT_FADE_MAX,
+			Math.max(RING_ROOT_FADE_MIN, geometry.stageH * RING_ROOT_FADE_SHARE)
+		);
+		const fadeStart = Math.max(
+			0,
+			Math.min(centerY + radius * Math.sin(half), fadeEnd - fadeSpan)
+		);
+		return {
+			path: `M ${startX} ${startY} A ${radius} ${radius} 0 0 1 ${endX} ${endY}`,
+			fadeStart,
+			fadeEnd: Math.max(fadeEnd, fadeStart + 1)
+		};
 	})();
+
+	// While the stage is pinned its backdrop fills the viewport; as it leaves, a canvas-coloured
+	// gradient grows over its foot so the last scene settles into the FAQ's backdrop through a
+	// plain gradient, with no hard line where the two sections meet.
+	const footFade = EXIT_FEATHER * 100 * leaving;
 
 	return (
 		<section id="world" className="relative">
@@ -762,69 +810,82 @@ export function Features() {
 				style={{ height: `calc(100svh + ${RUNWAY_SVH}svh)` }}
 			>
 				<div ref={stageRef} className="sticky top-0 h-svh overflow-hidden">
-					<div
-						className="pointer-events-none absolute overflow-hidden border border-solid"
-						style={imageStyle}
-					>
-						<img
-							src={PRESENT.image}
-							alt={PRESENT.imageAlt}
-							loading="lazy"
-							decoding="async"
-							className="h-full w-full object-cover"
-						/>
-					</div>
-
-					{scenes.map((scene, index) => (
+					{/* The shots and the washes over them; the foot fade below paints over them both. */}
+					<div className="pointer-events-none absolute inset-0">
 						<div
-							key={scene.image}
-							className="pointer-events-none absolute inset-0"
-							style={sceneBackdropStyle(index)}
+							className="pointer-events-none absolute overflow-hidden border border-solid"
+							style={imageStyle}
 						>
 							<img
-								src={scene.image}
-								alt=""
+								src={PRESENT.image}
+								alt={PRESENT.imageAlt}
 								loading="lazy"
 								decoding="async"
-								className="absolute inset-0 h-full w-full object-cover"
-							/>
-							{/* Stationary defocus: the blur is rastered once, and only this copy's opacity moves. */}
-							<img
-								src={scene.image}
-								alt=""
-								aria-hidden="true"
-								loading="lazy"
-								decoding="async"
-								draggable={false}
-								className="absolute left-0 top-0 h-1/4 w-1/4 origin-top-left object-cover will-change-[opacity]"
-								style={{
-									transform: `scale(${SOFT_SCALE})`,
-									filter: `blur(${SCENE_ENTER_BLUR / SOFT_SCALE}px)`,
-									opacity: sceneSoftOpacity(index)
-								}}
+								className="h-full w-full object-cover"
 							/>
 						</div>
-					))}
 
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 bg-canvas-deep"
-						style={{ opacity: 0.12 * eased }}
-					/>
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_10_14/0.38),rgb(7_10_14/0.03)_34%,rgb(7_10_14/0.04)_58%,rgb(7_10_14/0.45))]"
-						style={{ opacity: eased }}
-					/>
-					{/* Once the ring is out, the sides darken a touch so both the lit label and the copy keep
-					    their contrast over the shot, while its centre stays open. */}
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(7_10_14/0.55),rgb(7_10_14/0.16)_24%,rgb(7_10_14/0.03)_52%,rgb(7_10_14/0.44))]"
-						style={{ opacity: relay }}
-					/>
+						{scenes.map((scene, index) => (
+							<div
+								key={scene.image}
+								className="pointer-events-none absolute inset-0"
+								style={sceneBackdropStyle(index)}
+							>
+								<img
+									src={scene.image}
+									alt=""
+									loading="lazy"
+									decoding="async"
+									className="absolute inset-0 h-full w-full object-cover"
+								/>
+								{/* Stationary defocus: the blur is rastered once, and only this copy's opacity moves. */}
+								<img
+									src={scene.image}
+									alt=""
+									aria-hidden="true"
+									loading="lazy"
+									decoding="async"
+									draggable={false}
+									className="absolute left-0 top-0 h-1/4 w-1/4 origin-top-left object-cover will-change-[opacity]"
+									style={{
+										transform: `scale(${SOFT_SCALE})`,
+										filter: `blur(${SCENE_ENTER_BLUR / SOFT_SCALE}px)`,
+										opacity: sceneSoftOpacity(index)
+									}}
+								/>
+							</div>
+						))}
+
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 bg-canvas-deep"
+							style={{ opacity: 0.12 * eased }}
+						/>
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_10_14/0.38),rgb(7_10_14/0.03)_34%,rgb(7_10_14/0.04)_58%,rgb(7_10_14/0.45))]"
+							style={{ opacity: eased }}
+						/>
+						{/* Once the ring is out, the sides darken a touch so both the lit label and the copy keep
+						    their contrast over the shot, while its centre stays open. */}
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(7_10_14/0.55),rgb(7_10_14/0.16)_24%,rgb(7_10_14/0.03)_52%,rgb(7_10_14/0.44))]"
+							style={{ opacity: relay }}
+						/>
+						{/* The foot fade: as the section leaves, the backdrop's last stretch dissolves into
+						    the canvas colour, the same colour the FAQ's head fades out of. */}
+						<div
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-x-0 bottom-0"
+							style={{
+								height: `${footFade.toFixed(2)}%`,
+								background: 'linear-gradient(to bottom, transparent 0%, var(--color-canvas) 100%)'
+							}}
+						/>
+					</div>
 					{/* A hairline arc: the labels ride it like a wheel, the copy stays at the circle's centre. */}
-					{geometry?.ring && ringArcPath ? (
+					{geometry?.ring && ringArc ? (
 						<svg
 							aria-hidden="true"
 							className="pointer-events-none absolute inset-0"
@@ -834,10 +895,23 @@ export function Features() {
 							preserveAspectRatio="none"
 							style={{ opacity: relay }}
 						>
+							<defs>
+								<linearGradient
+									id={RING_ARC_FADE_ID}
+									gradientUnits="userSpaceOnUse"
+									x1={0}
+									y1={ringArc.fadeStart}
+									x2={0}
+									y2={ringArc.fadeEnd}
+								>
+									<stop offset={0} stopColor="rgb(255 255 255 / 0.22)" />
+									<stop offset={1} stopColor="rgb(255 255 255 / 0)" />
+								</linearGradient>
+							</defs>
 							<path
-								d={ringArcPath}
+								d={ringArc.path}
 								fill="none"
-								stroke="rgb(255 255 255 / 0.22)"
+								stroke={`url(#${RING_ARC_FADE_ID})`}
 								strokeWidth={1}
 								strokeLinecap="round"
 							/>
