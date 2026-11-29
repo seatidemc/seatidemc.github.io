@@ -1,5 +1,6 @@
 import { Reveal } from '@/components/motion/Reveal';
 import { ActionLink } from '@/components/ui/ActionLink';
+import { SectionTitle } from '@/components/ui/SectionTitle';
 import { joinLinks } from '@/content/home';
 
 /** Feathers the backdrop into the canvas at the top and foot of the section. */
@@ -30,9 +31,7 @@ export function Join() {
 			<div className="relative mx-auto w-full max-w-[1100px] px-5 py-[clamp(6rem,12vw,9rem)]">
 				<div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
 					<Reveal variant="up" className="mt-8 mb-10 max-w-[34rem]">
-						<h2 className="text-4xl font-semibold tracking-[-0.02em] text-white">
-							加入 SEATiDE
-						</h2>
+						<SectionTitle align="left">加入 SEATiDE</SectionTitle>
 						<p className="mt-6 max-w-[34ch] text-[15px] leading-[1.8] text-white/70">
 							要开始游戏，你需要 IP 地址与白名单，可能还需要一个客户端。
 						</p>
