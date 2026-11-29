@@ -1,0 +1,53 @@
+import type { SVGProps } from 'react';
+
+/** The logo's three yellows, read top to bottom. Each bar takes one, so the ramp stays visible. */
+const TOP = '#ffe816';
+const MID = '#ffcf1e';
+const LOW = '#ffb526';
+
+/**
+ * The Seatide moon as a 20×20 pixel mark: the crescent opening right, carrying the logo's three
+ * horizontal tide bars. The three flat yellows stand in for the logo's smooth gradient, which a
+ * pixel icon cannot hold, and they keep the mark crisp at a heading icon's size.
+ *
+ * The grid, one cell per pixel (t = TOP, m = MID, b = LOW):
+ *
+ * .........t..........
+ * .....tttttt.........
+ * ....ttttt...........
+ * ...ttttt............
+ * ..ttttt...tttttttt..
+ * .ttttt....tttttttt..
+ * .ttttt..............
+ * .mmmmm..............
+ * .mmmm...............
+ * mmmmm....mmmmmmmmmm.
+ * .mmmm....mmmmmmmmmm.
+ * .mmmmm..............
+ * .mmmmm..............
+ * .bbbbb..............
+ * ..bbbbb..bbbbbbbb...
+ * ...bbbbb.bbbbbbbb...
+ * ....bbbbb...........
+ * .....bbbbbb.........
+ * .........b..........
+ * ....................
+ */
+export function SeatideMoonIcon(props: SVGProps<SVGSVGElement>) {
+	return (
+		<svg viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true" {...props}>
+			<path
+				fill={TOP}
+				d="M9 0h1v1h-1zM5 1h6v1h-6zM4 2h5v1h-5zM3 3h5v1h-5zM2 4h5v1h-5zM10 4h8v1h-8zM1 5h5v1h-5zM10 5h8v1h-8zM1 6h5v1h-5z"
+			/>
+			<path
+				fill={MID}
+				d="M1 7h5v1h-5zM1 8h4v1h-4zM0 9h5v1h-5zM9 9h10v1h-10zM1 10h4v1h-4zM9 10h10v1h-10zM1 11h5v1h-5zM1 12h5v1h-5z"
+			/>
+			<path
+				fill={LOW}
+				d="M1 13h5v1h-5zM2 14h5v1h-5zM9 14h8v1h-8zM3 15h5v1h-5zM9 15h8v1h-8zM4 16h5v1h-5zM5 17h6v1h-6zM9 18h1v1h-1z"
+			/>
+		</svg>
+	);
+}
