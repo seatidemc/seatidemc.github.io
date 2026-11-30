@@ -97,6 +97,11 @@ type SectionTitleProps = {
 	delay?: number;
 	/** Called once the title has finished typing (immediately for reduced-motion users). */
 	onDone?: () => void;
+	/**
+	 * Whether the title types itself out. Set to `false` to show it whole while the icon still
+	 * pulses in place and lights up once the title scrolls into view.
+	 */
+	typing?: boolean;
 };
 
 /** Default type scale of a section heading, replaced by `textClassName` when a caller needs another. */
@@ -105,6 +110,7 @@ const TITLE_TEXT_SCALE = 'text-[2rem] sm:text-[4rem]';
 /**
  * A section heading with a plain typewriter reveal. The full text is always present for layout and
  * assistive technology; only the visible copy fills in, so the heading never reflows while typing.
+ * Pass `typing={false}` to drop the typewriter and keep just the icon's in-view light-up.
  * Reduced-motion users get it whole at once.
  */
 export function SectionTitle({
@@ -117,7 +123,8 @@ export function SectionTitle({
 	icon: Icon,
 	iconEndColor,
 	delay = 0,
-	onDone
+	onDone,
+	typing = true
 }: SectionTitleProps) {
 	const reduced = useReducedMotion();
 	const { ref, inView } = useInView<HTMLHeadingElement>();
@@ -125,6 +132,7 @@ export function SectionTitle({
 	const doneRef = useRef(false);
 
 	useEffect(() => {
+		if (!typing) return;
 		if (reduced) {
 			setCount(children.length);
 			return;
@@ -132,30 +140,31 @@ export function SectionTitle({
 		if (!inView) return;
 
 		setCount(0);
-		let typed = 0;
+		let typedCount = 0;
 		let interval = 0;
 		const start = window.setTimeout(() => {
 			interval = window.setInterval(() => {
-				typed += 1;
-				setCount(typed);
-				if (typed >= children.length) window.clearInterval(interval);
+				typedCount += 1;
+				setCount(typedCount);
+				if (typedCount >= children.length) window.clearInterval(interval);
 			}, TYPE_STEP);
 		}, delay);
 		return () => {
 			window.clearTimeout(start);
 			window.clearInterval(interval);
 		};
-	}, [children, inView, reduced, delay]);
+	}, [children, inView, reduced, delay, typing]);
+
+	/** Characters on show: the whole title when typing is off, the typed prefix otherwise. */
+	const shown = typing ? count : children.length;
+	/** The icon holds its pulse until the title is whole, then settles on its own colour and glows. */
+	const typed = typing ? shown >= children.length : inView;
 
 	useEffect(() => {
-		if (!onDone || doneRef.current) return;
-		if (count < children.length) return;
+		if (!onDone || doneRef.current || !typed) return;
 		doneRef.current = true;
 		onDone();
-	}, [count, children.length, onDone]);
-
-	/** The icon holds its plain pulse while the title types, then settles on its own colour and glows. */
-	const typed = count >= children.length;
+	}, [onDone, typed]);
 
 	return (
 		<h2
@@ -174,7 +183,7 @@ export function SectionTitle({
 				{children}
 			</span>
 			<span className="absolute inset-0" aria-hidden="true">
-				{PrefixIcon && count > 0 ? (
+				{PrefixIcon && shown > 0 ? (
 					<TitleIcon
 						Icon={PrefixIcon}
 						endColor={prefixIconEndColor}
@@ -182,8 +191,8 @@ export function SectionTitle({
 						className="mr-[0.25em]"
 					/>
 				) : null}
-				{children.slice(0, count)}
-				{Icon && count > 0 ? (
+				{children.slice(0, shown)}
+				{Icon && shown > 0 ? (
 					<TitleIcon
 						Icon={Icon}
 						endColor={iconEndColor}

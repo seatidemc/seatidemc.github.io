@@ -1,5 +1,4 @@
 import { Cloud, Cpu, ExternalLink, MemoryStick, SpeedFast } from 'pixelarticons/react';
-import { useState } from 'react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -203,9 +202,6 @@ function DailyTrend({ label, value }: { label: string; value: string }) {
 export function Bento() {
 	/** The whole board watches for entry once, so its cards cascade as one left-top to right-bottom run. */
 	const { ref: boardRef, inView: boardInView } = useInView<HTMLDivElement>();
-	/** The board holds back until the heading above has finished typing. */
-	const [titleDone, setTitleDone] = useState(false);
-	const boardReady = boardInView && titleDone;
 
 	return (
 		<section id="specs" className="relative overflow-hidden py-[clamp(4.5rem,9vw,8rem)]">
@@ -220,8 +216,7 @@ export function Bento() {
 					className="mb-10"
 					icon={Cloud}
 					iconEndColor="#ff8c00"
-					delay={200}
-					onDone={() => setTitleDone(true)}
+					typing={false}
 				>
 					基于阿里云 ECS 抢占式实例
 				</SectionTitle>
@@ -231,7 +226,7 @@ export function Bento() {
 					className="grid grid-cols-1 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]"
 				>
 					{/* CPU 型号 — 左上第 1 张 */}
-					<Card delay={0} active={boardReady} className="sm:col-span-6 lg:col-span-6 lg:row-span-2">
+					<Card delay={0} active={boardInView} className="sm:col-span-6 lg:col-span-6 lg:row-span-2">
 						<div className="flex h-full flex-col justify-between gap-4">
 							<span className="sr-only">CPU 型号</span>
 							<CardIcon Icon={Cpu} />
@@ -250,7 +245,7 @@ export function Bento() {
 					</Card>
 
 					{/* 峰值带宽 — 第 1 行，左起第 2 张 */}
-					<Card delay={70} active={boardReady} className="sm:col-span-3 lg:col-span-3">
+					<Card delay={70} active={boardInView} className="sm:col-span-3 lg:col-span-3">
 						<span className="sr-only">峰值带宽</span>
 						<CardIcon Icon={SpeedFast} />
 						<div className={`${valueClass} ${heroSize}`}>
@@ -262,7 +257,7 @@ export function Bento() {
 					</Card>
 
 					{/* 运行内存 — 第 1 行，左起第 3 张 */}
-					<Card delay={140} active={boardReady} className="sm:col-span-3 lg:col-span-3">
+					<Card delay={140} active={boardInView} className="sm:col-span-3 lg:col-span-3">
 						<span className="sr-only">运行内存</span>
 						<CardIcon Icon={MemoryStick} />
 						<div className={`${valueClass} ${heroSize}`}>
@@ -277,7 +272,7 @@ export function Bento() {
 					<Reveal
 						variant="scale"
 						delay={210}
-						active={boardReady}
+						active={boardInView}
 						className="sm:col-span-6 lg:col-span-6"
 					>
 						<Glass
@@ -308,7 +303,7 @@ export function Bento() {
 					</Reveal>
 
 					{/* 始于 2017 — 第 3 行左侧 */}
-					<Card delay={280} active={boardReady} className="sm:col-span-6 lg:col-span-5">
+					<Card delay={280} active={boardInView} className="sm:col-span-6 lg:col-span-5">
 						<div className="relative flex h-full flex-col items-start justify-end">
 							<img
 								src="/seatide.svg"
@@ -326,7 +321,7 @@ export function Bento() {
 					<Reveal
 						variant="scale"
 						delay={350}
-						active={boardReady}
+						active={boardInView}
 						className="sm:col-span-6 lg:col-span-7 lg:row-span-2"
 					>
 						<div className="group relative h-full min-h-[220px] overflow-hidden rounded-glass border border-white/15 shadow-[0_12px_22px_-14px_rgb(0_0_0/0.6),0_40px_54px_-22px_rgb(0_0_0/0.7)]">
@@ -347,7 +342,7 @@ export function Bento() {
 					</Reveal>
 
 					{/* 日均成本 — 第 4 行 */}
-					<Reveal variant="scale" delay={420} active={boardReady} className="sm:col-span-6 lg:col-span-5">
+					<Reveal variant="scale" delay={420} active={boardInView} className="sm:col-span-6 lg:col-span-5">
 						<Glass className="h-full overflow-hidden rounded-glass">
 							<DailyTrend label="日均成本" value="0.35" />
 						</Glass>

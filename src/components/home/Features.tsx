@@ -38,6 +38,10 @@ const RING_ROOT_FADE_MIN = 90;
 const RING_ROOT_FADE_MAX = 180;
 /** Id of the gradient that thins the ring's root out; one arc is drawn per page. */
 const RING_ARC_FADE_ID = 'ring-arc-root-fade';
+/** Id of the mask that clears the track under each label, so the hairline does not show through the glass. */
+const RING_ARC_MASK_ID = 'ring-arc-label-holes';
+/** Pixels each hole grows past its label, so the hairline never grazes a pill's edge. */
+const RING_ARC_HOLE_PAD = 2;
 /** Milliseconds a label's brightness takes to travel from one scene's highlight to the next. */
 const LABEL_LIT_MS = 460;
 
@@ -87,11 +91,39 @@ const SOFT_SCALE = 4;
 const GLASS_ENTER_MS = 260;
 
 /** How strongly the scene glass is frosted as it enters, and how small it starts. */
-const GLASS_ENTER_BLUR = '10px';
+const GLASS_ENTER_BLUR_PX = 10;
+const GLASS_ENTER_BLUR = `${GLASS_ENTER_BLUR_PX}px`;
 const GLASS_ENTER_SCALE = 0.82;
 
-/** Milliseconds between the scene labels as they appear in turn below the intro sentence. */
-const LABEL_STAGGER_MS = 160;
+/** Share of the relay each label takes to scale in from its glass entry, and how far their starts sit apart. */
+const LABEL_ENTER_SHARE = 0.18;
+const LABEL_ENTER_STAGGER = 0.035;
+
+/**
+ * Pixels of blur a label's glass carries at full frost, and the share of the relay over which
+ * that frost develops once the label has faded in. Fading a whole pill blends its frosted
+ * backdrop with the sharp scene behind it, so its blur cannot be complete while the fade runs —
+ * it would appear to snap on at the end. Instead the glass deepens from clear to fully frosted
+ * over this stretch after the fade, carrying the blur in gradually.
+ */
+const LABEL_FROST_PX = 10;
+const LABEL_FROST_RAMP_SHARE = 0.18;
+
+/** Relay point at which the last label finishes entering; the staged hand-off below waits for it. */
+const LABEL_ENTER_END = LABEL_ENTER_SHARE + (scenes.length - 1) * LABEL_ENTER_STAGGER;
+
+/**
+ * Relay windows after the entrance. The entrance itself is two consecutive steps — the copy
+ * arrives during the intro, then the labels scale in — and nothing fades or dims under it. A short
+ * buffer of held scroll separates it from the hand-off, where the stage darkens, the first label
+ * takes focus and the row folds onto the ring, all in parallel over the relay's remainder.
+ */
+const HANDOFF_BUFFER_SHARE = 0.04;
+/** The hand-off opens here and runs to the end of the relay. */
+const HANDOFF_START = LABEL_ENTER_END + HANDOFF_BUFFER_SHARE;
+
+/** Scroll offset, in svh, at which the hand-off begins; the first label takes focus there. */
+const FOCUS_START_SVH = RELAY_START_SVH + HANDOFF_START * RELAY_SVH;
 
 type SceneSegment = { text: string; item?: SceneItem };
 
@@ -204,7 +236,12 @@ function SceneBody({ scene, count }: { scene: Scene; count: number }) {
 type Rect = { left: number; top: number; width: number; height: number };
 
 /** A label's laid-out box inside the heading, and where the ring wants it. Both are heading-local. */
-type LabelBox = Rect & { targetLeft: number; targetTop: number };
+type LabelBox = Rect & {
+	targetLeft: number;
+	targetTop: number;
+	/** Radius of the pill's rounded corners, used to shape the hole it cuts out of the track. */
+	radius: number;
+};
 
 type SceneTextBox = {
 	left: number;
@@ -302,18 +339,20 @@ export function Features() {
 
 			// The labels are measured in the heading's own layout box, so the heading's intro transform
 			// (and the labels' entry scale) can never skew the ring target they travel to.
-			const boxes = labelRefs.current.map((el) =>
-				el
-					? {
-							left: el.offsetLeft,
-							top: el.offsetTop,
-							width: el.offsetWidth,
-							height: el.offsetHeight
-						}
-					: null
-			);
+			const boxes = labelRefs.current.map((el) => {
+				if (!el) return null;
+				// The pill rounds its corners at 0.2em, which the track's mask mirrors.
+				const radius = (parseFloat(getComputedStyle(el).fontSize) || 16) * 0.2;
+				return {
+					left: el.offsetLeft,
+					top: el.offsetTop,
+					width: el.offsetWidth,
+					height: el.offsetHeight,
+					radius
+				};
+			});
 			if (boxes.some((box) => !box)) return;
-			const rows = boxes as Rect[];
+			const rows = boxes as (Rect & { radius: number })[];
 
 			const contentRight = hostRect.left - stageRect.left + host.clientWidth - title.offsetLeft;
 			const beside = stageW >= 768;
@@ -568,11 +607,12 @@ export function Features() {
 				: clamp01((u - RELAY_START_SVH) / RELAY_SVH);
 			syncRelay(relayGoal, !started);
 
-			// The first label lights as soon as the row starts folding onto the ring, so it is already
-			// glowing while it travels to the station; the rest light in turn as the wheel brings
-			// them up. Nothing is lit while the intro still owns the stage.
+			// The first label lights as the hand-off opens, in parallel with the darkening and the
+			// fold, so it is already glowing while it travels to the station; the rest light in turn
+			// as the wheel brings them up. Nothing is lit while the row is still entering.
+			const focusAt = reducedRef.current ? RELAY_START_SVH : FOCUS_START_SVH;
 			const nextLit =
-				u >= RELAY_START_SVH
+				u >= focusAt
 					? Math.min(
 							scenes.length - 1,
 							Math.max(0, Math.floor((u - SCENE_START_SVH) / SCENE_SVH))
@@ -626,27 +666,82 @@ export function Features() {
 
 	const eased = reduced ? 1 : smooth(progress);
 	const chrome = reduced ? 1 : Math.min(1, Math.max(0, progress / 0.35));
-	// The scene labels belong to the enlarged canvas: they exist only while it fills the stage, so every
-	// forward entry replays their entrance from scratch, while coming back from a scene leaves them as is.
-	const labelsIn = reduced || progress >= 1;
+
+	/** The hand-off opens all three beats at once and carries them together to the relay's end. */
+	const handoff = reduced ? relay : smooth(clamp01((relay - HANDOFF_START) / (1 - HANDOFF_START)));
+	const darken = handoff;
+	const focus = handoff;
 
 	/**
-	 * How far a label has folded onto the ring. The labels leave one after another, so the row
-	 * unfolds around the circle instead of every pill cutting the same diagonal at once.
+	 * How far a label has scaled in, driven by the relay so it scrubs with the scroll rather than
+	 * playing on its own clock. Reduced motion keeps the labels whole, since it skips the intro and
+	 * never shrinks the canvas they belong to.
+	 */
+	const labelEnter = (index: number) => {
+		if (reduced) return 1;
+		return smooth(clamp01((relay - index * LABEL_ENTER_STAGGER) / LABEL_ENTER_SHARE));
+	};
+
+	/**
+	 * How strongly a label's glass is frosted. A label starts clear as it fades in, and its frost
+	 * develops over the scroll that follows, so the blur arrives gradually instead of appearing to
+	 * snap on with the fade's last frame.
+	 */
+	const labelFrost = (index: number) => {
+		if (reduced) return LABEL_FROST_PX;
+		const fadeEnd = index * LABEL_ENTER_STAGGER + LABEL_ENTER_SHARE;
+		return (
+			LABEL_FROST_PX * smooth(clamp01((relay - fadeEnd) / LABEL_FROST_RAMP_SHARE))
+		);
+	};
+
+	/**
+	 * How far a label has folded onto the ring. The fold runs in parallel with the darkening and the
+	 * focus, and inside that shared window the pills leave one after another.
 	 */
 	const labelMove = (index: number) => {
 		if (reduced) return relay;
+		const fold = clamp01((relay - HANDOFF_START) / (1 - HANDOFF_START));
 		const spread = 1 - LABEL_RELAY_STAGGER * (scenes.length - 1);
-		return smooth(clamp01((relay - index * LABEL_RELAY_STAGGER) / spread));
+		return smooth(clamp01((fold - index * LABEL_RELAY_STAGGER) / spread));
 	};
 
-	/** The intro copy clears at once; the painted shot lingers a beat behind it. */
-	const relayCopyOpacity = reduced ? (relay > 0 ? 0 : 1) : 1 - smooth(clamp01(relay / 0.45));
-	const relayImageOpacity = reduced
-		? relay > 0
-			? 0
-			: 1
-		: 1 - smooth(clamp01((relay - 0.05) / 0.6));
+	/** The intro copy and shot clear with the hand-off, so they hold still under the labels' entrance. */
+	const relayCopyOpacity = 1 - handoff;
+	const relayImageOpacity = 1 - handoff;
+
+	/**
+	 * Where each pill sits on the stage this frame, in stage pixels. The track is masked by these
+	 * boxes, so the hairline passes behind the labels instead of showing through their glass.
+	 */
+	const labelPlacements = geometry
+		? geometry.labels.map((box, index) => {
+				const ring = geometry.ring;
+				const move = labelMove(index);
+				let targetLeft = box.targetLeft;
+				let targetTop = box.targetTop;
+				if (ring) {
+					// The wheel rotates with the scroll: label 0 hangs a step below the
+					// station, and each scene's label comes up to it in turn.
+					const angle = Math.PI + (spin - index) * ring.angleStep;
+					targetLeft =
+						ring.centerX + ring.radius * Math.cos(angle) - box.width / 2 - geometry.finalLeft;
+					targetTop =
+						ring.centerY + ring.radius * Math.sin(angle) - box.height / 2 - geometry.finalTop;
+				}
+				const dx = (targetLeft - box.left) * move;
+				const dy = (targetTop - box.top) * move;
+				return {
+					dx,
+					dy,
+					left: geometry.finalLeft + box.left + dx,
+					top: geometry.finalTop + box.top + dy,
+					width: box.width,
+					height: box.height,
+					radius: box.radius
+				};
+			})
+		: null;
 
 	const typed = reduced
 		? SUFFIX_LENGTH
@@ -866,12 +961,12 @@ export function Features() {
 							className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_10_14/0.38),rgb(7_10_14/0.03)_34%,rgb(7_10_14/0.04)_58%,rgb(7_10_14/0.45))]"
 							style={{ opacity: eased }}
 						/>
-						{/* Once the ring is out, the sides darken a touch so both the lit label and the copy keep
-						    their contrast over the shot, while its centre stays open. */}
+						{/* Once the row has entered, the sides darken a touch so the focused label and the copy
+						    keep their contrast over the shot, while its centre stays open. */}
 						<div
 							aria-hidden="true"
 							className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(7_10_14/0.55),rgb(7_10_14/0.16)_24%,rgb(7_10_14/0.03)_52%,rgb(7_10_14/0.44))]"
-							style={{ opacity: relay }}
+							style={{ opacity: darken }}
 						/>
 						{/* The foot fade: as the section leaves, the backdrop's last stretch dissolves into
 						    the canvas colour, the same colour the FAQ's head fades out of. */}
@@ -893,7 +988,7 @@ export function Features() {
 							height={geometry.stageH}
 							viewBox={`0 0 ${geometry.stageW} ${geometry.stageH}`}
 							preserveAspectRatio="none"
-							style={{ opacity: relay }}
+							style={{ opacity: focus }}
 						>
 							<defs>
 								<linearGradient
@@ -907,6 +1002,29 @@ export function Features() {
 									<stop offset={0} stopColor="rgb(255 255 255 / 0.22)" />
 									<stop offset={1} stopColor="rgb(255 255 255 / 0)" />
 								</linearGradient>
+								{/* The glass is see-through, so the track is cut away under every pill rather
+								    than left to show through it; each hole follows its label onto the wheel. */}
+								<mask
+									id={RING_ARC_MASK_ID}
+									maskUnits="userSpaceOnUse"
+									x={0}
+									y={0}
+									width={geometry.stageW}
+									height={geometry.stageH}
+								>
+									<rect width={geometry.stageW} height={geometry.stageH} fill="white" />
+									{labelPlacements?.map((pill, index) => (
+										<rect
+											key={index}
+											x={pill.left - RING_ARC_HOLE_PAD}
+											y={pill.top - RING_ARC_HOLE_PAD}
+											width={pill.width + RING_ARC_HOLE_PAD * 2}
+											height={pill.height + RING_ARC_HOLE_PAD * 2}
+											rx={pill.radius + RING_ARC_HOLE_PAD}
+											fill="black"
+										/>
+									))}
+								</mask>
 							</defs>
 							<path
 								d={ringArc.path}
@@ -914,6 +1032,7 @@ export function Features() {
 								stroke={`url(#${RING_ARC_FADE_ID})`}
 								strokeWidth={1}
 								strokeLinecap="round"
+								mask={`url(#${RING_ARC_MASK_ID})`}
 							/>
 						</svg>
 					) : null}
@@ -989,64 +1108,36 @@ export function Features() {
 								{SUFFIX.slice(0, typed)}
 							</span>
 
-							{/* The four scenes' labels, held under the sentence. They belong to the enlarged canvas: hidden
-							    while it shrinks back, and every forward entry replays their entrance from zero. */}
+							{/* The four scenes' labels, held under the sentence. Their glass entrance is
+							    scrubbed by the relay, and since they belong to the enlarged canvas they stay
+							    hidden until the intro has finished enlarging it. */}
 							<span className="mt-5 flex flex-wrap items-center gap-3 font-minecraft-sc text-[2.5rem] text-white md:gap-4 lg:text-[4rem]">
 								{scenes.map((scene, index) => {
 									const Icon = SCENE_ICONS[index];
-									const g = geometry;
-									const box = g?.labels[index];
-									const ring = g?.ring;
-									const move = box ? labelMove(index) : 0;
-									let targetLeft = box?.targetLeft ?? 0;
-									let targetTop = box?.targetTop ?? 0;
-									if (g && box && ring) {
-										// The wheel rotates with the scroll: label 0 hangs a step below the
-										// station, and each scene's label comes up to it in turn.
-										const angle = Math.PI + (spin - index) * ring.angleStep;
-										targetLeft =
-											ring.centerX +
-											ring.radius * Math.cos(angle) -
-											box.width / 2 -
-											g.finalLeft;
-										targetTop =
-											ring.centerY +
-											ring.radius * Math.sin(angle) -
-											box.height / 2 -
-											g.finalTop;
-									}
-									const dx = box ? (targetLeft - box.left) * move : 0;
-									const dy = box ? (targetTop - box.top) * move : 0;
+									const placement = labelPlacements?.[index];
+									const dx = placement?.dx ?? 0;
+									const dy = placement?.dy ?? 0;
 									const lit = litLabel === index;
-									const dimmed = litLabel >= 0 && !lit;
+									const enter = labelEnter(index);
+									const settled = enter >= 1;
 									return (
-										<motion.span
+										<span
 											key={scene.label}
 											ref={(el) => {
 												labelRefs.current[index] = el;
 											}}
 											className="inline-block"
-											initial={false}
-											animate={
-												labelsIn
-													? { opacity: 1, scale: 1, filter: 'blur(0px)' }
-													: {
-															opacity: 0,
-															scale: GLASS_ENTER_SCALE,
-															filter: `blur(${GLASS_ENTER_BLUR})`
-														}
-											}
-											// Entering plays the keywords' glass entrance in sequence; leaving resets at once,
-											// so the next forward entry starts the whole animation over.
-											transition={
-												labelsIn && !reduced
-													? {
-															duration: GLASS_ENTER_MS / 1000,
-															ease: [0.16, 1, 0.3, 1],
-															delay: (index * LABEL_STAGGER_MS) / 1000
-														}
-													: { duration: 0, delay: 0 }
-											}
+											// Only the glass behind the labels is frosted; the copy and icons stay sharp in
+											// every phase. The entrance fades and scales the label in place; its glass starts
+											// clear and takes on its frost over the scroll that follows (see labelFrost), so
+											// the backdrop deepens into blur instead of switching to it at the fade's end.
+											style={{
+												opacity: enter,
+												transform: settled
+													? undefined
+													: `scale(${GLASS_ENTER_SCALE + (1 - GLASS_ENTER_SCALE) * enter})`,
+												willChange: settled ? undefined : 'opacity, transform'
+											}}
 										>
 											{/* The fold is a pure translate: the pill keeps the row's size all the way onto the ring. */}
 											<span
@@ -1055,20 +1146,19 @@ export function Features() {
 											>
 												<span
 													className="relative inline-block"
-													style={{
-														opacity: dimmed ? 0.32 : 1,
-														transition: reduced
-															? 'none'
-															: `opacity ${LABEL_LIT_MS}ms var(--ease-soft)`
-													}}
 												>
 													<span
 														aria-hidden="true"
-														className="pointer-events-none absolute inset-0 rounded-[0.2em] transition-opacity duration-500"
+														className="pointer-events-none absolute inset-0 rounded-[0.2em] transition-opacity"
 														style={{
-															opacity: lit ? 1 : 0,
+															opacity: lit ? focus : 0,
+															// The glow scrubs with the scroll during the hand-off, then keeps its
+															// transition for the scene-to-scene crossfade.
+															transition: focus < 1 ? 'none' : undefined,
+															transitionDuration:
+																focus < 1 ? '0ms' : `${LABEL_LIT_MS}ms`,
 															boxShadow: lit
-																? '0 0 16px 2px rgb(255 255 255 / 0.4), 0 0 38px 10px rgb(255 255 255 / 0.16), inset 0 0 18px rgb(255 255 255 / 0.16)'
+																? '0 0 16px 2px rgb(255 255 255 / 0.4), 0 0 38px 10px rgb(255 255 255 / 0.16)'
 																: 'none'
 														}}
 													/>
@@ -1076,17 +1166,25 @@ export function Features() {
 														as="span"
 														interactive={false}
 														tone={0.1}
-														blur={10}
+														blur={labelFrost(index)}
 														className="inline-flex items-center overflow-hidden rounded-[0.2em] px-[0.35em] py-[0.22em] leading-none [text-shadow:0_0_14px_rgb(255_255_255/0.4)]"
 													>
-														{/* A lit label takes a little more white in the glass; the dimmed ones give theirs back. */}
+														{/* Frost: a constant soft wash inside the glass, so the pill still reads as frosted
+														    when the stage behind it has gone dark and there is nothing left to blur. */}
 														<span
 															aria-hidden="true"
-															className="pointer-events-none absolute inset-0 rounded-[0.2em] bg-white transition-opacity"
+															className="pointer-events-none absolute inset-0 rounded-[0.2em]"
 															style={{
-																opacity: lit ? 0.09 : 0,
-																transitionDuration: `${LABEL_LIT_MS}ms`
+																background:
+																	'radial-gradient(130% 150% at 50% 0%, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03) 48%, transparent 78%)'
 															}}
+														/>
+														{/* The same white lift in every pill, in every phase: the glass never dims or
+														    clears, so only the glow tells the focused label from the rest. */}
+														<span
+															aria-hidden="true"
+															className="pointer-events-none absolute inset-0 rounded-[0.2em] bg-white"
+															style={{ opacity: 0.09 }}
 														/>
 														<span className="relative flex items-center gap-[0.3em]">
 															<Icon
@@ -1100,7 +1198,7 @@ export function Features() {
 													</Glass>
 												</span>
 											</span>
-										</motion.span>
+										</span>
 									);
 								})}
 							</span>
