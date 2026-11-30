@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Blocks, Link, Sparkles, Users } from 'pixelarticons/react';
 import { milestones, scenes } from '@/content/home';
 import type { Scene, SceneItem } from '@/content/home';
 import { Glass } from '@/components/ui/Glass';
+import { Reveal } from '@/components/motion/Reveal';
+import { useInView } from '@/components/motion/useInView';
 import { NODE_GLOW, TIMELINE_LINE } from '@/components/home/milestone';
 
 const ANIM_SVH = 160;
@@ -293,6 +295,23 @@ const toRect = (rect: DOMRect, base: DOMRect): Rect => ({
 	height: rect.height
 });
 
+/**
+ * A box's laid-out rect relative to an ancestor, in layout coordinates. Unlike
+ * getBoundingClientRect this ignores any transform on the way up, so the image slot inside a
+ * not-yet-revealed column is measured where it settles rather than where its entry holds it.
+ */
+const layoutRect = (el: HTMLElement, base: HTMLElement): Rect => {
+	let left = 0;
+	let top = 0;
+	let node: HTMLElement | null = el;
+	while (node && node !== base) {
+		left += node.offsetLeft;
+		top += node.offsetTop;
+		node = node.offsetParent as HTMLElement | null;
+	}
+	return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+};
+
 export function Features() {
 	const reduced = useReducedMotion();
 	const runwayRef = useRef<HTMLDivElement>(null);
@@ -303,6 +322,24 @@ export function Features() {
 	const ghostCompactRef = useRef<HTMLSpanElement>(null);
 	const slotRef = useRef<HTMLDivElement>(null);
 	const labelRefs = useRef<(HTMLElement | null)[]>([]);
+	/** The present milestone's row, which reveals like the history entries once it enters the viewport. */
+	const { ref: presentRowRef, inView: presentInView } = useInView<HTMLDivElement>();
+	/**
+	 * The present row's year is the intro heading's painted copy, which starts on the ghost year's
+	 * spot. It is revealed by the ghost's own entry, so it slides in exactly when a history row's
+	 * year would, rather than with the heading's much taller box.
+	 */
+	const { ref: ghostWideViewRef, inView: ghostWideInView } = useInView<HTMLSpanElement>();
+	const { ref: ghostCompactViewRef, inView: ghostCompactInView } = useInView<HTMLSpanElement>();
+	const presentYearInView = ghostWideInView || ghostCompactInView;
+	const setGhostWide = useCallback((el: HTMLSpanElement | null) => {
+		ghostWideRef.current = el;
+		ghostWideViewRef.current = el;
+	}, []);
+	const setGhostCompact = useCallback((el: HTMLSpanElement | null) => {
+		ghostCompactRef.current = el;
+		ghostCompactViewRef.current = el;
+	}, []);
 	const [progress, setProgress] = useState(0);
 	/** 0 while the intro holds, 1 once the labels have folded onto the scene ring. */
 	const [relay, setRelay] = useState(0);
@@ -479,7 +516,7 @@ export function Features() {
 				start: toRect(ghost.getBoundingClientRect(), stageRect),
 				finalLeft,
 				finalTop,
-				slot: toRect(slot.getBoundingClientRect(), stageRect),
+				slot: layoutRect(slot, stage),
 				labels,
 				text,
 				ring
@@ -920,18 +957,25 @@ export function Features() {
 				<div ref={stageRef} className="sticky top-0 h-svh overflow-hidden">
 					{/* The shots and the washes over them; the foot fade below paints over them both. */}
 					<div className="pointer-events-none absolute inset-0">
-						<div
-							className="pointer-events-none absolute overflow-hidden border border-solid"
-							style={imageStyle}
+						<Reveal
+							active={presentInView}
+							variant="right"
+							delay={90}
+							className="pointer-events-none absolute inset-0"
 						>
-							<img
-								src={PRESENT.image}
-								alt={PRESENT.imageAlt}
-								loading="lazy"
-								decoding="async"
-								className="h-full w-full object-cover"
-							/>
-						</div>
+							<div
+								className="pointer-events-none absolute overflow-hidden border border-solid"
+								style={imageStyle}
+							>
+								<img
+									src={PRESENT.image}
+									alt={PRESENT.imageAlt}
+									loading="lazy"
+									decoding="async"
+									className="h-full w-full object-cover"
+								/>
+							</div>
+						</Reveal>
 
 						{scenes.map((scene, index) => (
 							<div
@@ -1057,10 +1101,13 @@ export function Features() {
 						style={{ opacity: 1 - chrome }}
 					>
 						<div className="relative mx-auto w-full max-w-[1200px] px-5">
-							<div className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-x-10">
+							<div
+								ref={presentRowRef}
+								className="grid grid-cols-[28px_minmax(0,1fr)] items-center gap-x-4 md:grid-cols-[minmax(0,1fr)_72px_minmax(0,1fr)] md:gap-x-10"
+							>
 								<div className="hidden md:order-1 md:flex md:justify-end">
 									<span
-										ref={ghostWideRef}
+										ref={setGhostWide}
 										className={`invisible ${YEAR_CLASS} text-[clamp(3rem,5.5vw,4.5rem)]`}
 									>
 										{PRESENT.year}
@@ -1074,10 +1121,15 @@ export function Features() {
 									/>
 								</div>
 
-								<div className="min-w-0 md:order-3">
+								<Reveal
+									active={presentInView}
+									variant="right"
+									delay={90}
+									className="min-w-0 md:order-3"
+								>
 									<div className="md:mr-auto md:max-w-[30rem]">
 										<span
-											ref={ghostCompactRef}
+											ref={setGhostCompact}
 											className={`invisible md:hidden ${YEAR_CLASS} text-[2.5rem]`}
 										>
 											{PRESENT.year}
@@ -1090,7 +1142,7 @@ export function Features() {
 										</p>
 										<div ref={slotRef} aria-hidden="true" className="mt-6 aspect-[16/9] w-full" />
 									</div>
-								</div>
+								</Reveal>
 							</div>
 						</div>
 					</div>
@@ -1112,14 +1164,16 @@ export function Features() {
 								{PRESENT.year}
 								{SUFFIX}
 							</span>
-							<span
-								aria-hidden="true"
+							<Reveal
+								active={presentYearInView}
+								variant="left"
 								className={`absolute inset-0 ${TITLE_GLOW}`}
-								style={{ opacity: titleCopyOpacity }}
 							>
-								{PRESENT.year}
-								{SUFFIX.slice(0, typed)}
-							</span>
+								<span aria-hidden="true" style={{ opacity: titleCopyOpacity }}>
+									{PRESENT.year}
+									{SUFFIX.slice(0, typed)}
+								</span>
+							</Reveal>
 
 							{/* The four scenes' labels, held under the sentence. Their glass entrance is
 							    scrubbed by the relay, and since they belong to the enlarged canvas they stay
