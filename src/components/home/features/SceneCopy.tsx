@@ -11,7 +11,8 @@ type SceneCopyProps = {
 	fades: number[];
 	typing: TypingState;
 	hasTyped: (index: number) => boolean;
-	arrived: boolean;
+	/** How far the first scene's copy has faded in since its label landed. */
+	firstCopyIn: number;
 	geometry: Geometry | null;
 	reduced: boolean;
 };
@@ -21,7 +22,7 @@ type SceneCopyProps = {
  * a short rise move, so the lit label carries the story.
  */
 export function SceneCopy(props: SceneCopyProps) {
-	const { fades, typing, hasTyped, arrived, geometry, reduced } = props;
+	const { fades, typing, hasTyped, firstCopyIn, geometry, reduced } = props;
 
 	return (
 		<div
@@ -39,7 +40,7 @@ export function SceneCopy(props: SceneCopyProps) {
 			{scenes.map((scene, index) => {
 				const count = index === typing.scene ? typing.count : scene.body.length;
 				const textOpacity = sceneTextOpacity(fades, index, {
-					arrived,
+					firstCopyIn,
 					typingScene: typing.scene,
 					hasTyped
 				});

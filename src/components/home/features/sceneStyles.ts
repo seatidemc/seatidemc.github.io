@@ -69,15 +69,16 @@ export const sceneSoftOpacity = (fades: number[], index: number, reduced: boolea
 export const sceneTextOpacity = (
 	fades: number[],
 	index: number,
-	state: { arrived: boolean; typingScene: number; hasTyped: (index: number) => boolean }
+	state: { firstCopyIn: number; typingScene: number; hasTyped: (index: number) => boolean }
 ) => {
 	if (index !== state.typingScene && !state.hasTyped(index)) return 0;
 	// The copy shares the backdrop's clock, but leans on the ends: the outgoing paragraph clears
 	// before the incoming one arrives, so the fixed centre never holds two of them. The first
-	// scene skips the wait and shows as soon as its label lands.
+	// scene's backdrop turns as the hand-off opens, ahead of its label landing, so its copy waits
+	// for that landing and then fades in on its own ramp.
 	const enter =
-		index === 0 && state.arrived
-			? 1
+		index === 0
+			? state.firstCopyIn
 			: clampEase((fadeOf(fades, index) - SCENE_TEXT_ENTER_START) / SCENE_TEXT_ENTER_SPAN);
 	const leave = clampEase(nextFade(fades, index) * SCENE_TEXT_LEAVE_GAIN);
 	return Math.min(enter, 1 - leave);
@@ -94,6 +95,8 @@ export const selectTypingScene = (fades: number[], arrived: boolean) => {
 		(active, _, index) => (fadeOf(fades, index) >= 1 ? index : active),
 		-1
 	);
-	if (activeScene >= 0 && fadeOf(fades, activeScene + 1) === 0) return activeScene;
+	// Scene 0's backdrop turns ahead of its label landing, so only the `arrived` branch below may
+	// hand the stage to it; any higher scene at 1 is still selected here.
+	if (activeScene > 0 && fadeOf(fades, activeScene + 1) === 0) return activeScene;
 	return arrived && fadeOf(fades, 1) === 0 ? 0 : -1;
 };

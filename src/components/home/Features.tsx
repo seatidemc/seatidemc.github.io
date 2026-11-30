@@ -1,17 +1,17 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { TIMELINE_LINE } from '@/components/home/milestone';
-import { EXIT_FEATHER, RUNWAY_SVH } from './features/constants';
+import { EXIT_FEATHER, RUNWAY_SVH, TITLE_DISMISS_MS } from './features/constants';
 import { handoffOf, introChrome, introTyped, placeLabels } from './features/choreography';
-import { clamp01, lerp, smooth } from './features/math';
+import { lerp, smooth } from './features/math';
 import { PRESENT, SUFFIX, TITLE_GLOW, TITLE_TEXT } from './features/presentation';
 import { PresentMilestone } from './features/PresentMilestone';
 import { RelayLabels } from './features/RelayLabels';
 import { RingArc } from './features/RingArc';
 import { SceneCopy } from './features/SceneCopy';
 import { StageBackdrop } from './features/StageBackdrop';
-import { fadeOf, selectTypingScene } from './features/sceneStyles';
+import { selectTypingScene } from './features/sceneStyles';
 import { useSceneTyping } from './features/useSceneTyping';
 import { useScrollTimeline } from './features/useScrollTimeline';
 import { useStageGeometry } from './features/useStageGeometry';
@@ -32,10 +32,11 @@ export function Features() {
 		geometry
 	} = useStageGeometry();
 
-	const { reduced, progress, relay, spin, litLabel, arrived, leaving, fades } = useScrollTimeline({
-		runwayRef,
-		stageRef
-	});
+	const { reduced, progress, relay, spin, litLabel, arrived, firstCopyIn, leaving, fades } =
+		useScrollTimeline({
+			runwayRef,
+			stageRef
+		});
 
 	const typingScene = selectTypingScene(fades, arrived);
 	const { typing, hasTyped } = useSceneTyping(typingScene, reduced);
@@ -45,14 +46,27 @@ export function Features() {
 	const handoff = handoffOf(relay, reduced);
 	const introTypedCount = introTyped(progress, reduced);
 
-	const canvasOpacity = 1 - clamp01(fadeOf(fades, 0) * 2);
-	const titleCopyOpacity = Math.min(canvasOpacity, 1 - handoff);
+	// The labels begin folding exactly as the hand-off opens, so the copy and the ring ride this
+	// cue rather than the scroll itself. It carries the relay's lag, keeping them with the pills.
+	const panning = handoff > 0;
+
+	// The first paint can land mid-stage (restored scroll, a deep link). Keep the one-shot
+	// transitions off until a frame has passed, matching the scroll clock's snap on mount.
+	const [live, setLive] = useState(false);
+	useEffect(() => {
+		const id = requestAnimationFrame(() => setLive(true));
+		return () => cancelAnimationFrame(id);
+	}, []);
+	const snap = reduced || !live;
+
 	const labelPlacements = useMemo(
 		() => placeLabels(geometry, spin, relay, reduced),
 		[geometry, spin, relay, reduced]
 	);
 	const footFade = EXIT_FEATHER * 100 * leaving;
 
+	// The present shot grows to fill the stage and stays there, fully opaque. The scene backdrops
+	// cross-fade in above it, so the canvas can never show between the two.
 	const imageStyle: CSSProperties = geometry
 		? {
 				left: `${lerp(geometry.slot.left, 0, eased)}px`,
@@ -63,7 +77,7 @@ export function Features() {
 				borderWidth: `${1 - eased}px`,
 				borderColor: `rgb(255 255 255 / ${0.1 * (1 - eased)})`,
 				boxShadow: `0 30px 70px -40px rgb(0 0 0 / ${0.9 * (1 - eased)})`,
-				opacity: 1 - handoff
+				opacity: 1
 			}
 		: { opacity: 0 };
 
@@ -89,7 +103,7 @@ export function Features() {
 						footFade={footFade}
 					/>
 
-					<RingArc geometry={geometry} placements={labelPlacements} focus={handoff} />
+					<RingArc geometry={geometry} placements={labelPlacements} drawn={panning} snap={snap} />
 
 					<span aria-hidden="true" className={TIMELINE_LINE} style={{ opacity: 1 - chrome }} />
 
@@ -128,7 +142,15 @@ export function Features() {
 								variant="left"
 								className={`absolute inset-0 ${TITLE_GLOW}`}
 							>
-								<span aria-hidden="true" style={{ opacity: titleCopyOpacity }}>
+								<span
+									aria-hidden="true"
+									style={{
+										opacity: panning ? 0 : 1,
+										transition: snap
+											? 'none'
+											: `opacity ${TITLE_DISMISS_MS}ms var(--ease-soft)`
+									}}
+								>
 									{PRESENT.year}
 									{SUFFIX.slice(0, introTypedCount)}
 								</span>
@@ -149,7 +171,7 @@ export function Features() {
 						fades={fades}
 						typing={typing}
 						hasTyped={hasTyped}
-						arrived={arrived}
+						firstCopyIn={firstCopyIn}
 						geometry={geometry}
 						reduced={reduced}
 					/>

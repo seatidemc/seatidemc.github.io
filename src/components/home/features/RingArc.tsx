@@ -1,19 +1,23 @@
 import { useMemo } from 'react';
-import { RING_ARC_FADE_ID, RING_ARC_HOLE_PAD, RING_ARC_MASK_ID } from './constants';
+import { RING_ARC_FADE_ID, RING_ARC_HOLE_PAD, RING_ARC_MASK_ID, RING_DRAW_MS } from './constants';
 import { computeRingArc } from './geometry';
 import type { Geometry, LabelPlacement } from './geometry';
 
 /**
  * A hairline arc: the labels ride it like a wheel, the copy stays at the circle's centre. Only the
  * left side of the ring is drawn; the track is cut away under every pill so its hairline never
- * shows through their glass.
+ * shows through their glass. The arc is dashed from its head, so it draws in from top to bottom
+ * as the labels begin to fold.
  */
 export function RingArc(props: {
 	geometry: Geometry | null;
 	placements: LabelPlacement[] | null;
-	focus: number;
+	/** True once the labels begin folding; draws the hairline in. */
+	drawn: boolean;
+	/** Follow reduced motion or the first mount: no transition, snap to the end state. */
+	snap: boolean;
 }) {
-	const { geometry, placements, focus } = props;
+	const { geometry, placements, drawn, snap } = props;
 	const arc = useMemo(() => (geometry ? computeRingArc(geometry) : null), [geometry]);
 
 	if (!geometry?.ring || !arc) return null;
@@ -26,7 +30,6 @@ export function RingArc(props: {
 			height={geometry.stageH}
 			viewBox={`0 0 ${geometry.stageW} ${geometry.stageH}`}
 			preserveAspectRatio="none"
-			style={{ opacity: focus }}
 		>
 			<defs>
 				<linearGradient
@@ -64,11 +67,19 @@ export function RingArc(props: {
 			</defs>
 			<path
 				d={arc.path}
+				pathLength={1}
 				fill="none"
 				stroke={`url(#${RING_ARC_FADE_ID})`}
 				strokeWidth={1}
 				strokeLinecap="round"
 				mask={`url(#${RING_ARC_MASK_ID})`}
+				style={{
+					// A full-length dash shifted out of the path hides the arc at rest; pulling the
+					// offset to 0 draws it from the head down. Reversing the offset retracts it.
+					strokeDasharray: '1 1',
+					strokeDashoffset: drawn ? 0 : 1,
+					transition: snap ? 'none' : `stroke-dashoffset ${RING_DRAW_MS}ms var(--ease-soft)`
+				}}
 			/>
 		</svg>
 	);

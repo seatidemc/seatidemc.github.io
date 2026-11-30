@@ -61,6 +61,14 @@ export const LABEL_DIM = 0.5;
 /** Milliseconds a scene cross-fade takes to run to completion once scrolling has triggered it. */
 export const SCENE_FADE_MS = 400;
 
+/**
+ * Milliseconds the intro copy takes to clear once the labels begin folding. The fade runs on its
+ * own clock rather than the scroll, so it arrives in one motion instead of trailing the fold.
+ */
+export const TITLE_DISMISS_MS = 620;
+/** Milliseconds the ring's hairline takes to draw in from its top end, on the copy's one-shot clock. */
+export const RING_DRAW_MS = 620;
+
 /** Share of a backdrop's cross-fade its copy waits before entering, and the share it then takes. */
 export const SCENE_TEXT_ENTER_START = 0.42;
 export const SCENE_TEXT_ENTER_SPAN = 0.58;

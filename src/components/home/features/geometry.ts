@@ -254,21 +254,23 @@ export function computeRingArc(geometry: Geometry): {
 	const half = angleStep * (SCENE_COUNT - 1);
 	const tail = Math.max(0, Math.min(RING_ROOT_TAIL, Math.PI / 2 - half));
 	const lower = half + tail;
-	const startX = centerX + radius * Math.cos(Math.PI - lower);
-	const startY = centerY + radius * Math.sin(Math.PI - lower);
-	const endX = centerX + radius * Math.cos(Math.PI + half);
-	const endY = centerY + radius * Math.sin(Math.PI + half);
+	// The arc runs from its head above the station down to the root below it, so a dash reveal
+	// draws it from top to bottom.
+	const rootX = centerX + radius * Math.cos(Math.PI - lower);
+	const rootY = centerY + radius * Math.sin(Math.PI - lower);
+	const headX = centerX + radius * Math.cos(Math.PI + half);
+	const headY = centerY + radius * Math.sin(Math.PI + half);
 	// The stroke keeps its weight through the stations and thins to nothing along the root.
 	// Where the root leaves the stage before it can finish, the fade is pulled up so the
 	// hairline still dissolves instead of being cut by the stage edge.
-	const fadeEnd = Math.min(centerY + radius * Math.sin(lower), geometry.stageH);
+	const fadeEnd = Math.min(rootY, geometry.stageH);
 	const fadeSpan = Math.min(
 		RING_ROOT_FADE_MAX,
 		Math.max(RING_ROOT_FADE_MIN, geometry.stageH * RING_ROOT_FADE_SHARE)
 	);
 	const fadeStart = Math.max(0, Math.min(centerY + radius * Math.sin(half), fadeEnd - fadeSpan));
 	return {
-		path: `M ${startX} ${startY} A ${radius} ${radius} 0 0 1 ${endX} ${endY}`,
+		path: `M ${headX} ${headY} A ${radius} ${radius} 0 0 0 ${rootX} ${rootY}`,
 		fadeStart,
 		fadeEnd: Math.max(fadeEnd, fadeStart + 1)
 	};

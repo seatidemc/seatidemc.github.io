@@ -42,6 +42,8 @@ export function useScrollTimeline(props: {
 	const [litLabel, setLitLabel] = useState(-1);
 	/** True from the moment the first label lands on the station until the wheel is scrolled back off it. */
 	const [arrived, setArrived] = useState(false);
+	/** How far the first scene's copy has faded in once its label lands, 0–1. */
+	const [firstCopyIn, setFirstCopyIn] = useState(0);
 	/** How far the exiting stage has feathered its foot into the canvas, 0–1. */
 	const [leaving, setLeaving] = useState(0);
 	/** Scene backdrops cross-fade on their own clock: scrolling only flips their targets. */
@@ -55,6 +57,10 @@ export function useScrollTimeline(props: {
 		let relayClock = 0;
 		let relayValue = 0;
 		let relayTarget = 0;
+		let copyRaf = 0;
+		let copyClock = 0;
+		let copyValue = 0;
+		let copyTarget = 0;
 		let started = false;
 
 		const fadeRef = { current: scenes.map(() => 0) };
@@ -152,6 +158,55 @@ export function useScrollTimeline(props: {
 			fadeRaf = requestAnimationFrame(step);
 		};
 
+		// The first scene's copy waits for its label to land, so it cannot ride the backdrop's fade
+		// (which starts with the fold). It gets its own ramp on the same clock, started at arrival.
+		const syncFirstCopy = (target: number, snap: boolean) => {
+			copyTarget = target;
+
+			if (reducedRef.current || snap) {
+				if (copyRaf) {
+					cancelAnimationFrame(copyRaf);
+					copyRaf = 0;
+				}
+				copyClock = 0;
+				if (copyValue !== target) {
+					copyValue = target;
+					setFirstCopyIn(target);
+				}
+				return;
+			}
+
+			if (copyRaf) return;
+			if (Math.abs(copyTarget - copyValue) < 0.0004) {
+				if (copyValue !== copyTarget) {
+					copyValue = copyTarget;
+					setFirstCopyIn(copyTarget);
+				}
+				return;
+			}
+
+			const step = (now: number) => {
+				const dt = copyClock === 0 ? 0 : now - copyClock;
+				copyClock = now;
+				const gap = copyTarget - copyValue;
+				const delta = dt / SCENE_FADE_MS;
+
+				if (Math.abs(gap) <= delta) {
+					copyValue = copyTarget;
+					setFirstCopyIn(copyValue);
+					copyRaf = 0;
+					copyClock = 0;
+					return;
+				}
+
+				copyValue += Math.sign(gap) * delta;
+				setFirstCopyIn(copyValue);
+				copyRaf = requestAnimationFrame(step);
+			};
+
+			copyRaf = requestAnimationFrame(step);
+		};
+
 		const update = () => {
 			raf = 0;
 			const runway = runwayRef.current;
@@ -162,8 +217,14 @@ export function useScrollTimeline(props: {
 			const u = (scrolled / stageH) * 100;
 
 			setProgress(Math.min(scrolled / ((ANIM_SVH / 100) * stageH), 1));
+
+			// The hand-off opens here: the row starts folding and the first scene dissolves in over
+			// the present shot. The shot is full-stage by ANIM_SVH, so turning scene 0 this early can
+			// only cross-fade it over an opaque photo, never expose the canvas between them.
+			const panAt = reducedRef.current ? RELAY_START_SVH : FOCUS_START_SVH;
+			const firstFadeAt = Math.max(ANIM_SVH, panAt);
 			syncFades(
-				scenes.map((_, index) => (u >= sceneStart(index) ? 1 : 0)),
+				scenes.map((_, index) => (u >= (index === 0 ? firstFadeAt : sceneStart(index)) ? 1 : 0)),
 				!started
 			);
 
@@ -180,9 +241,8 @@ export function useScrollTimeline(props: {
 			// leaves them still a stretch short of the station at that moment, so all three turn
 			// together. Nothing is lit while the row is still entering.
 			const step = (u - SCENE_START_SVH) / SCENE_SVH;
-			const focusAt = reducedRef.current ? RELAY_START_SVH : FOCUS_START_SVH;
 			const nextLit =
-				u >= focusAt
+				u >= panAt
 					? Math.min(SCENE_COUNT - 1, Math.max(0, Math.floor(step)))
 					: -1;
 			setLitLabel((previous) => (previous === nextLit ? previous : nextLit));
@@ -191,6 +251,7 @@ export function useScrollTimeline(props: {
 			// once even while its backdrop is still settling in.
 			const nextArrived = u >= SCENE_START_SVH;
 			setArrived((previous) => (previous === nextArrived ? previous : nextArrived));
+			syncFirstCopy(nextArrived ? 1 : 0, !started);
 
 			// The wheel turns with the scroll, trailing it by a stretch of a step (see
 			// LABEL_ACTIVATE_SHARE): a label reaches the station a little after its scene starts, so
@@ -226,8 +287,9 @@ export function useScrollTimeline(props: {
 			if (raf) cancelAnimationFrame(raf);
 			if (fadeRaf) cancelAnimationFrame(fadeRaf);
 			if (relayRaf) cancelAnimationFrame(relayRaf);
+			if (copyRaf) cancelAnimationFrame(copyRaf);
 		};
 	}, [runwayRef, stageRef]);
 
-	return { reduced, progress, relay, spin, litLabel, arrived, leaving, fades };
+	return { reduced, progress, relay, spin, litLabel, arrived, firstCopyIn, leaving, fades };
 }
