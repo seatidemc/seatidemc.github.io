@@ -44,6 +44,18 @@ const RING_ARC_MASK_ID = 'ring-arc-label-holes';
 const RING_ARC_HOLE_PAD = 2;
 /** Milliseconds a label's brightness takes to travel from one scene's highlight to the next. */
 const LABEL_LIT_MS = 460;
+/**
+ * Share of a wheel step by which the wheel trails the scroll. Label `i` lights exactly as scene
+ * `i` starts, and the lag leaves that pill still this far short of the station at that moment, so
+ * it is already glowing as it rides up into place a little later.
+ */
+const LABEL_ACTIVATE_SHARE = 0.4;
+/**
+ * How far a label that is not the focused one is darkened. The label is dimmed by laying a dark
+ * wash over it rather than by lowering its opacity: a see-through pill would also let the ring's
+ * hairline show through its glass.
+ */
+const LABEL_DIM = 0.5;
 
 /** Milliseconds a scene cross-fade takes to run to completion once scrolling has triggered it. */
 const SCENE_FADE_MS = 400;
@@ -609,14 +621,14 @@ export function Features() {
 
 			// The first label lights as the hand-off opens, in parallel with the darkening and the
 			// fold, so it is already glowing while it travels to the station; the rest light in turn
-			// as the wheel brings them up. Nothing is lit while the row is still entering.
+			// exactly as their scene's backdrop and copy start to turn, and the wheel's lag below
+			// leaves them still a stretch short of the station at that moment, so all three turn
+			// together. Nothing is lit while the row is still entering.
+			const step = (u - SCENE_START_SVH) / SCENE_SVH;
 			const focusAt = reducedRef.current ? RELAY_START_SVH : FOCUS_START_SVH;
 			const nextLit =
 				u >= focusAt
-					? Math.min(
-							scenes.length - 1,
-							Math.max(0, Math.floor((u - SCENE_START_SVH) / SCENE_SVH))
-						)
+					? Math.min(scenes.length - 1, Math.max(0, Math.floor(step)))
 					: -1;
 			setLitLabel((previous) => (previous === nextLit ? previous : nextLit));
 
@@ -625,13 +637,14 @@ export function Features() {
 			const nextArrived = u >= SCENE_START_SVH;
 			setArrived((previous) => (previous === nextArrived ? previous : nextArrived));
 
-			// The wheel turns with the scroll: a label reaches the station exactly as its scene
-			// starts, and the last scene's label stops there. Reduced motion snaps it a step at a
-			// time, in step with the lit label.
-			const wheel =
-				u >= SCENE_START_SVH
-					? Math.min(scenes.length - 1, (u - SCENE_START_SVH) / SCENE_SVH)
-					: 0;
+			// The wheel turns with the scroll, trailing it by a stretch of a step (see
+			// LABEL_ACTIVATE_SHARE): a label reaches the station a little after its scene starts, so
+			// it lights while still climbing towards it. The last scene's label stops there.
+			// Reduced motion snaps it a step at a time, in step with the lit label.
+			const wheel = Math.min(
+				scenes.length - 1,
+				Math.max(0, step - LABEL_ACTIVATE_SHARE)
+			);
 			const nextSpin = reducedRef.current ? Math.max(0, nextLit) : wheel;
 			setSpin((previous) => (previous === nextSpin ? previous : nextSpin));
 
@@ -1118,6 +1131,9 @@ export function Features() {
 									const dx = placement?.dx ?? 0;
 									const dy = placement?.dy ?? 0;
 									const lit = litLabel === index;
+									// Every label out of focus is dimmed by the same rule, wherever the wheel has
+									// carried it, so the movement itself never varies the treatment.
+									const dimmed = litLabel >= 0 && !lit;
 									const enter = labelEnter(index);
 									const settled = enter >= 1;
 									return (
@@ -1179,8 +1195,8 @@ export function Features() {
 																	'radial-gradient(130% 150% at 50% 0%, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.03) 48%, transparent 78%)'
 															}}
 														/>
-														{/* The same white lift in every pill, in every phase: the glass never dims or
-														    clears, so only the glow tells the focused label from the rest. */}
+														{/* The same white lift in every pill, in every phase: focus is carried by the glow
+														    and by the dark wash laid over the pill, never by the glass clearing. */}
 														<span
 															aria-hidden="true"
 															className="pointer-events-none absolute inset-0 rounded-[0.2em] bg-white"
@@ -1195,6 +1211,19 @@ export function Features() {
 															/>
 															<span className="whitespace-nowrap">{scene.label}</span>
 														</span>
+														{/* A label out of focus recedes under this wash. The pill keeps its full
+														    opacity, so the ring's hairline never shows through its glass. */}
+														<span
+															aria-hidden="true"
+															className="pointer-events-none absolute inset-0 rounded-[0.2em] bg-canvas-deep transition-opacity"
+															style={{
+																opacity: dimmed ? LABEL_DIM * focus : 0,
+																// Like the glow, the wash scrubs with the scroll during the hand-off and
+																// keeps its transition for the scene-to-scene handover afterwards.
+																transition: focus < 1 ? 'none' : undefined,
+																transitionDuration: focus < 1 ? '0ms' : `${LABEL_LIT_MS}ms`
+															}}
+														/>
 													</Glass>
 												</span>
 											</span>
