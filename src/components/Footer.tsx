@@ -2,14 +2,11 @@ import { siteLinks } from '@/content/home';
 
 export default function Footer() {
 	return (
-		<footer className="border-t border-ink/8 bg-canvas-deep/50">
+		<footer className="bg-[linear-gradient(to_bottom,rgb(7_10_14/0)_0%,rgb(7_10_14/0.5)_45%,rgb(7_10_14/0.92)_100%)]">
 			<div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-4 px-5 py-8 text-[13px] text-ink-faint sm:flex-row">
-				<div className="flex items-center gap-2.5">
-					<img src="/seatide.svg" alt="" width={20} height={20} className="h-5 w-5 opacity-90" />
-					<span>
-						<span className="text-ink-faint">© 2017–2026</span> SEATiDE
-					</span>
-				</div>
+				<p>
+					<span className="text-ink-faint">© 2026</span> SEATiDE
+				</p>
 
 				<div className="flex items-center gap-6">
 					<a
