@@ -1,0 +1,233 @@
+import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { scenes } from '@/content/home';
+import {
+	ANIM_SVH,
+	EXIT_FEATHER_RAMP_SVH,
+	FOCUS_START_SVH,
+	LABEL_ACTIVATE_SHARE,
+	RELAY_LAG_MS,
+	RELAY_START_SVH,
+	RELAY_SVH,
+	RUNWAY_SVH,
+	SCENE_COUNT,
+	SCENE_FADE_MS,
+	SCENE_START_SVH,
+	SCENE_SVH,
+	sceneStart
+} from './constants';
+import { clamp01 } from './math';
+
+/**
+ * Turns the page's scroll into the stage's clock. Progress, relay, wheel spin, lit label and the
+ * exit feather are all derived here; the two animations that run on their own clock (the relay's
+ * lagged follow and the backdrop cross-fade) are driven by requestAnimationFrame.
+ */
+export function useScrollTimeline(props: {
+	runwayRef: RefObject<HTMLDivElement | null>;
+	stageRef: RefObject<HTMLDivElement | null>;
+}) {
+	const { runwayRef, stageRef } = props;
+	const reduced = useReducedMotion() ?? false;
+	const reducedRef = useRef(reduced);
+	reducedRef.current = reduced;
+
+	const [progress, setProgress] = useState(0);
+	/** 0 while the intro holds, 1 once the labels have folded onto the scene ring. */
+	const [relay, setRelay] = useState(0);
+	/** Wheel rotation in scene steps: label `i` reaches the ring's station at spin `i`. */
+	const [spin, setSpin] = useState(0);
+	/** Index of the scene whose label is lit; -1 while the labels still sit in the row. */
+	const [litLabel, setLitLabel] = useState(-1);
+	/** True from the moment the first label lands on the station until the wheel is scrolled back off it. */
+	const [arrived, setArrived] = useState(false);
+	/** How far the exiting stage has feathered its foot into the canvas, 0–1. */
+	const [leaving, setLeaving] = useState(0);
+	/** Scene backdrops cross-fade on their own clock: scrolling only flips their targets. */
+	const [fades, setFades] = useState<number[]>(() => scenes.map(() => 0));
+
+	useEffect(() => {
+		let raf = 0;
+		let fadeRaf = 0;
+		let fadeClock = 0;
+		let relayRaf = 0;
+		let relayClock = 0;
+		let relayValue = 0;
+		let relayTarget = 0;
+		let started = false;
+
+		const fadeRef = { current: scenes.map(() => 0) };
+		const targetRef = { current: scenes.map(() => 0) };
+
+		// The fold follows the scroll through a short exponential lag, so a coarse wheel step still
+		// reads as one continuous fold instead of a jump. Reduced motion snaps on the spot.
+		const syncRelay = (target: number, snap: boolean) => {
+			relayTarget = target;
+
+			if (reducedRef.current || snap) {
+				if (relayRaf) {
+					cancelAnimationFrame(relayRaf);
+					relayRaf = 0;
+				}
+				relayClock = 0;
+				if (relayValue !== target) {
+					relayValue = target;
+					setRelay(target);
+				}
+				return;
+			}
+
+			if (relayRaf) return;
+			if (Math.abs(target - relayValue) < 0.0004) {
+				if (relayValue !== target) {
+					relayValue = target;
+					setRelay(target);
+				}
+				return;
+			}
+
+			const step = (now: number) => {
+				const dt = relayClock === 0 ? 16 : now - relayClock;
+				relayClock = now;
+				const gap = relayTarget - relayValue;
+
+				if (Math.abs(gap) < 0.0006) {
+					relayValue = relayTarget;
+					setRelay(relayValue);
+					relayRaf = 0;
+					relayClock = 0;
+					return;
+				}
+
+				relayValue += gap * (1 - Math.exp(-dt / RELAY_LAG_MS));
+				setRelay(relayValue);
+				relayRaf = requestAnimationFrame(step);
+			};
+
+			relayRaf = requestAnimationFrame(step);
+		};
+
+		const syncFades = (targets: number[], snap: boolean) => {
+			targetRef.current = targets;
+
+			if (reducedRef.current || snap) {
+				if (fadeRaf) {
+					cancelAnimationFrame(fadeRaf);
+					fadeRaf = 0;
+				}
+				fadeClock = 0;
+				if (targets.some((value, index) => value !== fadeRef.current[index])) {
+					fadeRef.current = [...targets];
+					setFades([...targets]);
+				}
+				return;
+			}
+
+			if (fadeRaf) return;
+			if (targets.every((value, index) => value === fadeRef.current[index])) return;
+
+			const step = (now: number) => {
+				const dt = fadeClock === 0 ? 0 : now - fadeClock;
+				fadeClock = now;
+
+				let moving = false;
+				const next = fadeRef.current.map((value, index) => {
+					const target = targetRef.current[index] ?? 0;
+					const gap = target - value;
+					if (gap === 0) return value;
+					const delta = dt / SCENE_FADE_MS;
+					if (Math.abs(gap) <= delta) return target;
+					moving = true;
+					return value + Math.sign(gap) * delta;
+				});
+
+				fadeRef.current = next;
+				setFades(next);
+
+				fadeRaf = moving ? requestAnimationFrame(step) : 0;
+				if (!fadeRaf) fadeClock = 0;
+			};
+
+			fadeRaf = requestAnimationFrame(step);
+		};
+
+		const update = () => {
+			raf = 0;
+			const runway = runwayRef.current;
+			const stage = stageRef.current;
+			if (!runway || !stage) return;
+			const stageH = stage.clientHeight || window.innerHeight;
+			const scrolled = Math.max(0, -runway.getBoundingClientRect().top);
+			const u = (scrolled / stageH) * 100;
+
+			setProgress(Math.min(scrolled / ((ANIM_SVH / 100) * stageH), 1));
+			syncFades(
+				scenes.map((_, index) => (u >= sceneStart(index) ? 1 : 0)),
+				!started
+			);
+
+			const relayGoal = reducedRef.current
+				? u >= RELAY_START_SVH
+					? 1
+					: 0
+				: clamp01((u - RELAY_START_SVH) / RELAY_SVH);
+			syncRelay(relayGoal, !started);
+
+			// The first label lights as the hand-off opens, in parallel with the darkening and the
+			// fold, so it is already glowing while it travels to the station; the rest light in turn
+			// exactly as their scene's backdrop and copy start to turn, and the wheel's lag below
+			// leaves them still a stretch short of the station at that moment, so all three turn
+			// together. Nothing is lit while the row is still entering.
+			const step = (u - SCENE_START_SVH) / SCENE_SVH;
+			const focusAt = reducedRef.current ? RELAY_START_SVH : FOCUS_START_SVH;
+			const nextLit =
+				u >= focusAt
+					? Math.min(SCENE_COUNT - 1, Math.max(0, Math.floor(step)))
+					: -1;
+			setLitLabel((previous) => (previous === nextLit ? previous : nextLit));
+
+			// The first label has landed: from here the scene copy is on its own clock, starting at
+			// once even while its backdrop is still settling in.
+			const nextArrived = u >= SCENE_START_SVH;
+			setArrived((previous) => (previous === nextArrived ? previous : nextArrived));
+
+			// The wheel turns with the scroll, trailing it by a stretch of a step (see
+			// LABEL_ACTIVATE_SHARE): a label reaches the station a little after its scene starts, so
+			// it lights while still climbing towards it. The last scene's label stops there.
+			// Reduced motion snaps it a step at a time, in step with the lit label.
+			const wheel = Math.min(SCENE_COUNT - 1, Math.max(0, step - LABEL_ACTIVATE_SHARE));
+			const nextSpin = reducedRef.current ? Math.max(0, nextLit) : wheel;
+			setSpin((previous) => (previous === nextSpin ? previous : nextSpin));
+
+			// Once the runway is spent the stage slides away. Feathering its foot into the canvas
+			// hands the scene over to the FAQ; reduced motion takes the feather in one step.
+			const nextLeaving = reducedRef.current
+				? u > RUNWAY_SVH
+					? 1
+					: 0
+				: clamp01((u - RUNWAY_SVH) / EXIT_FEATHER_RAMP_SVH);
+			setLeaving((previous) => (previous === nextLeaving ? previous : nextLeaving));
+
+			started = true;
+		};
+
+		const schedule = () => {
+			if (raf) return;
+			raf = requestAnimationFrame(update);
+		};
+
+		update();
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+		return () => {
+			window.removeEventListener('scroll', schedule);
+			window.removeEventListener('resize', schedule);
+			if (raf) cancelAnimationFrame(raf);
+			if (fadeRaf) cancelAnimationFrame(fadeRaf);
+			if (relayRaf) cancelAnimationFrame(relayRaf);
+		};
+	}, [runwayRef, stageRef]);
+
+	return { reduced, progress, relay, spin, litLabel, arrived, leaving, fades };
+}
