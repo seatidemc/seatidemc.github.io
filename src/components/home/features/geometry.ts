@@ -9,6 +9,7 @@ import {
 	RING_SPREAD_FRACTION,
 	SCENE_COUNT
 } from './constants';
+import { clamp01 } from './math';
 
 export type Rect = { left: number; top: number; width: number; height: number };
 
@@ -248,6 +249,10 @@ export function computeRingArc(geometry: Geometry): {
 	path: string;
 	fadeStart: number;
 	fadeEnd: number;
+	/** Path fraction where the arc crosses the stage's top edge. */
+	stageStart: number;
+	/** Path fraction where the arc crosses the stage's foot. */
+	stageEnd: number;
 } | null {
 	if (!geometry.ring) return null;
 	const { centerX, centerY, radius, angleStep } = geometry.ring;
@@ -269,9 +274,19 @@ export function computeRingArc(geometry: Geometry): {
 		Math.max(RING_ROOT_FADE_MIN, geometry.stageH * RING_ROOT_FADE_SHARE)
 	);
 	const fadeStart = Math.max(0, Math.min(centerY + radius * Math.sin(half), fadeEnd - fadeSpan));
+
+	// The arc's head and root both run off the stage. A reveal that waits for the head to reach the
+	// top edge looks late: the first fifth of the path draws where nothing can be seen. These
+	// fractions let the reveal be laid over the stretch that actually shows instead.
+	const sweep = half + lower;
+	const above = Math.min(Math.PI / 2, Math.asin(clamp01(centerY / radius)));
+	const below = Math.min(Math.PI / 2, Math.asin(clamp01((geometry.stageH - centerY) / radius)));
+
 	return {
 		path: `M ${headX} ${headY} A ${radius} ${radius} 0 0 0 ${rootX} ${rootY}`,
 		fadeStart,
-		fadeEnd: Math.max(fadeEnd, fadeStart + 1)
+		fadeEnd: Math.max(fadeEnd, fadeStart + 1),
+		stageStart: clamp01((half - above) / sweep),
+		stageEnd: clamp01((half + below) / sweep)
 	};
 }

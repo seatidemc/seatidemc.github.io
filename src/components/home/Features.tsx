@@ -103,7 +103,7 @@ export function Features() {
 						footFade={footFade}
 					/>
 
-					<RingArc geometry={geometry} placements={labelPlacements} drawn={panning} snap={snap} />
+					<RingArc geometry={geometry} placements={labelPlacements} draw={handoff} />
 
 					<span aria-hidden="true" className={TIMELINE_LINE} style={{ opacity: 1 - chrome }} />
 

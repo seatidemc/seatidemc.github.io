@@ -39,6 +39,12 @@ export const RING_ROOT_FADE_MIN = 90;
 export const RING_ROOT_FADE_MAX = 180;
 /** Id of the gradient that thins the ring's root out; one arc is drawn per page. */
 export const RING_ARC_FADE_ID = 'ring-arc-root-fade';
+/**
+ * Opacity of the ring's hairline as it starts to draw and once it is fully drawn: a bright white
+ * stroke that dims steadily with the scroll as it is drawn in.
+ */
+export const RING_ARC_DRAW_OPACITY = 0.85;
+export const RING_ARC_REST_OPACITY = 0.22;
 /** Id of the mask that clears the track under each label, so the hairline does not show through the glass. */
 export const RING_ARC_MASK_ID = 'ring-arc-label-holes';
 /** Pixels each hole grows past its label, so the hairline never grazes a pill's edge. */
@@ -66,8 +72,6 @@ export const SCENE_FADE_MS = 400;
  * own clock rather than the scroll, so it arrives in one motion instead of trailing the fold.
  */
 export const TITLE_DISMISS_MS = 620;
-/** Milliseconds the ring's hairline takes to draw in from its top end, on the copy's one-shot clock. */
-export const RING_DRAW_MS = 620;
 
 /** Share of a backdrop's cross-fade its copy waits before entering, and the share it then takes. */
 export const SCENE_TEXT_ENTER_START = 0.42;
