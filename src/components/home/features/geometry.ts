@@ -182,9 +182,9 @@ export function measureGeometry(input: {
 		// beyond that it lies flush left and runs on to the page's right margin, so the copy
 		// fills the room the stage leaves beside the ring.
 		const midRight = Math.max(
-			...[0, 1].map((index) => {
+			...rows.slice(0, 2).map((box, index) => {
 				const angle = Math.PI - index * angleStep;
-				return centerX + radius * Math.cos(angle) + rows[index].width / 2;
+				return centerX + radius * Math.cos(angle) + box.width / 2;
 			})
 		);
 		const halfWidth = Math.max(

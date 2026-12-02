@@ -4,7 +4,8 @@ import {
 	RING_ARC_FADE_ID,
 	RING_ARC_HOLE_PAD,
 	RING_ARC_MASK_ID,
-	RING_ARC_REST_OPACITY
+	RING_ARC_REST_OPACITY,
+	RING_ARC_STROKE_WIDTH
 } from './constants';
 import { computeRingArc } from './geometry';
 import type { Geometry, LabelPlacement } from './geometry';
@@ -86,7 +87,7 @@ export function RingArc(props: {
 				pathLength={1}
 				fill="none"
 				stroke={`url(#${RING_ARC_FADE_ID})`}
-				strokeWidth={1}
+				strokeWidth={RING_ARC_STROKE_WIDTH}
 				strokeLinecap="round"
 				opacity={strokeOpacity}
 				mask={`url(#${RING_ARC_MASK_ID})`}

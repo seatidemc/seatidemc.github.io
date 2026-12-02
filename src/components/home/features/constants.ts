@@ -25,8 +25,12 @@ export const EXIT_FEATHER_RAMP_SVH = 18;
 
 /** Time constant of the ring labels' follow of the scroll, in milliseconds. */
 export const RELAY_LAG_MS = 90;
-/** Share of the relay each following label waits before it starts folding onto the ring. */
-export const LABEL_RELAY_STAGGER = 0.1;
+/**
+ * Share of the relay each following label waits before it starts folding onto the ring. Capped so
+ * that however many scenes there are, the labels' starts still leave room for the last one.
+ */
+export const LABEL_RELAY_STAGGER =
+	SCENE_COUNT > 1 ? Math.min(0.1, 0.9 / (SCENE_COUNT - 1)) : 0;
 /** Angle, as a share of π, used to fit the ring's radius and label spread to the stage's height. */
 export const RING_SPREAD_FRACTION = 0.2;
 /** Horizontal station of the ring's centre, as a share of the stage width. */
@@ -45,6 +49,8 @@ export const RING_ARC_FADE_ID = 'ring-arc-root-fade';
  */
 export const RING_ARC_DRAW_OPACITY = 0.85;
 export const RING_ARC_REST_OPACITY = 0.22;
+/** Width of the ring's hairline, in px. */
+export const RING_ARC_STROKE_WIDTH = 2;
 /** Id of the mask that clears the track under each label, so the hairline does not show through the glass. */
 export const RING_ARC_MASK_ID = 'ring-arc-label-holes';
 /** Pixels each hole grows past its label, so the hairline never grazes a pill's edge. */
@@ -116,9 +122,13 @@ export const GLASS_ENTER_BLUR_PX = 10;
 export const GLASS_ENTER_BLUR = `${GLASS_ENTER_BLUR_PX}px`;
 export const GLASS_ENTER_SCALE = 0.82;
 
-/** Share of the relay each label takes to scale in from its glass entry, and how far their starts sit apart. */
+/**
+ * Share of the relay each label takes to scale in from its glass entry, and how far their starts
+ * sit apart. The stagger is capped so the entrance never runs so late that the hand-off is squeezed.
+ */
 export const LABEL_ENTER_SHARE = 0.18;
-export const LABEL_ENTER_STAGGER = 0.035;
+export const LABEL_ENTER_STAGGER =
+	SCENE_COUNT > 1 ? Math.min(0.035, 0.6 / (SCENE_COUNT - 1)) : 0;
 
 /**
  * Pixels of blur a label's glass carries at full frost, and the share of the relay over which

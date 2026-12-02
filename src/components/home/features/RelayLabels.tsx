@@ -14,7 +14,7 @@ type RelayLabelsProps = {
 };
 
 /**
- * The four scenes' labels, held under the heading's sentence. Their glass entrance is scrubbed by
+ * The scenes' labels, held under the heading's sentence. Their glass entrance is scrubbed by
  * the relay; since they belong to the enlarged canvas they stay hidden until the intro has
  * finished enlarging it.
  */
@@ -29,9 +29,8 @@ export function RelayLabels(props: RelayLabelsProps) {
 
 				return (
 					<SceneLabel
-						key={scene.label}
+						key={index}
 						scene={scene}
-						index={index}
 						enter={labelEnter(relay, index, reduced)}
 						frost={labelFrost(relay, index, reduced)}
 						dx={placement?.dx ?? 0}

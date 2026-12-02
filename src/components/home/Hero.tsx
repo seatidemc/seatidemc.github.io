@@ -127,7 +127,7 @@ export function Hero() {
 								className="hero-in mt-7 max-w-[46ch] text-base leading-[1.85] text-ink-soft sm:text-lg"
 								style={{ '--d': '280ms' } as CSSProperties}
 							>
-								基于阿里云 ECS 抢占式实例，玩家主导、没有复杂权限体系。尽情探索、建造，和一群志同道合的人一起玩下去。
+								我们是一个充满灵感与创造、温馨而简单的公益、玩法生存服务器，随时欢迎你的到来。
 							</p>
 						</div>
 

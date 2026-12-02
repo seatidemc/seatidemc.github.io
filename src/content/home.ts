@@ -20,35 +20,35 @@ export const milestones: Milestone[] = [
 	{
 		year: '2017',
 		title: 'LANDLiFE',
-		body: '一个小型模组服务器。空岛主城，以及用 DreamWeaver 模板搭起来的网站。',
+		body: '一个小型模组服务器，这段时期你可以看到种着奇花异草的空岛主城，以及用 DreamWeaver 模板搭起来的网站。',
 		image: '/img/era/2017.webp',
 		imageAlt: '2017 年空岛主城的截图'
 	},
 	{
 		year: '2019',
 		title: 'SoTap 子服务器',
-		body: 'SEATiDE 正式成立，作为 SoTap 的子服务器独立运行，主打周目模组玩法，峰值 12 人。',
+		body: '潮汐服务器从这里开始，作为 SoTap 的子服务器运行，主打民主周目制模组玩法——一个周目玩完就删档、投票、换主题重新开始。',
 		image: '/img/era/2019-2023-1.webp',
 		imageAlt: 'SoTap 子服务器时期的截图'
 	},
 	{
 		year: '2024',
 		title: 'Seati',
-		body: 'SoTap 解散后独立运行，全面转向阿里云抢占式实例；同年 9 月解散。',
+		body: 'SoTap 解散后，Seatide 去掉“de”变为 Seati 独立运行，全面转向阿里云抢占式实例。由于玩家低迷，同年 9 月解散。',
 		image: '/img/era/2024-1.webp',
 		imageAlt: 'Seati 时期的服务器截图'
 	},
 	{
 		year: '2025',
 		title: 'SEATiDE_pre',
-		body: '重组为公益原版插件服务器，以迭代后的技术运行。',
+		body: '2025 年初，原服务器成员重组为一个纯净的原版生存服务器，运行在一台位于深圳的本地 Mac Mini 上。',
 		image: '/img/era/2025-1.webp',
 		imageAlt: 'SEATiDE_pre 时期的服务器截图'
 	},
 	{
 		year: '现在',
 		title: 'SEATiDE',
-		body: '如今，服务器以公益原版插件服的形态持续运行：世界永久保存，版本紧跟 Mojang 正式版。',
+		body: '如今，服务器借助迭代后的技术，以公益原版插件服的形态继续运行。世界永久保存，版本紧跟 Mojang 正式版，并会不定期向游戏中添加新玩法。',
 		image: '/img/era/present.webp',
 		imageAlt: '当前服务器的截图'
 	}
@@ -60,8 +60,20 @@ export type SceneItem = {
 	name: string;
 };
 
+/**
+ * 一个场景，也是特色部分的一屏。场景按数组顺序讲述，可自由增删：每个场景自带 label 卡片
+ * 的文字与材质，以及自己的背景图、正文和正文里的关键词。
+ */
 export type Scene = {
-	label: string;
+	/** 场景的 label 卡片。 */
+	label: {
+		/** 卡片上的文字。 */
+		text: string;
+		/** 卡片图标：`public/img/items/` 下的 Minecraft 物品材质名（16×16 PNG）。 */
+		texture: string;
+		/** 材质对应的物品名，用作 hover 提示。 */
+		name: string;
+	};
 	body: string;
 	image: string;
 	items: SceneItem[];
@@ -70,7 +82,7 @@ export type Scene = {
 // 物品材质来自 Minecraft 26.3 客户端 assets/minecraft/textures/item（16×16 透明 PNG）
 export const scenes: Scene[] = [
 	{
-		label: '简单的社群',
+		label: { text: '和谐的社群', texture: 'bell', name: '钟' },
 		body: '这里没有复杂的圈层或权限组，管理员的概念也被淡化，只为你提供纯粹的游戏体验。',
 		image: '/img/scenes/simple-community.webp',
 		items: [
@@ -79,17 +91,17 @@ export const scenes: Scene[] = [
 		]
 	},
 	{
-		label: '尽情发挥',
-		body: '无论是白手起家的硬核生存，还是收集材料去建筑，乃至构造整个服务器的交运基础设施，我们欢迎任何形式的创造。',
+		label: { text: '尽情发挥', texture: 'glow_item_frame', name: '荧光物品展示框' },
+		body: '无论是白手起家的硬核生存，还是收集材料去建筑，乃至构造整个服务器交通，我们欢迎任何形式的创造。',
 		image: '/img/scenes/creation.webp',
 		items: [
 			{ keyword: '白手起家', texture: 'wooden_pickaxe', name: '木镐' },
 			{ keyword: '收集材料', texture: 'bundle', name: '收纳袋' },
-			{ keyword: '交运基础设施', texture: 'minecart', name: '矿车' }
+			{ keyword: '服务器交通', texture: 'minecart', name: '矿车' }
 		]
 	},
 	{
-		label: '不止原版',
+		label: { text: '不止原版', texture: 'amethyst_shard', name: '紫水晶碎片' },
 		body: '在原版生存的基础上，我们加入了与世界观相融的额外游戏内容供你来探索和体验，并会不定期地增添全新内容。',
 		image: '/img/scenes/beyond-vanilla.webp',
 		items: [
@@ -99,7 +111,7 @@ export const scenes: Scene[] = [
 		]
 	},
 	{
-		label: '互联互通',
+		label: { text: '互联互通', texture: 'ender_pearl', name: '末影珍珠' },
 		body: '游戏之外，我们开发了专门服务于玩家的网页，随时随地都可以通过浏览器查看游戏数据、分享游戏体验和参与游戏交互。',
 		image: '/img/scenes/interconnect.webp',
 		items: [
@@ -114,26 +126,36 @@ export type FaqEntry = { question: string; answer: string };
 
 export const faqs: FaqEntry[] = [
 	{
-		question: '服务器 IP 地址是什么？',
-		answer:
-			'服务器运行时，可以用 play.seatide.net 加入。白名单需要申请，控制台可以查看运行状态与 IP 地址。'
+		question: '有白名单吗？需要正版吗？',
+		answer: '需要白名单和正版才能加入服务器。白名单可通过填写问卷获取（5 分钟内可完成且问卷题目没有对错之分）。正版可在 Mojang 官网购买。'
 	},
 	{
-		question: '服务器的游戏版本是多少？',
+		question: '是常驻运行的吗？',
+		answer: '不是。服务器基于阿里云抢占式实例，当服务器超过一个小时没有任何人上线时，将会关闭。之后如需上线，可在玩家中心自助开启服务器。开服用时约 3 分钟。'
+	},
+	{
+		question: 'IP 地址是什么？',
+		answer: '服务器的 IP 地址不固定，且只有在运行时才有可用的 IP 地址。你可以在玩家中心复制最新的 IP 地址，或者也可以用 play.seatide.net 域名加入。'
+	},
+	{
+		question: '游戏版本是多少？',
 		answer: '无特殊情况会紧跟 Mojang 最新正式版本，具体版本见服务器状态页。'
 	},
 	{
-		question: '服务器的配置是怎样的？',
-		answer:
-			'2–8 vCPU、8–64 GiB 内存，CPU 为 Intel Xeon Platinum 8269 CY 或 Granite Rapids，随实例自动选择与调整。'
+		question: '配置是怎样的？',
+		answer: '整体上，服务器的配置为 2–8 核 vCPU、8–64 GiB 运行内存、100Mbps（峰值）国内带宽。CPU 型号为英特尔至强二代、六代服务器 CPU。以上配置随当前玩家数量和世界运行需求动态调整。'
 	},
 	{
-		question: '服务器有客户端或整合包吗？',
+		question: '有客户端或整合包吗？',
 		answer: '没有。原版启动器可以直接进入，也可以自备整合包。'
 	},
 	{
-		question: '服务器是永久周目吗？',
-		answer: '是，服务器是永久世界存档。'
+		question: '是永久周目吗？',
+		answer: '是的，服务器是永久世界存档。'
+	},
+	{
+		question: '有备份吗？',
+		answer: '有的。分为本地备份和 OSS 备份两层，在服务器运行的实例机上每 5 分钟备份一次，OSS 上每 10 分钟备份一次。备份的内容只包含世界存档。'
 	}
 ];
 
@@ -141,6 +163,8 @@ export const faqs: FaqEntry[] = [
 export type TeamMember = {
 	/** 显示名，可以是昵称或游戏 ID。 */
 	name: string;
+	/** 附在名字后的补充说明，显示为暗色，例如 `(Subilan)`。 */
+	nameNote?: string;
 	/** 一行职务，例如「服务器运营」「开发与架构」。 */
 	role: string;
 	/** 一两句话：主要负责什么，或在这个服务器里做些什么。 */
@@ -161,18 +185,18 @@ export type TeamMember = {
 // 目前是两条模板。运营团队预计会有 2 名成员，替换下面的名字、职务和简介即可。
 export const teamMembers: TeamMember[] = [
 	{
-		name: '成员一',
-		role: '服务器运营',
-		bio: '负责日常运营与白名单审核，也维护服务器文档，并把玩家的反馈带回到每一次更新里。',
-		since: '2019',
-		focus: ['日常运营', '白名单', '文档维护']
+		name: 'Haskell',
+		// nameNote: '(Subilan)',
+		role: 'Owner',
+		bio: '负责服务器运行基础设施的开发和维护，以及所有网页前端的设计与实现等。',
+		avatar: '/img/team/haskell.webp',
+		focus: ['服务器', '网页前端', '玩家中心']
 	},
 	{
-		name: '成员二',
-		role: '开发与架构',
-		bio: '维护服务器端与网页平台，跟进游戏版本，负责云实例的调度与那些看不见的底层工具。',
-		since: '2021',
-		focus: ['服务端', '网页平台', '实例调度']
+		name: 'litterwhite',
+		role: 'Plugin Developer',
+		bio: '不定期提出新的游戏想法，不定期设计和开发新插件，实现新玩法。',
+		focus: ['插件']
 	}
 ];
 
@@ -216,11 +240,17 @@ export const joinLinks: ActionLinkEntry[] = [
 	{
 		label: '填写白名单问卷',
 		href: 'https://v.wjx.cn/vm/m93QvcR.aspx',
-		note: '大约5分钟',
+		note: '大约 5 分钟',
 		primary: true,
 		external: true
 	},
-	{ label: '加入 QQ 群', href: 'https://qm.qq.com/q/BiEEaafhFC', note: '1065909658', external: true, glass: true }
+	{
+		label: '加入 QQ 群',
+		href: 'https://qm.qq.com/q/BiEEaafhFC',
+		note: '1065909658',
+		external: true,
+		glass: true
+	}
 ];
 
 export const siteLinks = {

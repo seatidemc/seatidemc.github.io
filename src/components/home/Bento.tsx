@@ -32,13 +32,13 @@ type FocusState = {
 
 /** Placeholder annotations, one per tile, until real copy lands. */
 const FOCUS_NOTES: Record<FocusKey, string> = {
-	cpu: 'CPU 型号注释占位：两款处理器的规格与调度取舍将在这里展开。',
-	bandwidth: '峰值带宽注释占位：骨干网络与出口带宽的说明将在这里展开。',
-	memory: '运行内存注释占位：容量档位与适用场景的说明将在这里展开。',
-	tilab: 'TiLab 注释占位：自研调度平台的能力介绍将在这里展开。',
-	since: '品牌历程注释占位：从 2017 年至今的发展节点将在这里展开。',
-	photo: '影像注释占位：栈桥与这片海域的故事将在这里展开。',
-	cost: '日均成本注释占位：成本构成与计费方式的说明将在这里展开。'
+	cpu: '无论是经典的至强铂金 CPU 还是强劲的至强六代 CPU，有需求就随时安排',
+	bandwidth: '始终采用 100Mbps 峰值带宽，网络不再是游戏体验瓶颈',
+	memory: '根据活跃玩家数量，我们可扩展到至多 64GB 运行内存',
+	tilab: '服务器由自研的调度平台 TiLab（钛金属实验室）强力驱动',
+	since: '丰富的开服经验：最早可追溯至 2017 年的领地生活服务器',
+	photo: '在这里留下属于你的痕迹，书写属于你的故事',
+	cost: '通过弹性调配，我们可以避免长期空置带来的无谓消耗，实现较低的日成本'
 };
 
 /** Scrim fade time. The focused tile stays raised for its whole run so it never dips mid-fade. */
@@ -180,7 +180,10 @@ const subheadClass =
 	'text-[clamp(1.25rem,1.95vw,1.65rem)] font-medium leading-tight tracking-[-0.02em] text-ink-faint';
 
 /** CPU variants the instance pool draws from, one row each. */
-const CPU_MODELS = ['Platinum 8269 CY', 'Granite Rapids'];
+const CPU_MODELS = [
+	{ vendor: 'Intel® Xeon® Platinum', model: '8269 CY' },
+	{ vendor: 'Intel® Xeon® 6', model: '6982P-C' }
+];
 
 /** CPU model size, shared by the vendor line and the model line. */
 const modelSize = 'text-[clamp(1.7rem,2.8vw,2.4rem)]';
@@ -445,9 +448,9 @@ export function Bento() {
 							<span className="sr-only">CPU 型号</span>
 							<CardIcon Icon={Cpu} />
 							<div className="flex flex-col gap-5">
-								{CPU_MODELS.map((model) => (
+								{CPU_MODELS.map(({ vendor, model }) => (
 									<div key={model}>
-										<div className={modelSubheadClass}>Intel® Xeon®</div>
+										<div className={modelSubheadClass}>{vendor}</div>
 										<div className={`mt-1.5 ${modelClass}`}>
 											{model}
 											<span className={`ml-2 align-baseline ${heroUnitClass}`}>×4</span>

@@ -48,7 +48,7 @@ export function SceneCopy(props: SceneCopyProps) {
 
 				return (
 					<div
-						key={scene.label}
+						key={index}
 						className="absolute inset-x-0"
 						style={{
 							top: 0,

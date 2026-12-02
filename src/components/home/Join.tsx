@@ -40,7 +40,7 @@ export function Join() {
 								prefixIcon={SeatideMoonIcon}
 								prefixIconEndColor="#ffcf1e"
 								textClassName="text-[min(2rem,13cqi)] sm:text-[min(4rem,13cqi)]"
-								description="要开始游戏，你需要 IP 地址与白名单，可能还需要一个客户端。"
+								description='有任何问题？随时欢迎加入 QQ 讨论群与我们交流。'
 							>
 								加入 SEATiDE
 							</SectionTitle>
@@ -52,7 +52,7 @@ export function Join() {
 						delay={120}
 						className="flex w-full max-w-[24rem] flex-col gap-5 lg:shrink-0"
 					>
-						{joinLinks.map((link) => (
+						{joinLinks.map(link => (
 							<ActionLink key={link.label} {...link} />
 						))}
 					</Reveal>
