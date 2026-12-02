@@ -81,6 +81,8 @@ function TitleIcon({ Icon, endColor, typed, className }: TitleIconProps) {
 type SectionTitleProps = {
 	/** The title's plain text; it is typed out once the title scrolls into view. */
 	children: string;
+	/** Dimmed supporting copy shown below the heading. */
+	description?: string;
 	align?: SectionTitleAlign;
 	className?: string;
 	/** Replaces the default heading type scale, for headings that sit at a different size. */
@@ -118,6 +120,7 @@ export function SectionTitle({
 	align = 'left',
 	className,
 	textClassName,
+	description,
 	prefixIcon: PrefixIcon,
 	prefixIconEndColor,
 	icon: Icon,
@@ -167,40 +170,53 @@ export function SectionTitle({
 	}, [onDone, typed]);
 
 	return (
-		<h2
-			ref={ref}
-			className={[
-				'font-minecraft-sc relative leading-[1.1] text-ink',
-				textClassName ?? TITLE_TEXT_SCALE,
-				ALIGN[align],
-				className
-			]
-				.filter(Boolean)
-				.join(' ')}
-		>
-			<span className="sr-only">{children}</span>
-			<span className="invisible" aria-hidden="true">
-				{children}
-			</span>
-			<span className="absolute inset-0" aria-hidden="true">
-				{PrefixIcon && shown > 0 ? (
-					<TitleIcon
-						Icon={PrefixIcon}
-						endColor={prefixIconEndColor}
-						typed={typed}
-						className="mr-[0.25em]"
-					/>
-				) : null}
-				{children.slice(0, shown)}
-				{Icon && shown > 0 ? (
-					<TitleIcon
-						Icon={Icon}
-						endColor={iconEndColor}
-						typed={typed}
-						className="ml-[0.25em]"
-					/>
-				) : null}
-			</span>
-		</h2>
+		<>
+			<h2
+				ref={ref}
+				className={[
+					'font-minecraft-sc relative leading-[1.1] text-ink',
+					textClassName ?? TITLE_TEXT_SCALE,
+					ALIGN[align],
+					className
+				]
+					.filter(Boolean)
+					.join(' ')}
+			>
+				<span className="sr-only">{children}</span>
+				<span className="invisible" aria-hidden="true">
+					{children}
+				</span>
+				<span className="absolute inset-0" aria-hidden="true">
+					{PrefixIcon && shown > 0 ? (
+						<TitleIcon
+							Icon={PrefixIcon}
+							endColor={prefixIconEndColor}
+							typed={typed}
+							className="mr-[0.25em]"
+						/>
+					) : null}
+					{children.slice(0, shown)}
+					{Icon && shown > 0 ? (
+						<TitleIcon
+							Icon={Icon}
+							endColor={iconEndColor}
+							typed={typed}
+							className="ml-[0.25em]"
+						/>
+					) : null}
+				</span>
+			</h2>
+			{description ? (
+				<p
+					className={[
+						'mt-4 w-full text-base leading-relaxed text-ink-faint transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none sm:text-lg',
+						ALIGN[align],
+						inView ? 'opacity-100' : 'translate-y-2 opacity-0'
+					].join(' ')}
+				>
+					{description}
+				</p>
+			) : null}
+		</>
 	);
 }

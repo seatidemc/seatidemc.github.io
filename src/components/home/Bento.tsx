@@ -191,7 +191,7 @@ function DailyTrend({ label, value }: { label: string; value: string }) {
 					{label}
 				</span>
 				<p className={`mt-1 ${sinceClass} whitespace-nowrap text-ink`}>
-					<span className={`mr-0.5 align-baseline ${heroUnitSize} font-medium text-ink-soft`}>$</span>
+					<span className={`mr-0.5 align-baseline ${heroUnitSize} font-medium text-ink-soft`}>¥</span>
 					{value}
 				</p>
 			</div>
@@ -211,15 +211,17 @@ export function Bento() {
 				style={{ maskImage: GLOW_MASK, WebkitMaskImage: GLOW_MASK }}
 			/>
 			<div className="relative mx-auto w-full max-w-[1200px] px-5">
-				<SectionTitle
-					align="left"
-					className="mb-10"
-					icon={Cloud}
-					iconEndColor="#ff8c00"
-					typing={false}
-				>
-					基于阿里云 ECS 抢占式实例
-				</SectionTitle>
+				<div className="mb-10">
+					<SectionTitle
+						align="left"
+						icon={Cloud}
+						iconEndColor="#ff8c00"
+						typing={false}
+						description="服务器基于阿里云 ECS 抢占式实例，使用自主开发软件智能调度，在运营成本、灵活性、游戏性之间达到平衡。"
+					>
+						自研弹性云平台
+					</SectionTitle>
+				</div>
 
 				<div
 					ref={boardRef}
@@ -344,7 +346,7 @@ export function Bento() {
 					{/* 日均成本 — 第 4 行 */}
 					<Reveal variant="scale" delay={420} active={boardInView} className="sm:col-span-6 lg:col-span-5">
 						<Glass className="h-full overflow-hidden rounded-glass">
-							<DailyTrend label="日均成本" value="0.35" />
+							<DailyTrend label="日均成本" value="2.5" />
 						</Glass>
 					</Reveal>
 				</div>
