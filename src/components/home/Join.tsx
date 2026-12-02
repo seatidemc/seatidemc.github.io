@@ -40,13 +40,11 @@ export function Join() {
 								prefixIcon={SeatideMoonIcon}
 								prefixIconEndColor="#ffcf1e"
 								textClassName="text-[min(2rem,13cqi)] sm:text-[min(4rem,13cqi)]"
+								description="要开始游戏，你需要 IP 地址与白名单，可能还需要一个客户端。"
 							>
 								加入 SEATiDE
 							</SectionTitle>
 						</div>
-						<p className="mt-6 max-w-[30rem] text-[15px] leading-[1.8] text-white/70">
-							要开始游戏，你需要 IP 地址与白名单，可能还需要一个客户端。
-						</p>
 					</Reveal>
 
 					<Reveal

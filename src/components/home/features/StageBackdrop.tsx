@@ -12,9 +12,12 @@ const SOFT_COPY_STYLE: CSSProperties = {
 	filter: `blur(${SCENE_ENTER_BLUR / SOFT_SCALE}px)`
 };
 
-const FOOT_FADE_STYLE: CSSProperties = {
-	background: 'linear-gradient(to bottom, transparent 0%, var(--color-canvas) 100%)'
-};
+/** The stage keeps its top and dissolves out over its last stretch, so the page behind shows through. */
+function footMaskStyle(fade: number): CSSProperties {
+	if (fade <= 0) return {};
+	const image = `linear-gradient(to bottom, black calc(100% - ${fade.toFixed(2)}%), transparent 100%)`;
+	return { maskImage: image, WebkitMaskImage: image };
+}
 
 type StageBackdropProps = {
 	presentInView: boolean;
@@ -43,7 +46,7 @@ export function StageBackdrop(props: StageBackdropProps) {
 	);
 
 	return (
-		<div className="pointer-events-none absolute inset-0">
+		<div className="pointer-events-none absolute inset-0" style={footMaskStyle(footFade)}>
 			<Reveal
 				active={presentInView}
 				variant="right"
@@ -107,13 +110,8 @@ export function StageBackdrop(props: StageBackdropProps) {
 				className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgb(7_10_14/0.55),rgb(7_10_14/0.16)_24%,rgb(7_10_14/0.03)_52%,rgb(7_10_14/0.44))]"
 				style={{ opacity: handoff }}
 			/>
-			{/* The foot fade: as the section leaves, the backdrop's last stretch dissolves into
-			    the canvas colour, the same colour the FAQ's head fades out of. */}
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute inset-x-0 bottom-0"
-				style={{ ...FOOT_FADE_STYLE, height: `${footFade.toFixed(2)}%` }}
-			/>
+			{/* The foot fade is a mask on the whole layer (see footMaskStyle): the stage's last stretch
+			    opens up to the page behind it, whose warm team glow continues underneath. */}
 		</div>
 	);
 }
