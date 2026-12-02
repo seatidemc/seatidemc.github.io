@@ -1,10 +1,52 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { ActionLink } from '@/components/ui/ActionLink';
-import { heroActions } from '@/content/home';
+import { heroActions, heroSlides } from '@/content/home';
+
+/** Milliseconds each banner stays on screen before it crossfades to the next. */
+const SLIDE_INTERVAL = 9000;
+
+/** Fisher–Yates shuffle; the copy leaves the shared content array untouched. */
+function shuffle<T>(items: readonly T[]): T[] {
+	const result = [...items];
+	for (let i = result.length - 1; i > 0; i -= 1) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[result[i], result[j]] = [result[j], result[i]];
+	}
+	return result;
+}
 
 export function Hero() {
 	const ref = useRef<HTMLElement>(null);
+	/** Shuffled once per page load, then fixed for the rest of the visit. */
+	const [slides] = useState(() => shuffle(heroSlides));
+	const [active, setActive] = useState(0);
+	const [inView, setInView] = useState(true);
+	const reduce = useReducedMotion();
+
+	/** Rotate the banner while the hero is on screen; pause it once it scrolls away. */
+	useEffect(() => {
+		if (reduce || !inView) return;
+
+		const interval = window.setInterval(() => {
+			if (document.visibilityState === 'hidden') return;
+			setActive((index) => (index + 1) % slides.length);
+		}, SLIDE_INTERVAL);
+		return () => window.clearInterval(interval);
+	}, [reduce, inView, slides.length]);
+
+	useEffect(() => {
+		const el = ref.current;
+		if (!el || typeof IntersectionObserver === 'undefined') return;
+
+		const observer = new IntersectionObserver(
+			(entries) => setInView(entries.some((entry) => entry.isIntersecting)),
+			{ rootMargin: '160px 0px' }
+		);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
 
 	useEffect(() => {
 		const el = ref.current;
@@ -40,17 +82,27 @@ export function Hero() {
 		<section ref={ref} id="top" className="relative min-h-[100svh] overflow-hidden">
 			<div className="hero-fade pointer-events-none absolute inset-0" aria-hidden="true">
 				<div className="hero-media absolute inset-0">
-					<img
-						src="/img/hero-1280.webp"
-						srcSet="/img/hero-1280.webp 1280w, /img/hero-2560.webp 2560w"
-						sizes="100vw"
-						alt=""
-						width={2560}
-						height={1440}
-						fetchPriority="high"
-						decoding="async"
-						className="h-full w-full object-cover object-[40%_center]"
-					/>
+					<div className="hero-media-reveal absolute inset-0">
+						{slides.map((slide, index) => (
+							<img
+								key={slide.src}
+								src={slide.src}
+								srcSet={slide.srcSet}
+								sizes="100vw"
+								alt=""
+								width={2560}
+								height={1440}
+								fetchPriority={index === 0 ? 'high' : 'low'}
+								loading={index === 0 ? 'eager' : 'lazy'}
+								decoding="async"
+								className={[
+									'absolute inset-0 h-full w-full object-cover object-[40%_center]',
+									'transition-opacity duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+									index === active ? 'opacity-100' : 'opacity-0'
+								].join(' ')}
+							/>
+						))}
+					</div>
 				</div>
 
 				<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(8_14_24/0.82)_0%,rgb(8_14_24/0.55)_14%,rgb(8_14_24/0.12)_34%,rgb(11_16_21/0)_58%,rgb(11_16_21/0.45)_100%)]" />
@@ -72,7 +124,7 @@ export function Hero() {
 							</h1>
 
 							<p
-								className="hero-in mt-7 max-w-[46ch] text-[15px] leading-[1.85] text-ink-soft sm:text-[16px]"
+								className="hero-in mt-7 max-w-[46ch] text-base leading-[1.85] text-ink-soft sm:text-lg"
 								style={{ '--d': '280ms' } as CSSProperties}
 							>
 								基于阿里云 ECS 抢占式实例，玩家主导、没有复杂权限体系。尽情探索、建造，和一群志同道合的人一起玩下去。

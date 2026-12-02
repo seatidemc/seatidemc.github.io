@@ -209,7 +209,7 @@ export function SectionTitle({
 			{description ? (
 				<p
 					className={[
-						'mt-4 w-full text-base leading-relaxed text-ink-faint transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none sm:text-lg',
+						'mt-5 w-full text-base leading-relaxed text-ink-faint transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none sm:text-lg',
 						ALIGN[align],
 						inView ? 'opacity-100' : 'translate-y-2 opacity-0'
 					].join(' ')}

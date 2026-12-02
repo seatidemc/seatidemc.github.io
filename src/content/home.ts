@@ -70,7 +70,7 @@ export type Scene = {
 export const scenes: Scene[] = [
 	{
 		label: '简单的社群',
-		body: '这里没有复杂的圈层或权限组，管理员的概念也被淡化，只为你提供纯粹的游戏体验',
+		body: '这里没有复杂的圈层或权限组，管理员的概念也被淡化，只为你提供纯粹的游戏体验。',
 		image: '/img/scenes/simple-community.webp',
 		items: [
 			{ keyword: '权限组', texture: 'trial_key', name: '试炼钥匙' },
@@ -79,7 +79,7 @@ export const scenes: Scene[] = [
 	},
 	{
 		label: '尽情发挥',
-		body: '无论是白手起家的硬核生存，还是收集材料去建筑，乃至构造整个服务器的交运基础设施，我们欢迎任何形式的创造',
+		body: '无论是白手起家的硬核生存，还是收集材料去建筑，乃至构造整个服务器的交运基础设施，我们欢迎任何形式的创造。',
 		image: '/img/scenes/creation.webp',
 		items: [
 			{ keyword: '白手起家', texture: 'wooden_pickaxe', name: '木镐' },
@@ -89,7 +89,7 @@ export const scenes: Scene[] = [
 	},
 	{
 		label: '不止原版',
-		body: '在原版生存的基础上，我们加入了与世界观相融的额外游戏内容供你来探索和体验，并会不定期地增添全新内容',
+		body: '在原版生存的基础上，我们加入了与世界观相融的额外游戏内容供你来探索和体验，并会不定期地增添全新内容。',
 		image: '/img/scenes/beyond-vanilla.webp',
 		items: [
 			{ keyword: '世界观', texture: 'filled_map', name: '地图' },
@@ -99,7 +99,7 @@ export const scenes: Scene[] = [
 	},
 	{
 		label: '互联互通',
-		body: '游戏之外，我们开发了专门服务于玩家的网页，随时随地都可以通过浏览器查看游戏数据、分享游戏体验和参与游戏交互',
+		body: '游戏之外，我们开发了专门服务于玩家的网页，随时随地都可以通过浏览器查看游戏数据、分享游戏体验和参与游戏交互。',
 		image: '/img/scenes/interconnect.webp',
 		items: [
 			{ keyword: '网页', texture: 'paper', name: '纸' },
@@ -133,6 +133,28 @@ export const faqs: FaqEntry[] = [
 	{
 		question: '服务器是永久周目吗？',
 		answer: '是，服务器是永久世界存档。'
+	}
+];
+
+export type HeroSlide = {
+	/** The 1280-wide variant. */
+	src: string;
+	/** Responsive candidates for the banner background. */
+	srcSet: string;
+};
+
+export const heroSlides: HeroSlide[] = [
+	{
+		src: '/img/hero/basalt-dock-1280.webp',
+		srcSet: '/img/hero/basalt-dock-1280.webp 1280w, /img/hero/basalt-dock-2560.webp 2560w'
+	},
+	{
+		src: '/img/hero/starlit-cabins-1280.webp',
+		srcSet: '/img/hero/starlit-cabins-1280.webp 1280w, /img/hero/starlit-cabins-2560.webp 2560w'
+	},
+	{
+		src: '/img/hero/plains-fields-1280.webp',
+		srcSet: '/img/hero/plains-fields-1280.webp 1280w, /img/hero/plains-fields-2560.webp 2560w'
 	}
 ];
 

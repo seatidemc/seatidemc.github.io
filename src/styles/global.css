@@ -209,7 +209,7 @@
 	mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
 }
 
-.hero-media img {
+.hero-media-reveal {
 	animation: hero-media-in 1.6s var(--ease-soft) both;
 }
 
@@ -326,7 +326,7 @@
 		transform: none !important;
 	}
 
-	.hero-media img,
+	.hero-media-reveal,
 	.hero-line > span,
 	.hero-in {
 		animation: none !important;
