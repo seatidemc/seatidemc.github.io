@@ -19,7 +19,7 @@ export const RUNWAY_SVH = SCENE_START_SVH + SCENE_COUNT * SCENE_SVH;
 export const sceneStart = (index: number) => SCENE_START_SVH + index * SCENE_SVH;
 
 /** Share of the stage's height the backdrop's foot feathers through once the section starts leaving. */
-export const EXIT_FEATHER = 0.16;
+export const EXIT_FEATHER = 0.3;
 /** Stretch of scroll, in svh, over which the feather reaches its full length as the stage exits. */
 export const EXIT_FEATHER_RAMP_SVH = 18;
 

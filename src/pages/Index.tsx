@@ -4,6 +4,7 @@ import { Features } from '@/components/home/Features';
 import { Hero } from '@/components/home/Hero';
 import { Join } from '@/components/home/Join';
 import { Nav } from '@/components/home/Nav';
+import { Team } from '@/components/home/Team';
 import { Timeline } from '@/components/home/Timeline';
 
 export default function Index() {
@@ -21,6 +22,7 @@ export default function Index() {
 				<Bento />
 				<Timeline />
 				<Features />
+				<Team />
 				<Faq />
 				<Join />
 			</main>

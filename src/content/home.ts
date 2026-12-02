@@ -4,6 +4,7 @@ export const navLinks: NavLink[] = [
 	{ label: '配置', href: '#specs' },
 	{ label: '历程', href: '#story' },
 	{ label: '特色', href: '#world' },
+	{ label: '团队', href: '#team' },
 	{ label: '常见问题', href: '#faq' }
 ];
 
@@ -133,6 +134,45 @@ export const faqs: FaqEntry[] = [
 	{
 		question: '服务器是永久周目吗？',
 		answer: '是，服务器是永久世界存档。'
+	}
+];
+
+/** 一位运营团队成员。字段都可直接增删：不填 `since`、`focus`、`links` 时，卡片会自动略去对应区域。 */
+export type TeamMember = {
+	/** 显示名，可以是昵称或游戏 ID。 */
+	name: string;
+	/** 一行职务，例如「服务器运营」「开发与架构」。 */
+	role: string;
+	/** 一两句话：主要负责什么，或在这个服务器里做些什么。 */
+	bio: string;
+	/** 加入年份，写成 `'2019'` 这样。 */
+	since?: string;
+	/** 负责的领域，显示为卡片底部的小标签。 */
+	focus?: string[];
+	/**
+	 * 可选头像路径，放在 `public/img/team/` 下，例如 `/img/team/xxx.webp`。
+	 * 不填时用名字的第一个字显示为圆形字标。
+	 */
+	avatar?: string;
+	/** 可选的外链，例如 GitHub 或个人主页。 */
+	links?: { label: string; href: string }[];
+};
+
+// 目前是两条模板。运营团队预计会有 2 名成员，替换下面的名字、职务和简介即可。
+export const teamMembers: TeamMember[] = [
+	{
+		name: '成员一',
+		role: '服务器运营',
+		bio: '负责日常运营与白名单审核，也维护服务器文档，并把玩家的反馈带回到每一次更新里。',
+		since: '2019',
+		focus: ['日常运营', '白名单', '文档维护']
+	},
+	{
+		name: '成员二',
+		role: '开发与架构',
+		bio: '维护服务器端与网页平台，跟进游戏版本，负责云实例的调度与那些看不见的底层工具。',
+		since: '2021',
+		focus: ['服务端', '网页平台', '实例调度']
 	}
 ];
 
