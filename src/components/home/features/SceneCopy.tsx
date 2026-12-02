@@ -61,9 +61,7 @@ export function SceneCopy(props: SceneCopyProps) {
 								: `translate3d(0, ${rise}px, 0)`
 						}}
 					>
-						<p
-							className={`leading-[1.5] ${geometry?.text.beside ? 'text-balance text-center' : ''} ${SCENE_TEXT}`}
-						>
+						<p className={`leading-[1.5] text-left ${SCENE_TEXT}`}>
 							<SceneBody scene={scene} count={count} reduced={reduced} />
 						</p>
 					</div>

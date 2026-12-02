@@ -11,6 +11,22 @@ import {
 
 type SceneSegment = { text: string; start: number; item?: SceneItem };
 
+/**
+ * Marks that CJK typesetting forbids at the start of a line (行首禁则). Browsers keep these off a
+ * line's head inside plain text, but a break opportunity remains on the far side of an atomic
+ * inline, and the keyword pills are inline-block. A mark that follows a pill is therefore moved
+ * into the pill's own no-break box, so a line can never open with it.
+ */
+const NO_LINE_START = /^[，。、；：？！）］｝〉》」』】〕…—～·,.;:!?)\]}]/;
+
+/** The mark opening the run after `index`, when that run is a pill's and the mark must ride in it. */
+function carriedMark(segments: SceneSegment[], index: number) {
+	const pill = segments[index];
+	const next = segments[index + 1];
+	if (!pill?.item || !next || next.item || !NO_LINE_START.test(next.text)) return null;
+	return { char: next.text[0], at: next.start };
+}
+
 /** Splits a scene's body into plain runs and keyword pills, keeping each run's offset in the body. */
 function buildSegments(scene: Scene): SceneSegment[] {
 	const segments: SceneSegment[] = [];
@@ -85,21 +101,23 @@ export const SceneBody = memo(function SceneBody(props: {
 
 	return (
 		<>
-			{segments.map((segment) => {
+			{segments.map((segment, index) => {
 				const typedCount = Math.max(0, count - segment.start);
+				// The pill before this run has taken its opening mark into its own box.
+				const taken = index > 0 && carriedMark(segments, index - 1) !== null;
 
 				if (!segment.item) {
-					const text = segment.text.slice(0, typedCount);
+					const text = segment.text.slice(taken ? 1 : 0, typedCount);
 					return text ? <Fragment key={segment.start}>{text}</Fragment> : null;
 				}
 
 				// The pill opens with its first character, and the keyword types in as the glass settles.
 				if (count <= segment.start) return null;
 				const typed = segment.text.slice(0, typedCount);
+				const carried = carriedMark(segments, index);
 
-				return (
+				const pill = (
 					<motion.span
-						key={segment.start}
 						className="mx-[0.14em] inline-block"
 						initial={reduced ? false : ENTER_FROM}
 						animate={ENTER_TO}
@@ -121,6 +139,17 @@ export const SceneBody = memo(function SceneBody(props: {
 							</span>
 						</Glass>
 					</motion.span>
+				);
+
+				// The mark types in with the run it opens; it shares the pill's no-break box, so a
+				// wrap can never leave it at a line's head.
+				return carried ? (
+					<span key={segment.start} className="inline-block whitespace-nowrap">
+						{pill}
+						{count > carried.at ? carried.char : null}
+					</span>
+				) : (
+					<Fragment key={segment.start}>{pill}</Fragment>
 				);
 			})}
 		</>

@@ -179,20 +179,22 @@ export function measureGeometry(input: {
 		labels = rows;
 
 		// The pills nearest the station bound how far the copy may reach back towards the arc;
-		// beyond that it takes all the room the stage's right side offers.
+		// beyond that it lies flush left and runs on to the page's right margin, so the copy
+		// fills the room the stage leaves beside the ring.
 		const midRight = Math.max(
 			...[0, 1].map((index) => {
 				const angle = Math.PI - index * angleStep;
 				return centerX + radius * Math.cos(angle) + rows[index].width / 2;
 			})
 		);
-		const textWidth = Math.max(
-			240,
-			Math.min(720, 2 * (stageW - centerX - 40), 2 * (centerX - midRight - 24))
+		const halfWidth = Math.max(
+			120,
+			Math.min(360, stageW - centerX - 40, centerX - midRight - 24)
 		);
+		const left = centerX - halfWidth;
 		text = {
-			left: centerX - textWidth / 2,
-			width: textWidth,
+			left,
+			width: Math.max(240, stageW - 40 - left),
 			top: centerY,
 			beside: true
 		};
