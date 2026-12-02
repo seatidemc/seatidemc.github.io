@@ -1,4 +1,4 @@
-import type { CSSProperties, ElementType, ReactNode } from 'react';
+import type { CSSProperties, ElementType, PointerEvent, ReactNode } from 'react';
 import { useInView } from './useInView';
 
 export type RevealVariant = 'up' | 'left' | 'right' | 'fade' | 'scale';
@@ -21,6 +21,10 @@ type RevealProps = {
 	style?: CSSProperties;
 	/** Drive the reveal from a parent (e.g. a whole board) instead of this element's own viewport entry. */
 	active?: boolean;
+	/** Pointer entry on the rendered root, for boards that track which tile the pointer is over. */
+	onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
+	/** Pointer exit from the rendered root, for boards that release their focused tile. */
+	onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
 	children?: ReactNode;
 };
 
@@ -33,6 +37,8 @@ export function Reveal({
 	className,
 	style,
 	active,
+	onPointerEnter,
+	onPointerLeave,
 	children
 }: RevealProps) {
 	// When a parent owns visibility, this element needs no observer of its own.
@@ -54,6 +60,8 @@ export function Reveal({
 			style={vars}
 			data-reveal={variant}
 			data-visible={visible ? 'true' : 'false'}
+			onPointerEnter={onPointerEnter}
+			onPointerLeave={onPointerLeave}
 		>
 			{children}
 		</Tag>

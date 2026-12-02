@@ -1,5 +1,13 @@
 import { Cloud, Cpu, ExternalLink, MemoryStick, SpeedFast } from 'pixelarticons/react';
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import type {
+	ComponentType,
+	CSSProperties,
+	PointerEvent as ReactPointerEvent,
+	ReactNode,
+	SVGProps
+} from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { useInView } from '@/components/motion/useInView';
@@ -7,6 +15,104 @@ import { Glass } from '@/components/ui/Glass';
 import { siteLinks } from '@/content/home';
 
 const valueClass = 'font-semibold leading-none tracking-[-0.045em] text-ink';
+
+/** Tiles the focus effect can single out, in the order they sit on the board. */
+type FocusKey = 'cpu' | 'bandwidth' | 'memory' | 'tilab' | 'since' | 'photo' | 'cost';
+
+/** What the focus effect knows about the tile under the pointer. */
+type FocusState = {
+	key: FocusKey;
+	/** Placeholder copy; per-card explanatory text will replace it later. */
+	note: string;
+	/** Viewport-space box the note occupies, measured against the focused tile. */
+	box: CSSProperties;
+	/** Which edge of the box the note text hugs. */
+	align: 'start' | 'end' | 'center';
+};
+
+/** Placeholder annotations, one per tile, until real copy lands. */
+const FOCUS_NOTES: Record<FocusKey, string> = {
+	cpu: 'CPU 型号注释占位：两款处理器的规格与调度取舍将在这里展开。',
+	bandwidth: '峰值带宽注释占位：骨干网络与出口带宽的说明将在这里展开。',
+	memory: '运行内存注释占位：容量档位与适用场景的说明将在这里展开。',
+	tilab: 'TiLab 注释占位：自研调度平台的能力介绍将在这里展开。',
+	since: '品牌历程注释占位：从 2017 年至今的发展节点将在这里展开。',
+	photo: '影像注释占位：栈桥与这片海域的故事将在这里展开。',
+	cost: '日均成本注释占位：成本构成与计费方式的说明将在这里展开。'
+};
+
+/** Scrim fade time. The focused tile stays raised for its whole run so it never dips mid-fade. */
+const FOCUS_FADE_MS = 380;
+
+/** Backdrop blur the focus scrim settles at; it ramps up from zero with the scrim's fade. */
+const FOCUS_BLUR = 4;
+
+/**
+ * Grace after the pointer leaves a tile before the focus drops. Long enough to cross the card
+ * gap into the next tile without the scrim flickering, short enough to read as immediate.
+ */
+const RELEASE_GRACE_MS = 90;
+
+/** Board gap (`gap-4`), and how many gaps the note sits off its tile. */
+const NOTE_GAP = 16;
+const NOTE_GAP_SCALE = 3;
+
+/** Widest a note grows before it wraps further. */
+const NOTE_MAX_WIDTH = 416;
+
+/** Least side room worth using; below this the note moves above or below the tile instead. */
+const NOTE_MIN_SIDE = 160;
+
+const EASE_SOFT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+/** Text alignment inside the note box. */
+const NOTE_ALIGN = {
+	start: 'items-center justify-start text-left',
+	end: 'items-center justify-end text-right',
+	center: 'items-center justify-center text-center'
+} as const;
+
+/**
+ * Measure where the note sits: beside the tile, three card gaps away, centred on its height.
+ * A tile spanning the board leaves no side room, so the note drops just below or above it and
+ * spans the board instead.
+ */
+function placeNote(card: DOMRect, board: DOMRect, gap: number) {
+	const roomRight = board.right - (card.right + gap);
+	const roomLeft = card.left - gap - board.left;
+
+	if (Math.max(roomRight, roomLeft) >= NOTE_MIN_SIDE) {
+		if (roomRight >= roomLeft) {
+			const width = Math.min(NOTE_MAX_WIDTH, roomRight);
+			return {
+				box: { left: card.right + gap, top: card.top, width, height: card.height },
+				align: 'start' as const
+			};
+		}
+		const width = Math.min(NOTE_MAX_WIDTH, roomLeft);
+		return {
+			box: { left: card.left - gap - width, top: card.top, width, height: card.height },
+			align: 'end' as const
+		};
+	}
+
+	const roomBelow = window.innerHeight - (card.bottom + gap);
+	const roomAbove = card.top - gap;
+	if (roomBelow >= roomAbove && roomBelow > 0) {
+		return {
+			box: { left: board.left, top: card.bottom + gap, width: board.width },
+			align: 'center' as const
+		};
+	}
+	return {
+		box: {
+			left: board.left,
+			bottom: window.innerHeight - Math.max(gap, card.top - gap),
+			width: board.width
+		},
+		align: 'center' as const
+	};
+}
 
 /** Card icon: same size, pixel snapping and tone wherever a card leads with one. */
 function CardIcon({ Icon }: { Icon: ComponentType<SVGProps<SVGSVGElement>> }) {
@@ -25,15 +131,31 @@ function Card({
 	delay,
 	className,
 	active,
+	focusKey,
+	raised,
+	onFocus,
+	onRelease,
 	children
 }: {
 	delay: number;
 	className: string;
 	active: boolean;
+	focusKey: FocusKey;
+	/** Whether this tile is the one the focus scrim lets through right now. */
+	raised: boolean;
+	onFocus: (event: ReactPointerEvent<HTMLElement>, key: FocusKey) => void;
+	onRelease: (key: FocusKey) => void;
 	children: ReactNode;
 }) {
 	return (
-		<Reveal variant="scale" delay={delay} active={active} className={className}>
+		<Reveal
+			variant="scale"
+			delay={delay}
+			active={active}
+			className={raised ? `${className} z-[60]` : className}
+			onPointerEnter={(event) => onFocus(event, focusKey)}
+			onPointerLeave={() => onRelease(focusKey)}
+		>
 			<Glass className="flex h-full flex-col justify-between gap-6 rounded-glass p-6">
 				{children}
 			</Glass>
@@ -202,6 +324,88 @@ function DailyTrend({ label, value }: { label: string; value: string }) {
 export function Bento() {
 	/** The whole board watches for entry once, so its cards cascade as one left-top to right-bottom run. */
 	const { ref: boardRef, inView: boardInView } = useInView<HTMLDivElement>();
+	const reduced = useReducedMotion();
+
+	/** The tile under the pointer; the scrim and its annotation derive from it. */
+	const [focus, setFocus] = useState<FocusState | null>(null);
+	/** The tile the pointer is on, so the note can stay glued to it as the page scrolls. */
+	const focusedEl = useRef<HTMLElement | null>(null);
+	/** Pending release, so crossing a card gap does not blink the scrim off and on. */
+	const releaseTimer = useRef<number | null>(null);
+	/**
+	 * The tile raised above the scrim. It outlives `focus` for one fade, so the tile that was
+	 * focused does not drop under the scrim and blink dark before the scrim has finished leaving.
+	 */
+	const [raisedKey, setRaisedKey] = useState<FocusKey | null>(null);
+
+	useEffect(() => {
+		if (focus) {
+			setRaisedKey(focus.key);
+			return;
+		}
+		if (!raisedKey) return;
+		const timer = window.setTimeout(() => setRaisedKey(null), FOCUS_FADE_MS);
+		return () => window.clearTimeout(timer);
+	}, [focus, raisedKey]);
+
+	/** Stop a pending release; the pointer came back or moved straight onto another tile. */
+	const cancelRelease = () => {
+		if (releaseTimer.current !== null) {
+			window.clearTimeout(releaseTimer.current);
+			releaseTimer.current = null;
+		}
+	};
+
+	useEffect(() => {
+		return () => cancelRelease();
+	}, []);
+
+	/** Focus a tile and measure where its note sits: three gaps off its left or right edge. */
+	const focusCard = (event: ReactPointerEvent<HTMLElement>, key: FocusKey) => {
+		cancelRelease();
+
+		const board = boardRef.current;
+		if (!board) return;
+
+		const bounds = board.getBoundingClientRect();
+		const card = event.currentTarget.getBoundingClientRect();
+		const gap = (Number.parseFloat(getComputedStyle(board).columnGap) || NOTE_GAP) * NOTE_GAP_SCALE;
+		const { box, align } = placeNote(card, bounds, gap);
+
+		focusedEl.current = event.currentTarget;
+		setFocus({ key, note: FOCUS_NOTES[key], box, align });
+	};
+
+	/** Leaving the focused tile drops the focus; leaving a different tile leaves the current one. */
+	const releaseFocus = (key: FocusKey) => {
+		cancelRelease();
+		releaseTimer.current = window.setTimeout(() => {
+			releaseTimer.current = null;
+			setFocus((current) => (current?.key === key ? null : current));
+		}, RELEASE_GRACE_MS);
+	};
+
+	// The scrim is fixed to the viewport, so the note is measured in viewport space. Follow the
+	// tile as the page moves, keeping the gap exact.
+	const activeKey = focus?.key;
+	useEffect(() => {
+		if (!activeKey) return;
+		const follow = () => {
+			const board = boardRef.current;
+			const card = focusedEl.current;
+			if (!board || !card) return;
+			const gap = (Number.parseFloat(getComputedStyle(board).columnGap) || NOTE_GAP) * NOTE_GAP_SCALE;
+			const bounds = board.getBoundingClientRect();
+			const { box, align } = placeNote(card.getBoundingClientRect(), bounds, gap);
+			setFocus((current) => (current ? { ...current, box, align } : current));
+		};
+		window.addEventListener('scroll', follow, { passive: true });
+		window.addEventListener('resize', follow);
+		return () => {
+			window.removeEventListener('scroll', follow);
+			window.removeEventListener('resize', follow);
+		};
+	}, [activeKey]);
 
 	return (
 		<section id="specs" className="relative overflow-hidden py-[clamp(4.5rem,9vw,8rem)]">
@@ -225,10 +429,18 @@ export function Bento() {
 
 				<div
 					ref={boardRef}
-					className="grid grid-cols-1 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]"
+					className="relative grid grid-cols-1 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]"
 				>
 					{/* CPU 型号 — 左上第 1 张 */}
-					<Card delay={0} active={boardInView} className="sm:col-span-6 lg:col-span-6 lg:row-span-2">
+					<Card
+						delay={0}
+						active={boardInView}
+						className="sm:col-span-6 lg:col-span-6 lg:row-span-2"
+						focusKey="cpu"
+						raised={raisedKey === 'cpu'}
+						onFocus={focusCard}
+						onRelease={releaseFocus}
+					>
 						<div className="flex h-full flex-col justify-between gap-4">
 							<span className="sr-only">CPU 型号</span>
 							<CardIcon Icon={Cpu} />
@@ -247,7 +459,15 @@ export function Bento() {
 					</Card>
 
 					{/* 峰值带宽 — 第 1 行，左起第 2 张 */}
-					<Card delay={70} active={boardInView} className="sm:col-span-3 lg:col-span-3">
+					<Card
+						delay={70}
+						active={boardInView}
+						className="sm:col-span-3 lg:col-span-3"
+						focusKey="bandwidth"
+						raised={raisedKey === 'bandwidth'}
+						onFocus={focusCard}
+						onRelease={releaseFocus}
+					>
 						<span className="sr-only">峰值带宽</span>
 						<CardIcon Icon={SpeedFast} />
 						<div className={`${valueClass} ${heroSize}`}>
@@ -259,7 +479,15 @@ export function Bento() {
 					</Card>
 
 					{/* 运行内存 — 第 1 行，左起第 3 张 */}
-					<Card delay={140} active={boardInView} className="sm:col-span-3 lg:col-span-3">
+					<Card
+						delay={140}
+						active={boardInView}
+						className="sm:col-span-3 lg:col-span-3"
+						focusKey="memory"
+						raised={raisedKey === 'memory'}
+						onFocus={focusCard}
+						onRelease={releaseFocus}
+					>
 						<span className="sr-only">运行内存</span>
 						<CardIcon Icon={MemoryStick} />
 						<div className={`${valueClass} ${heroSize}`}>
@@ -275,7 +503,9 @@ export function Bento() {
 						variant="scale"
 						delay={210}
 						active={boardInView}
-						className="sm:col-span-6 lg:col-span-6"
+						className={`sm:col-span-6 lg:col-span-6 ${raisedKey === 'tilab' ? 'z-[60]' : ''}`}
+						onPointerEnter={(event) => focusCard(event, 'tilab')}
+						onPointerLeave={() => releaseFocus('tilab')}
 					>
 						<Glass
 							as="a"
@@ -305,7 +535,15 @@ export function Bento() {
 					</Reveal>
 
 					{/* 始于 2017 — 第 3 行左侧 */}
-					<Card delay={280} active={boardInView} className="sm:col-span-6 lg:col-span-5">
+					<Card
+						delay={280}
+						active={boardInView}
+						className="sm:col-span-6 lg:col-span-5"
+						focusKey="since"
+						raised={raisedKey === 'since'}
+						onFocus={focusCard}
+						onRelease={releaseFocus}
+					>
 						<div className="relative flex h-full flex-col items-start justify-end">
 							<img
 								src="/seatide.svg"
@@ -324,7 +562,9 @@ export function Bento() {
 						variant="scale"
 						delay={350}
 						active={boardInView}
-						className="sm:col-span-6 lg:col-span-7 lg:row-span-2"
+						className={`sm:col-span-6 lg:col-span-7 lg:row-span-2 ${raisedKey === 'photo' ? 'z-[60]' : ''}`}
+						onPointerEnter={(event) => focusCard(event, 'photo')}
+						onPointerLeave={() => releaseFocus('photo')}
 					>
 						<div className="group relative h-full min-h-[220px] overflow-hidden rounded-glass border border-white/15 shadow-[0_12px_22px_-14px_rgb(0_0_0/0.6),0_40px_54px_-22px_rgb(0_0_0/0.7)]">
 							<img
@@ -344,11 +584,63 @@ export function Bento() {
 					</Reveal>
 
 					{/* 日均成本 — 第 4 行 */}
-					<Reveal variant="scale" delay={420} active={boardInView} className="sm:col-span-6 lg:col-span-5">
+					<Reveal
+						variant="scale"
+						delay={420}
+						active={boardInView}
+						className={`sm:col-span-6 lg:col-span-5 ${raisedKey === 'cost' ? 'z-[60]' : ''}`}
+						onPointerEnter={(event) => focusCard(event, 'cost')}
+						onPointerLeave={() => releaseFocus('cost')}
+					>
 						<Glass className="h-full overflow-hidden rounded-glass">
 							<DailyTrend label="日均成本" value="2.5" />
 						</Glass>
 					</Reveal>
+
+					{/*
+					 * Focus scrim, fixed to the viewport so the whole page falls back while one tile
+					 * stays lit. The note is measured against that tile and rides one gap off its side.
+					 */}
+					<motion.div
+						aria-hidden="true"
+						className="bento-focus pointer-events-none fixed inset-0 z-50 select-none bg-canvas-deep/80"
+						style={{
+							backdropFilter: focus ? `blur(${FOCUS_BLUR}px)` : 'blur(0px)',
+							WebkitBackdropFilter: focus ? `blur(${FOCUS_BLUR}px)` : 'blur(0px)'
+						}}
+						initial={false}
+						animate={{ opacity: focus ? 1 : 0 }}
+						transition={{ duration: reduced ? 0 : 0.36, ease: EASE_SOFT }}
+					>
+						<AnimatePresence mode="wait">
+							{focus ? (
+								<motion.div
+									key={focus.key}
+									className={`absolute flex ${NOTE_ALIGN[focus.align]}`}
+									style={focus.box}
+									initial={
+										reduced ? { opacity: 0 } : { opacity: 0, y: 16, filter: 'blur(6px)' }
+									}
+									animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+									exit={
+										reduced
+											? { opacity: 0 }
+											: {
+													opacity: 0,
+													y: -10,
+													filter: 'blur(4px)',
+													transition: { duration: 0.2, ease: 'easeIn' }
+												}
+									}
+									transition={{ duration: reduced ? 0 : 0.42, ease: EASE_SOFT }}
+								>
+									<p className="w-full max-w-[min(26rem,100%)] text-4xl font-medium leading-[1.2] tracking-[-0.02em] text-balance text-ink">
+										{focus.note}
+									</p>
+								</motion.div>
+							) : null}
+						</AnimatePresence>
+					</motion.div>
 				</div>
 			</div>
 		</section>

@@ -156,6 +156,27 @@
 	}
 }
 
+/* The bento focus note is a pointer affordance; a touch screen only gets the board. */
+@media (hover: none) {
+	.bento-focus {
+		display: none !important;
+	}
+}
+
+/* The focus scrim ramps its backdrop blur alongside its tint, so taking focus never snaps
+   the page from sharp to blurred. The timing matches the scrim's opacity fade. */
+.bento-focus {
+	transition:
+		-webkit-backdrop-filter 0.36s var(--ease-soft),
+		backdrop-filter 0.36s var(--ease-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bento-focus {
+		transition: none;
+	}
+}
+
 @media (prefers-reduced-transparency: reduce) {
 	[data-glass] {
 		-webkit-backdrop-filter: none !important;
