@@ -5,3 +5,15 @@ export const NODE_GLOW =
 /** The hairline running the length of a milestone list. */
 export const TIMELINE_LINE =
 	'pointer-events-none absolute inset-y-0 left-[13px] w-px bg-gradient-to-b from-white/0 via-white/15 to-white/0 md:left-1/2';
+
+/** A year's tone while its row is the one nearest the viewport's centre. */
+export const YEAR_TONE_LIT = 'text-white drop-shadow-[0_0_18px_rgb(255_255_255/0.45)]';
+
+/**
+ * A year's tone while another row holds the focus. The glow fades to clear rather than being
+ * dropped, so it travels with the colour instead of blinking out mid-transition.
+ */
+export const YEAR_TONE_DIM = 'text-white/40 drop-shadow-[0_0_18px_rgb(255_255_255/0)]';
+
+/** How a year's tone travels between the two states. */
+export const YEAR_TONE_TRANSITION = 'transition-[color,filter] duration-500';

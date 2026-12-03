@@ -10,6 +10,7 @@ import {
 	RELAY_LAG_MS,
 	RELAY_START_SVH,
 	RELAY_SVH,
+	RUNWAY_HEIGHT_SVH,
 	RUNWAY_SVH,
 	SCENE_COUNT,
 	SCENE_FADE_MS,
@@ -24,11 +25,8 @@ import { clamp01 } from './math';
  * exit feather are all derived here; the two animations that run on their own clock (the relay's
  * lagged follow and the backdrop cross-fade) are driven by requestAnimationFrame.
  */
-export function useScrollTimeline(props: {
-	runwayRef: RefObject<HTMLDivElement | null>;
-	stageRef: RefObject<HTMLDivElement | null>;
-}) {
-	const { runwayRef, stageRef } = props;
+export function useScrollTimeline(props: { runwayRef: RefObject<HTMLDivElement | null> }) {
+	const { runwayRef } = props;
 	const reduced = useReducedMotion() ?? false;
 	const reducedRef = useRef(reduced);
 	reducedRef.current = reduced;
@@ -210,13 +208,17 @@ export function useScrollTimeline(props: {
 		const update = () => {
 			raf = 0;
 			const runway = runwayRef.current;
-			const stage = stageRef.current;
-			if (!runway || !stage) return;
-			const stageH = stage.clientHeight || window.innerHeight;
+			if (!runway) return;
+			// The constants are stated in svh and the runway's height is written in svh, so the runway
+			// is the ruler they must be measured against: its height holds exactly RUNWAY_HEIGHT_SVH
+			// small-viewport units. Reading the ruler from here rather than from the stage keeps the
+			// clock steady while the stage follows a collapsing mobile toolbar.
+			const smallViewport = runway.clientHeight / (RUNWAY_HEIGHT_SVH / 100);
+			if (!(smallViewport > 0)) return;
 			const scrolled = Math.max(0, -runway.getBoundingClientRect().top);
-			const u = (scrolled / stageH) * 100;
+			const u = (scrolled / smallViewport) * 100;
 
-			setProgress(Math.min(scrolled / ((ANIM_SVH / 100) * stageH), 1));
+			setProgress(Math.min(scrolled / ((ANIM_SVH / 100) * smallViewport), 1));
 
 			// The hand-off opens here: the row starts folding and the first scene dissolves in over
 			// the present shot. The shot is full-stage by ANIM_SVH, so turning scene 0 this early can
@@ -289,7 +291,7 @@ export function useScrollTimeline(props: {
 			if (relayRaf) cancelAnimationFrame(relayRaf);
 			if (copyRaf) cancelAnimationFrame(copyRaf);
 		};
-	}, [runwayRef, stageRef]);
+	}, [runwayRef]);
 
 	return { reduced, progress, relay, spin, litLabel, arrived, firstCopyIn, leaving, fades };
 }

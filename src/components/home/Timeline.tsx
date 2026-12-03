@@ -1,60 +1,28 @@
 import { Flag } from 'pixelarticons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import { SectionTitle } from '@/components/ui/SectionTitle';
 import { milestones } from '@/content/home';
-import { NODE_GLOW, TIMELINE_LINE } from '@/components/home/milestone';
+import {
+	NODE_GLOW,
+	TIMELINE_LINE,
+	YEAR_TONE_DIM,
+	YEAR_TONE_LIT,
+	YEAR_TONE_TRANSITION
+} from '@/components/home/milestone';
+import { useActiveTimelineRow } from '@/components/home/useTimelineFocus';
 
-const YEAR_TONE_LIT = 'text-white drop-shadow-[0_0_18px_rgb(255_255_255/0.45)]';
-const YEAR_TONE_DIM = 'text-white/40';
-
-const YEAR_CLASS =
-	'font-minecraft-sc inline-block leading-none transition-[color,filter] duration-500';
+const YEAR_CLASS = `font-minecraft-sc inline-block leading-none ${YEAR_TONE_TRANSITION}`;
 
 const CONTENT_MAX = 'md:max-w-[30rem]';
 
 const HISTORY = milestones.slice(0, -1);
 
 export function Timeline() {
-	const [active, setActive] = useState(0);
+	// The focus is measured across every row on the page, so the present milestone that the features
+	// stage carries takes it over from the last year here as if the two lists were one.
+	const activeRow = useActiveTimelineRow();
 	const itemsRef = useRef<(HTMLLIElement | null)[]>([]);
-
-	useEffect(() => {
-		let raf = 0;
-
-		const update = () => {
-			raf = 0;
-			const marker = window.innerHeight / 2;
-			let next = 0;
-			let nearest = Number.POSITIVE_INFINITY;
-
-			itemsRef.current.forEach((item, index) => {
-				if (!item) return;
-				const rect = item.getBoundingClientRect();
-				const distance = Math.abs(rect.top + rect.height / 2 - marker);
-				if (distance < nearest) {
-					nearest = distance;
-					next = index;
-				}
-			});
-
-			setActive(next);
-		};
-
-		const schedule = () => {
-			if (raf) return;
-			raf = requestAnimationFrame(update);
-		};
-
-		update();
-		window.addEventListener('scroll', schedule, { passive: true });
-		window.addEventListener('resize', schedule);
-		return () => {
-			window.removeEventListener('scroll', schedule);
-			window.removeEventListener('resize', schedule);
-			if (raf) cancelAnimationFrame(raf);
-		};
-	}, []);
 
 	return (
 		<section id="story" className="relative pt-[clamp(4.5rem,9vw,8rem)]">
@@ -72,14 +40,15 @@ export function Timeline() {
 				<div className="relative">
 					<span aria-hidden="true" className={TIMELINE_LINE} />
 
-					<ol className="flex flex-col gap-[clamp(4rem,9vw,7rem)]">
+					<ol className="flex flex-col gap-[var(--milestone-gap)]">
 						{HISTORY.map((milestone, index) => {
 							const flipped = index % 2 === 1;
-							const lit = active === index;
+							const lit = activeRow !== null && activeRow === itemsRef.current[index];
 
 							return (
 								<li
 									key={milestone.year}
+									data-timeline-row=""
 									ref={(el) => {
 										itemsRef.current[index] = el;
 									}}

@@ -19,6 +19,12 @@
 }
 
 @layer base {
+	:root {
+		/* The vertical gap between two milestone rows. The history list and the present milestone's
+		   stage share it, so the present row keeps the same rhythm as every year above it. */
+		--milestone-gap: clamp(4rem, 9vw, 7rem);
+	}
+
 	html {
 		color-scheme: dark;
 		background-color: var(--color-canvas);

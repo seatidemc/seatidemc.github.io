@@ -14,6 +14,12 @@ export const SCENE_SVH = 100;
 export const RELAY_START_SVH = ANIM_SVH + HOLD_SVH;
 export const SCENE_START_SVH = RELAY_START_SVH + RELAY_SVH;
 export const RUNWAY_SVH = SCENE_START_SVH + SCENE_COUNT * SCENE_SVH;
+/**
+ * The runway's full height in svh: the viewport the stage pins over plus the scroll it consumes.
+ * Its svh length also makes the runway the ruler the scroll clock reads, independent of the
+ * stage's own height (which follows a collapsing mobile toolbar, see `h-dvh`).
+ */
+export const RUNWAY_HEIGHT_SVH = 100 + RUNWAY_SVH;
 
 /** Scroll offset, in svh, at which scene `index` starts. */
 export const sceneStart = (index: number) => SCENE_START_SVH + index * SCENE_SVH;
@@ -168,3 +174,14 @@ export const LABEL_FOLD_SPAN = 1 - LABEL_RELAY_STAGGER * (SCENE_COUNT - 1);
 
 /** Scroll offset, in svh, at which the hand-off begins; the first label takes focus there. */
 export const FOCUS_START_SVH = RELAY_START_SVH + HANDOFF_START * RELAY_SVH;
+
+/**
+ * Narrow stages step through the scenes instead of scrubbing them: a touch gesture must travel
+ * this far before it is claimed from the browser, and this far again before it asks for the next
+ * scene. The cooldown after a step swallows the rest of a wheel's momentum.
+ */
+export const STEP_CAPTURE_PX = 8;
+export const STEP_TRIGGER_PX = 28;
+export const STEP_COOLDOWN_MS = 350;
+/** Pixels within which the scroll counts as resting on a scene's offset. */
+export const STEP_SETTLE_PX = 3;

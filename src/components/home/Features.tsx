@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
-import { TIMELINE_LINE } from '@/components/home/milestone';
-import { EXIT_FEATHER, RUNWAY_SVH, TITLE_DISMISS_MS } from './features/constants';
+import {
+	TIMELINE_LINE,
+	YEAR_TONE_DIM,
+	YEAR_TONE_LIT
+} from '@/components/home/milestone';
+import { useActiveTimelineRow } from '@/components/home/useTimelineFocus';
+import {
+	EXIT_FEATHER,
+	RUNWAY_HEIGHT_SVH,
+	TITLE_DISMISS_MS
+} from './features/constants';
 import { handoffOf, introChrome, introTyped, placeLabels } from './features/choreography';
 import { lerp, smooth } from './features/math';
-import { PRESENT, SUFFIX, TITLE_GLOW, TITLE_TEXT } from './features/presentation';
+import { PRESENT, SUFFIX, TITLE_TEXT } from './features/presentation';
 import { PresentMilestone } from './features/PresentMilestone';
 import { RelayLabels } from './features/RelayLabels';
 import { RingArc } from './features/RingArc';
@@ -13,6 +22,7 @@ import { SceneCopy } from './features/SceneCopy';
 import { StageBackdrop } from './features/StageBackdrop';
 import { selectTypingScene } from './features/sceneStyles';
 import { useNarrowLayout } from './features/useNarrowLayout';
+import { useSceneStepper } from './features/useSceneStepper';
 import { useSceneTyping } from './features/useSceneTyping';
 import { useScrollTimeline } from './features/useScrollTimeline';
 import { useStageGeometry } from './features/useStageGeometry';
@@ -34,15 +44,21 @@ export function Features() {
 	} = useStageGeometry();
 
 	const { reduced, progress, relay, spin, litLabel, arrived, firstCopyIn, leaving, fades } =
-		useScrollTimeline({
-			runwayRef,
-			stageRef
-		});
+		useScrollTimeline({ runwayRef });
 
 	// The narrow layout stacks the present row under the rail, where its year belongs to the row's
 	// copy: it fades in with that copy. Beside the ring the year is a column of its own, so it keeps
 	// the ghost year's entry cue and slides in from its edge.
 	const narrow = useNarrowLayout();
+
+	// The narrow stage walks through its scenes one gesture at a time rather than scrubbing them
+	// with the scroll; wide stages keep the continuous wheel.
+	useSceneStepper({ runwayRef, enabled: narrow });
+
+	// The present row competes for the same focus as the history entries above, so its year (which
+	// the heading paints) and its copy dim and brighten as they take the focus over from them.
+	const activeRow = useActiveTimelineRow();
+	const presentLit = activeRow !== null && activeRow === presentRowRef.current;
 
 	const typingScene = selectTypingScene(fades, arrived);
 	const { typing, hasTyped } = useSceneTyping(typingScene, reduced);
@@ -83,7 +99,10 @@ export function Features() {
 				borderWidth: `${1 - eased}px`,
 				borderColor: `rgb(255 255 255 / ${0.1 * (1 - eased)})`,
 				boxShadow: `0 30px 70px -40px rgb(0 0 0 / ${0.9 * (1 - eased)})`,
-				opacity: 1
+				// The photograph is the present row's as long as it still grows out of the slot, so it
+				// keeps the row's tone: dimmed until the focus passes to it, full once it holds it.
+				opacity: presentLit ? 1 : 0.7,
+				transition: 'opacity 500ms var(--ease-soft)'
 			}
 		: { opacity: 0 };
 
@@ -97,8 +116,12 @@ export function Features() {
 
 	return (
 		<section id="world" className="relative">
-			<div ref={runwayRef} className="relative" style={{ height: `calc(100svh + ${RUNWAY_SVH}svh)` }}>
-				<div ref={stageRef} className="sticky top-0 h-svh overflow-hidden">
+			<div ref={runwayRef} className="relative" style={{ height: `${RUNWAY_HEIGHT_SVH}svh` }}>
+				{/* The stage follows the dynamic viewport, so a collapsing mobile toolbar cannot leave a
+				    blank strip of runway below the pinned scene. The runway itself stays in svh, and the
+				    scroll clock reads its length rather than the stage's, so the animation's ruler holds
+				    steady while the stage grows and shrinks. */}
+				<div ref={stageRef} className="sticky top-0 h-dvh overflow-hidden">
 					<StageBackdrop
 						presentInView={presentInView}
 						imageStyle={imageStyle}
@@ -117,13 +140,18 @@ export function Features() {
 						</div>
 					</div>
 
+					{/* The present row is the history list's next milestone, not a row apart: on a narrow
+					    stage it sits under the timeline line, one row's gap below the last entry, and only
+					    the intro animation treats it specially. Beside the ring the row keeps the stage's
+					    centre, where the ring's composition wants it. */}
 					<div
-						className="pointer-events-none absolute inset-0 flex items-center"
+						className="pointer-events-none absolute inset-0 flex items-start pt-[var(--milestone-gap)] md:items-center md:pt-0"
 						style={{ opacity: 1 - chrome }}
 					>
 						<PresentMilestone
 							presentRowRef={presentRowRef}
 							presentInView={presentInView}
+							lit={presentLit}
 							setGhostWide={setGhostWide}
 							setGhostCompact={setGhostCompact}
 							slotRef={slotRef}
@@ -151,15 +179,17 @@ export function Features() {
 								active={narrow ? presentInView : presentYearInView}
 								variant={narrow ? 'fade' : 'left'}
 								delay={narrow ? 90 : 0}
-								className={`absolute inset-0 ${TITLE_GLOW}`}
+								className="absolute inset-0"
 							>
 								<span
 									aria-hidden="true"
+									className={presentLit ? YEAR_TONE_LIT : YEAR_TONE_DIM}
 									style={{
 										opacity: panning ? 0 : 1,
+										// The tone travels with the focus; the dismissal owns the opacity.
 										transition: snap
 											? 'none'
-											: `opacity ${TITLE_DISMISS_MS}ms var(--ease-soft)`
+											: `opacity ${TITLE_DISMISS_MS}ms var(--ease-soft), color 500ms var(--ease-soft), filter 500ms var(--ease-soft)`
 									}}
 								>
 									{PRESENT.year}

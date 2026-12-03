@@ -74,11 +74,19 @@ export function useStageGeometry() {
 			setGeometry(next);
 		};
 
+		// The stage follows the dynamic viewport, so a collapsing mobile toolbar changes its height
+		// without necessarily resizing the window. Observing the stage itself keeps the ring, slot and
+		// photograph measured against the box they are actually drawn in.
+		const observer =
+			typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+		if (observer && stageRef.current) observer.observe(stageRef.current);
+
 		measure();
 		window.addEventListener('resize', measure);
 		void document.fonts.ready.then(measure).catch(() => undefined);
 		return () => {
 			cancelled = true;
+			observer?.disconnect();
 			window.removeEventListener('resize', measure);
 		};
 	}, []);
