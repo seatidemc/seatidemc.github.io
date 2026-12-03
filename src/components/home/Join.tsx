@@ -39,7 +39,7 @@ export function Join() {
 								align="left"
 								prefixIcon={SeatideMoonIcon}
 								prefixIconEndColor="#ffcf1e"
-								textClassName="text-[min(2rem,13cqi)] sm:text-[min(4rem,13cqi)]"
+								textClassName="text-[min(2.5rem,13cqi)] sm:text-[min(4rem,13cqi)]"
 								description='有任何问题？随时欢迎加入 QQ 讨论群与我们交流。'
 							>
 								加入 SEATiDE

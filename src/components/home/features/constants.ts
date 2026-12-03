@@ -87,6 +87,14 @@ export const SCENE_TEXT_LEAVE_GAIN = 1.45;
 /** Pixels the copy rises while it is faded out. */
 export const SCENE_TEXT_RISE = 12;
 
+/**
+ * The scene copy's mobile font size, in px, and line height. Mirrors SCENE_TEXT's `text-[2rem]`
+ * and SceneCopy's `leading-[1.5]`: the narrow layout reserves room under the rail from them, since
+ * the copy itself is absolutely placed and never feeds back into the stage's measured layout.
+ */
+export const SCENE_TEXT_MOBILE_PX = 32;
+export const SCENE_TEXT_LINE_HEIGHT = 1.5;
+
 /** The width, in px, at which the stage swaps its ring layout for the narrow rail (Tailwind's `md`). */
 export const MD_MIN_WIDTH = 768;
 

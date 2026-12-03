@@ -332,6 +332,16 @@
 	transform: translate3d(0, 0, 0) scale(1);
 }
 
+/* A narrow screen has no side room: a horizontal reveal offset would push full-width content
+   past the viewport edge and widen the whole page (and with it the fixed nav), so above the md
+   breakpoint's side-by-side layouts the reveal travels vertically only. */
+@media (max-width: 767px) {
+	[data-reveal='left'],
+	[data-reveal='right'] {
+		--rv-x: 0px !important;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;

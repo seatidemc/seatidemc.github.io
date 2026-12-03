@@ -14,6 +14,7 @@ export const TITLE_TEXT =
 /** The title's white bloom. It sits on the painted copy alone: a filter over the hidden layout copy would paint its glow. */
 export const TITLE_GLOW = 'drop-shadow-[0_0_18px_rgb(255_255_255/0.45)]';
 
+/** The scene copy. Its mobile size is mirrored by SCENE_TEXT_MOBILE_PX in constants.ts, which the narrow layout uses to size the copy block. */
 export const SCENE_TEXT =
-	'font-minecraft-sc text-[1.5rem] text-white drop-shadow-[0_0_16px_rgb(255_255_255/0.4)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(2rem,2.8vw,2.5rem)]';
+	'font-minecraft-sc text-[2rem] text-white drop-shadow-[0_0_16px_rgb(255_255_255/0.4)] [text-shadow:0_2px_10px_rgb(0_0_0/0.45)] md:text-[clamp(2rem,2.8vw,2.5rem)]';
 
