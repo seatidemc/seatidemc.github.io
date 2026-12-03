@@ -107,7 +107,7 @@ type SectionTitleProps = {
 };
 
 /** Default type scale of a section heading, replaced by `textClassName` when a caller needs another. */
-const TITLE_TEXT_SCALE = 'text-[2rem] sm:text-[4rem]';
+const TITLE_TEXT_SCALE = 'text-[2.5rem] sm:text-[4rem]';
 
 /**
  * A section heading with a plain typewriter reveal. The full text is always present for layout and
