@@ -23,6 +23,12 @@ import {
 export function Nav() {
 	const { barActive, active, pill, setPill, selectSection } = useActiveSection();
 	const [open, setOpen] = useState(false);
+	// Below `md` the link list is hidden, so the condensed bar names the section it is on instead.
+	// 加入 needs no entry: the white button already carries it.
+	const activeLabel =
+		active !== '' && active !== 'join'
+			? navLinks.find((link) => link.href === `#${active}`)?.label
+			: undefined;
 
 	const reduced = useReducedMotion();
 	const presence = useMotionValue(0);
@@ -130,6 +136,25 @@ export function Nav() {
 						</motion.span>
 					) : null}
 
+					{barActive ? (
+						<motion.button
+							layout
+							transition={morph}
+							type="button"
+							className="tap-scale inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 hover:scale-[1.03] md:hidden"
+							aria-label={open ? '关闭菜单' : '打开菜单'}
+							aria-expanded={open}
+							aria-controls="mobile-nav"
+							onClick={() => setOpen((value) => !value)}
+						>
+							{open ? (
+								<Close width={18} height={18} shapeRendering="crispEdges" />
+							) : (
+								<Menu width={18} height={18} shapeRendering="crispEdges" />
+							)}
+						</motion.button>
+					) : null}
+
 					<motion.a
 						layout
 						transition={morph}
@@ -139,6 +164,19 @@ export function Nav() {
 						<img src="/seatide.svg" alt="" width={24} height={24} className="h-6 w-6" />
 						<span className="text-[14px] font-semibold tracking-tight text-white">SEATiDE</span>
 					</motion.a>
+
+					{activeLabel ? (
+						<motion.span
+							layout
+							transition={morph}
+							className="relative ml-1 min-w-0 md:hidden"
+						>
+							<span aria-hidden="true" className={ACTIVE_PILL} />
+							<span className="relative z-10 block truncate px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap text-white">
+								{activeLabel}
+							</span>
+						</motion.span>
+					) : null}
 
 					<motion.span
 						layout
@@ -250,25 +288,6 @@ export function Nav() {
 						) : null}
 						<span className="relative z-10">{JOIN_LINK.label}</span>
 					</motion.a>
-
-					{barActive ? (
-						<motion.button
-							layout
-							transition={morph}
-							type="button"
-							className="tap-scale ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 hover:scale-[1.03] md:hidden"
-							aria-label={open ? '关闭菜单' : '打开菜单'}
-							aria-expanded={open}
-							aria-controls="mobile-nav"
-							onClick={() => setOpen((value) => !value)}
-						>
-							{open ? (
-								<Close width={18} height={18} shapeRendering="crispEdges" />
-							) : (
-								<Menu width={18} height={18} shapeRendering="crispEdges" />
-							)}
-						</motion.button>
-					) : null}
 				</motion.nav>
 			</motion.div>
 
