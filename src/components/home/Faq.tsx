@@ -73,7 +73,7 @@ export function Faq() {
 
 				<Reveal variant="fade" delay={120}>
 					<p className="mt-7 text-center text-[13px] text-ink-faint">
-						更多问题，欢迎查阅{' '}
+						更多问题，欢迎查阅
 						<a
 							href={siteLinks.wiki}
 							target="_blank"

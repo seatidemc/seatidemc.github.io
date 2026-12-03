@@ -136,7 +136,6 @@ export function Team() {
               align="left"
               prefixIcon={Users}
               prefixIconEndColor="#ffcf1e"
-              description="SEATiDE 由几名玩家在业余时间共同维护：游戏里的世界、服务器背后的技术，以及你正在浏览的这个网站，都来自他们。"
             >
               运营团队
             </SectionTitle>
