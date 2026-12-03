@@ -385,3 +385,19 @@
 		scale: 1;
 	}
 }
+
+/* ---------- Timeline ---------- */
+/*
+ * On mobile every milestone sits left-aligned under the rail, so the rows do not
+ * alternate sides and all of them slide in from the right. The alternating side
+ * (and its mirrored entrance) only kicks in once the two-column layout starts.
+ */
+.timeline-entry {
+	--rv-x: 28px;
+}
+
+@media (min-width: 48rem) {
+	.timeline-entry--flipped {
+		--rv-x: -28px;
+	}
+}

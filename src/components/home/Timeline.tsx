@@ -119,11 +119,13 @@ export function Timeline() {
 									</div>
 
 									<Reveal
-										variant={flipped ? 'left' : 'right'}
+										variant="fade"
 										delay={90}
 										className={[
-											'min-w-0',
-											flipped ? 'md:order-1 md:text-right' : 'md:order-3'
+											'min-w-0 timeline-entry',
+											flipped
+												? 'timeline-entry--flipped md:order-1 md:text-right'
+												: 'md:order-3'
 										].join(' ')}
 									>
 										<div
