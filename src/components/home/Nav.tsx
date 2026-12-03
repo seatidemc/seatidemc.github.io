@@ -135,34 +135,38 @@ export function Nav() {
 						</motion.span>
 					) : null}
 
-					{barActive ? (
-						<motion.button
+					{/* Menu trigger and logo travel as one group, so `justify-between` spends the row's
+					    slack after the brand rather than between the trigger and it. */}
+					<motion.div layout transition={morph} className="flex shrink-0 items-center gap-0.5">
+						{barActive ? (
+							<motion.button
+								layout
+								transition={morph}
+								type="button"
+								className="tap-scale inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 hover:scale-[1.03] md:hidden"
+								aria-label={open ? '关闭菜单' : '打开菜单'}
+								aria-expanded={open}
+								aria-controls="mobile-nav"
+								onClick={() => setOpen((value) => !value)}
+							>
+								{open ? (
+									<Close width={18} height={18} shapeRendering="crispEdges" />
+								) : (
+									<Menu width={18} height={18} shapeRendering="crispEdges" />
+								)}
+							</motion.button>
+						) : null}
+
+						<motion.a
 							layout
 							transition={morph}
-							type="button"
-							className="tap-scale inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white hover:bg-white/10 hover:scale-[1.03] md:hidden"
-							aria-label={open ? '关闭菜单' : '打开菜单'}
-							aria-expanded={open}
-							aria-controls="mobile-nav"
-							onClick={() => setOpen((value) => !value)}
+							href="#top"
+							className="flex shrink-0 items-center gap-2 pl-0.5 pr-1 md:pl-2"
 						>
-							{open ? (
-								<Close width={18} height={18} shapeRendering="crispEdges" />
-							) : (
-								<Menu width={18} height={18} shapeRendering="crispEdges" />
-							)}
-						</motion.button>
-					) : null}
-
-					<motion.a
-						layout
-						transition={morph}
-						href="#top"
-						className="flex shrink-0 items-center gap-2 pl-2 pr-1"
-					>
-						<img src="/seatide.svg" alt="" width={24} height={24} className="h-6 w-6" />
-						<span className="text-[14px] font-semibold tracking-tight text-white">SEATiDE</span>
-					</motion.a>
+							<img src="/seatide.svg" alt="" width={24} height={24} className="h-6 w-6" />
+							<span className="text-[14px] font-semibold tracking-tight text-white">SEATiDE</span>
+						</motion.a>
+					</motion.div>
 
 					{activeLabel ? (
 						<motion.span
