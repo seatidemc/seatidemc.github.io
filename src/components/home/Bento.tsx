@@ -19,26 +19,68 @@ const valueClass = 'font-semibold leading-none tracking-[-0.045em] text-ink';
 /** Tiles the focus effect can single out, in the order they sit on the board. */
 type FocusKey = 'cpu' | 'bandwidth' | 'memory' | 'tilab' | 'since' | 'photo' | 'cost';
 
+/** One run of note copy; `strong` marks a keyword that reads in pure white. */
+type NotePart = { text: string; strong?: boolean };
+
 /** What the focus effect knows about the tile under the pointer. */
 type FocusState = {
 	key: FocusKey;
 	/** Placeholder copy; per-card explanatory text will replace it later. */
-	note: string;
+	note: NotePart[];
 	/** Viewport-space box the note occupies, measured against the focused tile. */
 	box: CSSProperties;
 	/** Which edge of the box the note text hugs. */
 	align: 'start' | 'end' | 'center';
 };
 
-/** Placeholder annotations, one per tile, until real copy lands. */
-const FOCUS_NOTES: Record<FocusKey, string> = {
-	cpu: '无论是经典的至强铂金 CPU 还是强劲的至强六代 CPU，有需求就随时安排',
-	bandwidth: '始终采用 100Mbps 峰值带宽，网络不再是游戏体验瓶颈',
-	memory: '根据活跃玩家数量，我们可扩展到至多 64GB 运行内存',
-	tilab: '服务器由自研的调度平台 TiLab（钛金属实验室）强力驱动',
-	since: '丰富的开服经验：最早可追溯至 2017 年的领地生活服务器',
-	photo: '在这里留下属于你的痕迹，书写属于你的故事',
-	cost: '通过弹性调配，我们可以避免长期空置带来的无谓消耗，实现较低的日成本'
+/** Placeholder annotations, one per tile: dim copy with one or two keywords in pure white. */
+const FOCUS_NOTES: Record<FocusKey, NotePart[]> = {
+	cpu: [
+		{ text: '无论是经典的' },
+		{ text: '至强铂金 CPU', strong: true },
+		{ text: ' 还是强劲的' },
+		{ text: '至强六代 CPU', strong: true },
+		{ text: '，有需求就随时安排' }
+	],
+	bandwidth: [
+		{ text: '采用 ' },
+		{ text: '100Mbps 峰值带宽', strong: true },
+		{ text: '，网络不再是瓶颈' }
+	],
+	memory: [
+		{ text: '根据' },
+		{ text: '活跃玩家数量', strong: true },
+		{ text: '，我们可扩展到' },
+		{ text: '至多 64GB', strong: true },
+		{ text: '运行内存'}
+	],
+	tilab: [
+		{ text: '服务器由' },
+		{ text: '自研的调度平台', strong: true },
+		{ text: ' ' },
+		{ text: 'TiLab', strong: true },
+		{ text: '（钛金属实验室）强力驱动' }
+	],
+	since: [
+		{ text: '丰富的开服经验：最早可追溯至 ' },
+		{ text: '2017 年', strong: true },
+		{ text: '的' },
+		{ text: '领地生活服务器', strong: true }
+	],
+	photo: [
+		{ text: '在这里留下属于' },
+		{ text: '你的痕迹', strong: true },
+		{ text: '，书写属于' },
+		{ text: '你的故事', strong: true }
+	],
+	cost: [
+		{ text: '通过' },
+		{ text: '弹性调配', strong: true },
+		{ text: '，我们可以避免长期空置带来的'},
+		{ text: '无谓消耗', strong: true },
+		{ text: '实现' },
+		{ text: '较低的日成本', strong: true }
+	]
 };
 
 /** Scrim fade time. The focused tile stays raised for its whole run so it never dips mid-fade. */
@@ -641,8 +683,16 @@ export function Bento() {
 									}
 									transition={{ duration: reduced ? 0 : 0.42, ease: EASE_SOFT }}
 								>
-									<p className="w-full max-w-[min(26rem,100%)] text-4xl font-medium leading-[1.2] tracking-[-0.02em] text-balance text-ink">
-										{focus.note}
+									<p className="w-full max-w-[min(26rem,100%)] text-4xl font-medium leading-[1.2] tracking-[-0.02em] text-balance text-ink-faint">
+										{focus.note.map((part, index) =>
+											part.strong ? (
+												<span key={index} className="text-white">
+													{part.text}
+												</span>
+											) : (
+												part.text
+											)
+										)}
 									</p>
 								</motion.div>
 							) : null}
