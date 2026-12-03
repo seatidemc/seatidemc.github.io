@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import {
 	RING_ARC_DRAW_OPACITY,
-	RING_ARC_FADE_ID,
 	RING_ARC_HOLE_PAD,
 	RING_ARC_MASK_ID,
 	RING_ARC_REST_OPACITY,
@@ -49,17 +48,6 @@ export function RingArc(props: {
 			preserveAspectRatio="none"
 		>
 			<defs>
-				<linearGradient
-					id={RING_ARC_FADE_ID}
-					gradientUnits="userSpaceOnUse"
-					x1={0}
-					y1={arc.fadeStart}
-					x2={0}
-					y2={arc.fadeEnd}
-				>
-					<stop offset={0} stopColor="rgb(255 255 255)" />
-					<stop offset={1} stopColor="rgb(255 255 255 / 0)" />
-				</linearGradient>
 				<mask
 					id={RING_ARC_MASK_ID}
 					maskUnits="userSpaceOnUse"
@@ -86,7 +74,7 @@ export function RingArc(props: {
 				d={arc.path}
 				pathLength={1}
 				fill="none"
-				stroke={`url(#${RING_ARC_FADE_ID})`}
+				stroke="rgb(255 255 255)"
 				strokeWidth={RING_ARC_STROKE_WIDTH}
 				strokeLinecap="round"
 				opacity={strokeOpacity}

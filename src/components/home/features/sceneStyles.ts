@@ -16,6 +16,17 @@ import { clampEase, smooth } from './math';
 
 export const fadeOf = (fades: number[], index: number) => fades[index] ?? 0;
 
+/**
+ * The stage keeps its top and dissolves out over its last stretch, so the page behind shows
+ * through. The mask is applied to the exiting stage as a whole — backdrop and ring alike — so
+ * everything on it feathers out together.
+ */
+export const footMaskStyle = (fade: number): CSSProperties => {
+	if (fade <= 0) return {};
+	const image = `linear-gradient(to bottom, black calc(100% - ${fade.toFixed(2)}%), transparent 100%)`;
+	return { maskImage: image, WebkitMaskImage: image };
+};
+
 /** How far the scene after `index` has come in; the last scene has nothing following it. */
 const nextFade = (fades: number[], index: number) =>
 	index === SCENE_COUNT - 1 ? 0 : fadeOf(fades, index + 1);

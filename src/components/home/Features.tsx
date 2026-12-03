@@ -20,7 +20,7 @@ import { RelayLabels } from './features/RelayLabels';
 import { RingArc } from './features/RingArc';
 import { SceneCopy } from './features/SceneCopy';
 import { StageBackdrop } from './features/StageBackdrop';
-import { selectTypingScene } from './features/sceneStyles';
+import { footMaskStyle, selectTypingScene } from './features/sceneStyles';
 import { useNarrowLayout } from './features/useNarrowLayout';
 import { useSceneStepper } from './features/useSceneStepper';
 import { useSceneTyping } from './features/useSceneTyping';
@@ -122,17 +122,21 @@ export function Features() {
 				    scroll clock reads its length rather than the stage's, so the animation's ruler holds
 				    steady while the stage grows and shrinks. */}
 				<div ref={stageRef} className="sticky top-0 h-dvh overflow-hidden">
-					<StageBackdrop
-						presentInView={presentInView}
-						imageStyle={imageStyle}
-						fades={fades}
-						reduced={reduced}
-						eased={eased}
-						handoff={handoff}
-						footFade={footFade}
-					/>
+					{/* The foot feather masks the exiting stage as one layer: the backdrop and the
+					    ring dissolve together, so the hairline is covered by the hand-off into the
+					    canvas rather than running on past it. */}
+					<div className="pointer-events-none absolute inset-0" style={footMaskStyle(footFade)}>
+						<StageBackdrop
+							presentInView={presentInView}
+							imageStyle={imageStyle}
+							fades={fades}
+							reduced={reduced}
+							eased={eased}
+							handoff={handoff}
+						/>
 
-					<RingArc geometry={geometry} placements={labelPlacements} draw={handoff} />
+						<RingArc geometry={geometry} placements={labelPlacements} draw={handoff} />
+					</div>
 
 					<div className="pointer-events-none absolute inset-0 mx-auto w-full max-w-[1200px] px-5">
 						<div aria-hidden="true" className="relative h-full">

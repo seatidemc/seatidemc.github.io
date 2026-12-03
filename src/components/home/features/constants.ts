@@ -43,12 +43,6 @@ export const RING_SPREAD_FRACTION = 0.2;
 export const RING_CENTER_X = 0.66;
 /** How far past the wheel's last station the ring's root runs on, in radians. */
 export const RING_ROOT_TAIL = 0.22;
-/** Share of the stage the root's fade-out occupies, and the range that share is kept within, in px. */
-export const RING_ROOT_FADE_SHARE = 0.18;
-export const RING_ROOT_FADE_MIN = 90;
-export const RING_ROOT_FADE_MAX = 180;
-/** Id of the gradient that thins the ring's root out; one arc is drawn per page. */
-export const RING_ARC_FADE_ID = 'ring-arc-root-fade';
 /**
  * Opacity of the ring's hairline as it starts to draw and once it is fully drawn: a bright white
  * stroke that dims steadily with the scroll as it is drawn in.

@@ -2,9 +2,6 @@ import { scenes } from '@/content/home';
 import {
 	MD_MIN_WIDTH,
 	RING_CENTER_X,
-	RING_ROOT_FADE_MAX,
-	RING_ROOT_FADE_MIN,
-	RING_ROOT_FADE_SHARE,
 	RING_ROOT_TAIL,
 	RING_SPREAD_FRACTION,
 	SCENE_COUNT,
@@ -253,13 +250,11 @@ export function measureGeometry(input: {
 
 /**
  * The left side of the ring as a single arc. The track spans every station the wheel can put a
- * label on, and below the last one its root runs on a little further before thinning out, so the
- * hairline never ends in mid-air.
+ * label on, and below the last one its root runs on a little further, so the hairline carries the
+ * eye past the last label instead of stopping at it.
  */
 export function computeRingArc(geometry: Geometry): {
 	path: string;
-	fadeStart: number;
-	fadeEnd: number;
 	/** Path fraction where the arc crosses the stage's top edge. */
 	stageStart: number;
 	/** Path fraction where the arc crosses the stage's foot. */
@@ -276,15 +271,6 @@ export function computeRingArc(geometry: Geometry): {
 	const rootY = centerY + radius * Math.sin(Math.PI - lower);
 	const headX = centerX + radius * Math.cos(Math.PI + half);
 	const headY = centerY + radius * Math.sin(Math.PI + half);
-	// The stroke keeps its weight through the stations and thins to nothing along the root.
-	// Where the root leaves the stage before it can finish, the fade is pulled up so the
-	// hairline still dissolves instead of being cut by the stage edge.
-	const fadeEnd = Math.min(rootY, geometry.stageH);
-	const fadeSpan = Math.min(
-		RING_ROOT_FADE_MAX,
-		Math.max(RING_ROOT_FADE_MIN, geometry.stageH * RING_ROOT_FADE_SHARE)
-	);
-	const fadeStart = Math.max(0, Math.min(centerY + radius * Math.sin(half), fadeEnd - fadeSpan));
 
 	// The arc's head and root both run off the stage. A reveal that waits for the head to reach the
 	// top edge looks late: the first fifth of the path draws where nothing can be seen. These
@@ -295,8 +281,6 @@ export function computeRingArc(geometry: Geometry): {
 
 	return {
 		path: `M ${headX} ${headY} A ${radius} ${radius} 0 0 0 ${rootX} ${rootY}`,
-		fadeStart,
-		fadeEnd: Math.max(fadeEnd, fadeStart + 1),
 		stageStart: clamp01((half - above) / sweep),
 		stageEnd: clamp01((half + below) / sweep)
 	};
