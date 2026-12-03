@@ -4,6 +4,7 @@ import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { GlassSheen, useGlassHover } from '@/components/glassHover';
 import { navLinks } from '@/content/home';
 import { MobileMenu } from './nav/MobileMenu';
+import { RollingLabel } from './nav/RollingLabel';
 import { useActiveSection } from './nav/useActiveSection';
 import { usePillDrag } from './nav/usePillDrag';
 import {
@@ -25,10 +26,8 @@ export function Nav() {
 	const [open, setOpen] = useState(false);
 	// Below `md` the link list is hidden, so the condensed bar names the section it is on instead.
 	// 加入 needs no entry: the white button already carries it.
-	const activeLabel =
-		active !== '' && active !== 'join'
-			? navLinks.find((link) => link.href === `#${active}`)?.label
-			: undefined;
+	const activeIndex = navLinks.findIndex((link) => link.href === `#${active}`);
+	const activeLabel = activeIndex >= 0 ? navLinks[activeIndex].label : undefined;
 
 	const reduced = useReducedMotion();
 	const presence = useMotionValue(0);
@@ -169,11 +168,11 @@ export function Nav() {
 						<motion.span
 							layout
 							transition={morph}
-							className="relative ml-1 min-w-0 md:hidden"
+							className="relative ml-2.5 mr-1.5 min-w-0 md:hidden"
 						>
 							<span aria-hidden="true" className={ACTIVE_PILL} />
-							<span className="relative z-10 block truncate px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap text-white">
-								{activeLabel}
+							<span className="relative z-10 block px-3.5 py-2 text-[13px] font-medium text-white">
+								<RollingLabel label={activeLabel} index={activeIndex} />
 							</span>
 						</motion.span>
 					) : null}

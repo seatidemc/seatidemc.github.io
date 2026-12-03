@@ -251,6 +251,115 @@
 	animation-delay: var(--d, 0ms);
 }
 
+/* ---------- Nav rolling label ---------- */
+/* The nav's current-section chip swaps labels with the archived year digits' blurred vertical
+   roll: the new label rises in while the old leaves, and the mask softens both at the chip's
+   edges. Forward through the nav rolls up; back rolls down. */
+.nav-roll {
+	position: relative;
+	display: block;
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(
+		to bottom,
+		transparent 0%,
+		#000 22%,
+		#000 78%,
+		transparent 100%
+	);
+	mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.nav-roll-live,
+.nav-roll-ghost {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.nav-roll-ghost {
+	position: absolute;
+	inset: 0;
+}
+
+.nav-roll[data-roll='true'][data-dir='down'] .nav-roll-live {
+	animation: nav-roll-in-down 0.52s var(--ease-soft) both;
+}
+
+.nav-roll[data-roll='true'][data-dir='down'] .nav-roll-ghost {
+	animation: nav-roll-out-down 0.52s var(--ease-soft) both;
+}
+
+.nav-roll[data-roll='true'][data-dir='up'] .nav-roll-live {
+	animation: nav-roll-in-up 0.52s var(--ease-soft) both;
+}
+
+.nav-roll[data-roll='true'][data-dir='up'] .nav-roll-ghost {
+	animation: nav-roll-out-up 0.52s var(--ease-soft) both;
+}
+
+@keyframes nav-roll-in-down {
+	from {
+		opacity: 0;
+		transform: translateY(46%);
+		filter: blur(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+@keyframes nav-roll-out-down {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-46%);
+		filter: blur(4px);
+	}
+}
+
+@keyframes nav-roll-in-up {
+	from {
+		opacity: 0;
+		transform: translateY(-46%);
+		filter: blur(4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+}
+
+@keyframes nav-roll-out-up {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+		filter: blur(0);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(46%);
+		filter: blur(4px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nav-roll-ghost {
+		display: none !important;
+	}
+
+	.nav-roll[data-roll='true'] .nav-roll-live {
+		animation: none !important;
+	}
+}
+
 /* A section title's trailing icon breathes from dim to white and back. */
 .title-icon-pulse {
 	animation: title-icon-pulse 2.4s ease-in-out infinite;
