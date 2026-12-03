@@ -145,14 +145,11 @@ export const LABEL_ENTER_STAGGER =
 	SCENE_COUNT > 1 ? Math.min(0.035, 0.6 / (SCENE_COUNT - 1)) : 0;
 
 /**
- * Pixels of blur a label's glass carries at full frost, and the share of the relay over which
- * that frost develops once the label has faded in. Fading a whole pill blends its frosted
- * backdrop with the sharp scene behind it, so its blur cannot be complete while the fade runs —
- * it would appear to snap on at the end. Instead the glass deepens from clear to fully frosted
- * over this stretch after the fade, carrying the blur in gradually.
+ * Pixels of blur a label's glass carries at full presence. The entrance ramps the surface — tint,
+ * rims and this blur — through the label's `presence`, because fading an ancestor would switch the
+ * backdrop filter off instead of fading it.
  */
 export const LABEL_FROST_PX = 10;
-export const LABEL_FROST_RAMP_SHARE = 0.18;
 
 /** Relay point at which the last label finishes entering; the staged hand-off below waits for it. */
 export const LABEL_ENTER_END = LABEL_ENTER_SHARE + (SCENE_COUNT - 1) * LABEL_ENTER_STAGGER;

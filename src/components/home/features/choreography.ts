@@ -7,8 +7,6 @@ import {
 	LABEL_ENTER_SHARE,
 	LABEL_ENTER_STAGGER,
 	LABEL_FOLD_SPAN,
-	LABEL_FROST_PX,
-	LABEL_FROST_RAMP_SHARE,
 	LABEL_RELAY_STAGGER
 } from './constants';
 import type { Geometry, LabelPlacement } from './geometry';
@@ -27,17 +25,6 @@ export const handoffOf = (relay: number, reduced: boolean) =>
 export const labelEnter = (relay: number, index: number, reduced: boolean) => {
 	if (reduced) return 1;
 	return clampEase((relay - index * LABEL_ENTER_STAGGER) / LABEL_ENTER_SHARE);
-};
-
-/**
- * How strongly a label's glass is frosted. A label starts clear as it fades in, and its frost
- * develops over the scroll that follows, so the blur arrives gradually instead of appearing to
- * snap on with the fade's last frame.
- */
-export const labelFrost = (relay: number, index: number, reduced: boolean) => {
-	if (reduced) return LABEL_FROST_PX;
-	const fadeEnd = index * LABEL_ENTER_STAGGER + LABEL_ENTER_SHARE;
-	return LABEL_FROST_PX * clampEase((relay - fadeEnd) / LABEL_FROST_RAMP_SHARE);
 };
 
 /**

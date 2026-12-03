@@ -1,5 +1,5 @@
 import { scenes } from '@/content/home';
-import { labelEnter, labelFrost } from './choreography';
+import { labelEnter } from './choreography';
 import type { LabelPlacement } from './geometry';
 import { SceneLabel } from './SceneLabel';
 
@@ -32,7 +32,6 @@ export function RelayLabels(props: RelayLabelsProps) {
 						key={index}
 						scene={scene}
 						enter={labelEnter(relay, index, reduced)}
-						frost={labelFrost(relay, index, reduced)}
 						dx={placement?.dx ?? 0}
 						dy={placement?.dy ?? 0}
 						lit={lit}

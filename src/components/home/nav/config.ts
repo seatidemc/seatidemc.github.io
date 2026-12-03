@@ -38,6 +38,14 @@ export const SLIDER_SPRING = { type: 'spring', stiffness: 420, damping: 36, mass
 export const PILL_FADE = 240;
 export const PILL_FADE_TRANSITION = { duration: PILL_FADE / 1000, ease: EASE_SOFT } as const;
 
+/** The mobile menu's drop-in: a short travel from under the bar, scaling up as it fades in. */
+export const MOBILE_MENU = { duration: 0.32, ease: EASE_SOFT } as const;
+
+/** The menu's exit dissolve: the glass and rows fade across the whole retreat. EASE_SOFT
+ *  front-loads the fade and empties the panel in its first frames; a linear ramp keeps it
+ *  visible until the end, so the exit reads as a fade rather than a disappearance. */
+export const MOBILE_MENU_FADE = { duration: MOBILE_MENU.duration, ease: 'linear' } as const;
+
 /** Spring the dragged pill changes width on as it moves between items of different widths. */
 export const DRAG_WIDTH = { type: 'spring', stiffness: 520, damping: 42, mass: 0.6 } as const;
 

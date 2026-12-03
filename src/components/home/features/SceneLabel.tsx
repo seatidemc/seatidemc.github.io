@@ -1,7 +1,9 @@
+import { useLayoutEffect } from 'react';
 import type { CSSProperties } from 'react';
+import { useMotionValue } from 'motion/react';
 import type { Scene } from '@/content/home';
 import { Glass } from '@/components/ui/Glass';
-import { GLASS_ENTER_SCALE, LABEL_DIM, LABEL_LIT_MS } from './constants';
+import { GLASS_ENTER_SCALE, LABEL_DIM, LABEL_FROST_PX, LABEL_LIT_MS } from './constants';
 
 const OVERLAY_CLASS = 'pointer-events-none absolute inset-0 rounded-[0.2em]';
 
@@ -15,8 +17,6 @@ type SceneLabelProps = {
 	scene: Scene;
 	/** How far the label has scaled in from its glass entry. */
 	enter: number;
-	/** Pixels of frost its glass carries this frame. */
-	frost: number;
 	dx: number;
 	dy: number;
 	lit: boolean;
@@ -32,9 +32,17 @@ type SceneLabelProps = {
  * all the way onto the ring.
  */
 export function SceneLabel(props: SceneLabelProps) {
-	const { scene, enter, frost, dx, dy, lit, dimmed, focus, registerRef } = props;
+	const { scene, enter, dx, dy, lit, dimmed, focus, registerRef } = props;
 	const { texture, name, text } = scene.label;
 	const settled = enter >= 1;
+	// The glass cannot fade with the pill's element opacity: any ancestor below 1 becomes a backdrop
+	// root and switches its `backdrop-filter` off until the fade settles, which is what the old
+	// delayed-frost workaround was hiding. Instead the surface's tint, rims and blur ramp through
+	// `presence`, while the copy and the washes inside the glass fade on their own.
+	const presence = useMotionValue(enter);
+	useLayoutEffect(() => {
+		presence.set(enter);
+	}, [presence, enter]);
 	// During the hand-off the glow and the wash scrub with the scroll; afterwards they cross-fade
 	// on their own transition.
 	const scrub = focus < 1;
@@ -48,15 +56,13 @@ export function SceneLabel(props: SceneLabelProps) {
 			ref={registerRef}
 			className="inline-block"
 			// Only the glass behind the labels is frosted; the copy and icons stay sharp in every
-			// phase. The entrance fades and scales the label in place; its glass starts clear and
-			// takes on its frost over the scroll that follows (see labelFrost), so the backdrop
-			// deepens into blur instead of switching to it at the fade's end.
+			// phase. The entrance scales the pill in place and ramps its glass through `presence`;
+			// opacity never touches this tree, so the blur stays live while the label fades in.
 			style={{
-				opacity: enter,
 				transform: settled
 					? undefined
 					: `scale(${GLASS_ENTER_SCALE + (1 - GLASS_ENTER_SCALE) * enter})`,
-				willChange: settled ? undefined : 'opacity, transform'
+				willChange: settled ? undefined : 'transform'
 			}}
 		>
 			<span
@@ -77,7 +83,8 @@ export function SceneLabel(props: SceneLabelProps) {
 						as="span"
 						interactive={false}
 						tone={0.1}
-						blur={frost}
+						blur={LABEL_FROST_PX}
+						presence={presence}
 						className="inline-flex items-center overflow-hidden rounded-[0.2em] px-[0.35em] py-[0.22em] leading-none [text-shadow:0_0_14px_rgb(255_255_255/0.4)]"
 					>
 						{/* Frost: a constant soft wash inside the glass, so the pill still reads as frosted
@@ -85,16 +92,19 @@ export function SceneLabel(props: SceneLabelProps) {
 						<span
 							aria-hidden="true"
 							className={OVERLAY_CLASS}
-							style={{ background: FROST_WASH }}
+							style={{ background: FROST_WASH, opacity: enter }}
 						/>
 						{/* The same white lift in every pill, in every phase: focus is carried by the glow
 						    and by the dark wash laid over the pill, never by the glass clearing. */}
 						<span
 							aria-hidden="true"
 							className={`${OVERLAY_CLASS} bg-white`}
-							style={{ opacity: 0.09 }}
+							style={{ opacity: 0.09 * enter }}
 						/>
-						<span className="relative flex items-center gap-[0.3em]">
+						<span
+							className="relative flex items-center gap-[0.3em]"
+							style={{ opacity: enter }}
+						>
 							{/* 16×16 的 Minecraft 材质按 2.5× / 3.5× 放大（移动端 40px、桌面 56px），
 							    配合 pixelated 渲染保持像素边缘清晰。 */}
 							<img

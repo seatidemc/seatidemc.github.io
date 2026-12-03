@@ -1,4 +1,5 @@
 import { motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import type { MotionValue } from 'motion/react';
 import type { ReactNode } from 'react';
 import { GlassSheen, useGlassHover } from '@/components/glassHover';
 
@@ -8,6 +9,8 @@ type GlassProps = {
 	tone?: number;
 	/** Backdrop blur at full presence, in pixels. */
 	blur?: number;
+	/** Optional ramp for the whole surface (tint, rims, blur) from zero to full; defaults to fully up. */
+	presence?: MotionValue<number>;
 	/** Pixels the surface lifts under the pointer; zero keeps it planted. */
 	lift?: number;
 	/** Share the surface grows by under the pointer. */
@@ -39,6 +42,7 @@ export function Glass({
 	as = 'div',
 	tone = 0.08,
 	blur = 14,
+	presence: presenceProp,
 	lift = 0,
 	growth = 0.02,
 	interactive = true,
@@ -57,7 +61,10 @@ export function Glass({
 	onClick
 }: GlassProps) {
 	const reduced = useReducedMotion();
-	const presence = useMotionValue(1);
+	// Its own opaque presence keeps every existing caller static; a caller that fades the surface
+	// in or out passes its own value, because element opacity would switch the backdrop filter off.
+	const ownPresence = useMotionValue(1);
+	const presence = presenceProp ?? ownPresence;
 	// A non-interactive surface never changes its hover value, so this same style is its static glass.
 	const hover = useGlassHover({ presence, tone, blur, lift, growth });
 	// `lift` reads downwards; the card raises, so the applied offset is its negative.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Close, Menu } from 'pixelarticons/react';
-import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { GlassSheen, useGlassHover } from '@/components/glassHover';
 import { navLinks } from '@/content/home';
 import { MobileMenu } from './nav/MobileMenu';
@@ -290,9 +290,11 @@ export function Nav() {
 				</motion.nav>
 			</motion.div>
 
-			{open && barActive ? (
-				<MobileMenu active={active} onSelect={selectSection} onClose={() => setOpen(false)} />
-			) : null}
+			<AnimatePresence>
+				{open && barActive ? (
+					<MobileMenu active={active} onSelect={selectSection} onClose={() => setOpen(false)} />
+				) : null}
+			</AnimatePresence>
 		</header>
 	);
 }
