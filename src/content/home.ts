@@ -195,6 +195,7 @@ export const teamMembers: TeamMember[] = [
 	{
 		name: 'litterwhite',
 		role: 'Plugin Developer',
+		avatar: '/img/team/litterwhite.webp',
 		bio: '不定期提出新的游戏想法，不定期设计和开发新插件，实现新玩法。',
 		focus: ['插件']
 	}
