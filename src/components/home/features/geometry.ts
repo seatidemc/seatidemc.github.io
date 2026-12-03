@@ -7,7 +7,9 @@ import {
 	RING_ROOT_FADE_SHARE,
 	RING_ROOT_TAIL,
 	RING_SPREAD_FRACTION,
-	SCENE_COUNT
+	SCENE_COUNT,
+	SCENE_TEXT_LINE_HEIGHT,
+	SCENE_TEXT_MOBILE_PX
 } from './constants';
 import { clamp01 } from './math';
 
@@ -207,8 +209,9 @@ export function measureGeometry(input: {
 		// Keep the rail high enough that the longest paragraph still ends inside the stage,
 		// even on a short landscape phone.
 		const textWidth = Math.max(220, contentRight - finalLeft);
-		const lineChars = Math.max(1, Math.floor(textWidth / 24));
-		const narrowTextHeight = Math.ceil(LONGEST_BODY / lineChars) * 24 * 1.5;
+		const lineChars = Math.max(1, Math.floor(textWidth / SCENE_TEXT_MOBILE_PX));
+		const narrowTextHeight =
+			Math.ceil(LONGEST_BODY / lineChars) * SCENE_TEXT_MOBILE_PX * SCENE_TEXT_LINE_HEIGHT;
 		const columnTop = Math.max(
 			16,
 			Math.min(stageH * 0.12, stageH - columnHeight - narrowGap - narrowTextHeight - 16)
