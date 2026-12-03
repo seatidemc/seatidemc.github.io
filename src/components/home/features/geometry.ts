@@ -76,14 +76,6 @@ export const ringTarget = (
 	top: ring.centerY + ring.radius * Math.sin(angle) - box.height / 2 - finalTop
 });
 
-/** A box's viewport rect relative to an ancestor. */
-export const toRect = (rect: DOMRect, base: DOMRect): Rect => ({
-	left: rect.left - base.left,
-	top: rect.top - base.top,
-	width: rect.width,
-	height: rect.height
-});
-
 /**
  * A box's laid-out rect relative to an ancestor, in layout coordinates. Unlike
  * getBoundingClientRect this ignores any transform on the way up, so the image slot inside a
@@ -144,6 +136,20 @@ export function measureGeometry(input: {
 
 	const contentRight = hostRect.left - stageRect.left + host.clientWidth - title.offsetLeft;
 	const beside = stageW >= MD_MIN_WIDTH;
+
+	// The heading paints the present year on its first line, whose box starts below the heading's
+	// top by the line's half-leading. The ghost year is `leading-none`, so its top is its text top.
+	// Measuring the ghost's layout rect (rather than its viewport rect) keeps an entry transform on
+	// the row it sits in from moving the spot the heading starts on, and the half-leading is taken
+	// off so the painted year's glyphs land on the ghost's, not below it.
+	const titleStyle = getComputedStyle(title);
+	const titleFontPx = parseFloat(titleStyle.fontSize);
+	const titleLinePx = parseFloat(titleStyle.lineHeight);
+	const halfLeading =
+		Number.isFinite(titleFontPx) && Number.isFinite(titleLinePx)
+			? Math.max(0, (titleLinePx - titleFontPx) / 2)
+			: 0;
+	const ghostRect = layoutRect(ghost, stage);
 
 	let labels: LabelBox[];
 	let text: SceneTextBox;
@@ -235,7 +241,7 @@ export function measureGeometry(input: {
 	return {
 		stageW,
 		stageH,
-		start: toRect(ghost.getBoundingClientRect(), stageRect),
+		start: { ...ghostRect, top: ghostRect.top - halfLeading },
 		finalLeft,
 		finalTop,
 		slot: layoutRect(slot, stage),

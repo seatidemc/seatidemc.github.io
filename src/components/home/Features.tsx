@@ -12,6 +12,7 @@ import { RingArc } from './features/RingArc';
 import { SceneCopy } from './features/SceneCopy';
 import { StageBackdrop } from './features/StageBackdrop';
 import { selectTypingScene } from './features/sceneStyles';
+import { useNarrowLayout } from './features/useNarrowLayout';
 import { useSceneTyping } from './features/useSceneTyping';
 import { useScrollTimeline } from './features/useScrollTimeline';
 import { useStageGeometry } from './features/useStageGeometry';
@@ -37,6 +38,11 @@ export function Features() {
 			runwayRef,
 			stageRef
 		});
+
+	// The narrow layout stacks the present row under the rail, where its year belongs to the row's
+	// copy: it fades in with that copy. Beside the ring the year is a column of its own, so it keeps
+	// the ghost year's entry cue and slides in from its edge.
+	const narrow = useNarrowLayout();
 
 	const typingScene = selectTypingScene(fades, arrived);
 	const { typing, hasTyped } = useSceneTyping(typingScene, reduced);
@@ -105,7 +111,11 @@ export function Features() {
 
 					<RingArc geometry={geometry} placements={labelPlacements} draw={handoff} />
 
-					<span aria-hidden="true" className={TIMELINE_LINE} style={{ opacity: 1 - chrome }} />
+					<div className="pointer-events-none absolute inset-0 mx-auto w-full max-w-[1200px] px-5">
+						<div aria-hidden="true" className="relative h-full">
+							<span className={TIMELINE_LINE} style={{ opacity: 1 - chrome }} />
+						</div>
+					</div>
 
 					<div
 						className="pointer-events-none absolute inset-0 flex items-center"
@@ -138,8 +148,9 @@ export function Features() {
 								{SUFFIX}
 							</span>
 							<Reveal
-								active={presentYearInView}
-								variant="left"
+								active={narrow ? presentInView : presentYearInView}
+								variant={narrow ? 'fade' : 'left'}
+								delay={narrow ? 90 : 0}
 								className={`absolute inset-0 ${TITLE_GLOW}`}
 							>
 								<span
