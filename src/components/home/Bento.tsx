@@ -432,13 +432,13 @@ export function Bento() {
 
 				<div
 					ref={boardRef}
-					className="relative grid grid-cols-1 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]"
+					className="relative grid grid-cols-2 gap-4 sm:grid-cols-6 lg:grid-cols-12 lg:auto-rows-[minmax(158px,auto)]"
 				>
 					{/* CPU 型号 — 左上第 1 张 */}
 					<Card
 						delay={0}
 						active={boardInView}
-						className="sm:col-span-6 lg:col-span-6 lg:row-span-2"
+						className="col-span-2 sm:col-span-6 lg:col-span-6 lg:row-span-2"
 						focusKey="cpu"
 						raised={raisedKey === 'cpu'}
 						onFocus={focusCard}
@@ -465,7 +465,7 @@ export function Bento() {
 					<Card
 						delay={70}
 						active={boardInView}
-						className="sm:col-span-3 lg:col-span-3"
+						className="col-span-1 sm:col-span-3 lg:col-span-3"
 						focusKey="bandwidth"
 						raised={raisedKey === 'bandwidth'}
 						onFocus={focusCard}
@@ -475,7 +475,9 @@ export function Bento() {
 						<CardIcon Icon={SpeedFast} />
 						<div className={`${valueClass} ${heroSize}`}>
 							100
-							<span className={`ml-2 align-baseline ${heroUnitClass}`}>
+							<span
+								className={`ml-2 align-baseline max-sm:ml-0 max-sm:block max-sm:mt-1 ${heroUnitClass}`}
+							>
 								Mbps
 							</span>
 						</div>
@@ -485,7 +487,7 @@ export function Bento() {
 					<Card
 						delay={140}
 						active={boardInView}
-						className="sm:col-span-3 lg:col-span-3"
+						className="col-span-1 sm:col-span-3 lg:col-span-3"
 						focusKey="memory"
 						raised={raisedKey === 'memory'}
 						onFocus={focusCard}
@@ -495,7 +497,9 @@ export function Bento() {
 						<CardIcon Icon={MemoryStick} />
 						<div className={`${valueClass} ${heroSize}`}>
 							8–64
-							<span className={`ml-2 align-baseline ${heroUnitClass}`}>
+							<span
+								className={`ml-2 align-baseline max-sm:ml-0 max-sm:block max-sm:mt-1 ${heroUnitClass}`}
+							>
 								GiB
 							</span>
 						</div>
@@ -506,7 +510,7 @@ export function Bento() {
 						variant="scale"
 						delay={210}
 						active={boardInView}
-						className={`sm:col-span-6 lg:col-span-6 ${raisedKey === 'tilab' ? 'z-[60]' : ''}`}
+						className={`col-span-2 sm:col-span-6 lg:col-span-6 ${raisedKey === 'tilab' ? 'z-[60]' : ''}`}
 						onPointerEnter={(event) => focusCard(event, 'tilab')}
 						onPointerLeave={() => releaseFocus('tilab')}
 					>
@@ -541,7 +545,7 @@ export function Bento() {
 					<Card
 						delay={280}
 						active={boardInView}
-						className="sm:col-span-6 lg:col-span-5"
+						className="col-span-2 sm:col-span-6 lg:col-span-5"
 						focusKey="since"
 						raised={raisedKey === 'since'}
 						onFocus={focusCard}
@@ -565,7 +569,7 @@ export function Bento() {
 						variant="scale"
 						delay={350}
 						active={boardInView}
-						className={`sm:col-span-6 lg:col-span-7 lg:row-span-2 ${raisedKey === 'photo' ? 'z-[60]' : ''}`}
+						className={`col-span-2 sm:col-span-6 lg:col-span-7 lg:row-span-2 ${raisedKey === 'photo' ? 'z-[60]' : ''}`}
 						onPointerEnter={(event) => focusCard(event, 'photo')}
 						onPointerLeave={() => releaseFocus('photo')}
 					>
@@ -591,7 +595,7 @@ export function Bento() {
 						variant="scale"
 						delay={420}
 						active={boardInView}
-						className={`sm:col-span-6 lg:col-span-5 ${raisedKey === 'cost' ? 'z-[60]' : ''}`}
+						className={`col-span-2 sm:col-span-6 lg:col-span-5 ${raisedKey === 'cost' ? 'z-[60]' : ''}`}
 						onPointerEnter={(event) => focusCard(event, 'cost')}
 						onPointerLeave={() => releaseFocus('cost')}
 					>
