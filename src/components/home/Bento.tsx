@@ -642,7 +642,7 @@ export function Bento() {
 						onPointerLeave={() => releaseFocus('cost')}
 					>
 						<Glass className="h-full overflow-hidden rounded-glass">
-							<DailyTrend label="日均成本" value="2.5" />
+							<DailyTrend label="日均成本" value="2.81" />
 						</Glass>
 					</Reveal>
 
