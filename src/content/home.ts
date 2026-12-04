@@ -102,12 +102,12 @@ export const scenes: Scene[] = [
 	},
 	{
 		label: { text: '不止原版', texture: 'amethyst_shard', name: '紫水晶碎片' },
-		body: '在原版生存的基础上，我们加入了与世界观相融的额外游戏内容供你来探索和体验，并会不定期地增添全新内容。',
+		body: '在原版生存的基础上，开发团队会定期围绕世界观、结合玩家反馈向游戏添加新主题内容，当前正开发的是网络科技。',
 		image: '/img/scenes/beyond-vanilla.webp',
 		items: [
 			{ keyword: '世界观', texture: 'filled_map', name: '地图' },
-			{ keyword: '探索', texture: 'spyglass', name: '望远镜' },
-			{ keyword: '体验', texture: 'experience_bottle', name: '附魔之瓶' }
+			{ keyword: '玩家反馈', texture: 'oak_sign', name: '橡木告示牌' },
+			{ keyword: '网络科技', texture: 'copper_ingot', name: '铜锭' }
 		]
 	},
 	{
