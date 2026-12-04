@@ -64,6 +64,13 @@ export const LABEL_LIT_MS = 460;
  */
 export const LABEL_ACTIVATE_SHARE = 0.4;
 /**
+ * Scroll offset, in svh, at which scene `index`'s label rests exactly on the station: its scene has
+ * taken over and the wheel has turned far enough to centre that pill. A label click settles the page
+ * here, so the timeline itself carries the travel and lights the pill.
+ */
+export const sceneFocus = (index: number) =>
+	SCENE_START_SVH + (index + LABEL_ACTIVATE_SHARE) * SCENE_SVH;
+/**
  * How far a label that is not the focused one is darkened. The label is dimmed by laying a dark
  * wash over it rather than by lowering its opacity: a see-through pill would also let the ring's
  * hairline show through its glass.

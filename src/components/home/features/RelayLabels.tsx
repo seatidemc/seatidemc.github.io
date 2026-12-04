@@ -11,6 +11,8 @@ type RelayLabelsProps = {
 	focus: number;
 	relay: number;
 	reduced: boolean;
+	/** Brings scene `index` to the station when its label is clicked or activated. */
+	onSelect: (index: number) => void;
 };
 
 /**
@@ -19,7 +21,7 @@ type RelayLabelsProps = {
  * finished enlarging it.
  */
 export function RelayLabels(props: RelayLabelsProps) {
-	const { placements, labelSetters, litLabel, focus, relay, reduced } = props;
+	const { placements, labelSetters, litLabel, focus, relay, reduced, onSelect } = props;
 
 	return (
 		<span className="mt-5 flex flex-wrap items-center gap-3 font-minecraft-sc text-[2.5rem] text-white md:gap-4 lg:text-[4rem]">
@@ -40,6 +42,7 @@ export function RelayLabels(props: RelayLabelsProps) {
 						dimmed={litLabel >= 0 && !lit}
 						focus={focus}
 						registerRef={labelSetters[index]}
+						onSelect={() => onSelect(index)}
 					/>
 				);
 			})}

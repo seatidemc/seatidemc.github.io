@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Reveal } from '@/components/motion/Reveal';
 import {
@@ -10,7 +10,8 @@ import { useActiveTimelineRow } from '@/components/home/useTimelineFocus';
 import {
 	EXIT_FEATHER,
 	RUNWAY_HEIGHT_SVH,
-	TITLE_DISMISS_MS
+	TITLE_DISMISS_MS,
+	sceneFocus
 } from './features/constants';
 import { handoffOf, introChrome, introTyped, placeLabels } from './features/choreography';
 import { lerp, smooth } from './features/math';
@@ -45,6 +46,24 @@ export function Features() {
 
 	const { reduced, progress, relay, spin, litLabel, arrived, firstCopyIn, leaving, fades } =
 		useScrollTimeline({ runwayRef });
+
+	// A label is a shortcut for the scroll that reaches its scene: put the page at the offset where
+	// the wheel has turned that pill onto the station, and let the scroll clock — with its lagged
+	// relay — carry the travel and the highlight exactly as a manual scroll would.
+	const selectScene = useCallback(
+		(index: number) => {
+			const runway = runwayRef.current;
+			if (!runway) return;
+			// Same ruler as the timeline: the runway's own height in svh, so a collapsing mobile
+			// toolbar cannot skew where the scene's offset lands.
+			const ruler = runway.clientHeight / RUNWAY_HEIGHT_SVH;
+			if (!(ruler > 0)) return;
+			const top =
+				window.scrollY + runway.getBoundingClientRect().top + sceneFocus(index) * ruler;
+			window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+		},
+		[reduced, runwayRef]
+	);
 
 	// The narrow layout stacks the present row under the rail, where its year belongs to the row's
 	// copy: it fades in with that copy. Beside the ring the year is a column of its own, so it keeps
@@ -208,6 +227,7 @@ export function Features() {
 								focus={handoff}
 								relay={relay}
 								reduced={reduced}
+								onSelect={selectScene}
 							/>
 						</h2>
 					</div>

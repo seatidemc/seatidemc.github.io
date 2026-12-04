@@ -24,6 +24,8 @@ type SceneLabelProps = {
 	/** How far the hand-off has run; below 1 the label's glows scrub with the scroll. */
 	focus: number;
 	registerRef: (el: HTMLSpanElement | null) => void;
+	/** Brings this label's scene to the station; the scroll clock then lights it. */
+	onSelect: () => void;
 };
 
 /**
@@ -32,7 +34,7 @@ type SceneLabelProps = {
  * all the way onto the ring.
  */
 export function SceneLabel(props: SceneLabelProps) {
-	const { scene, enter, dx, dy, lit, dimmed, focus, registerRef } = props;
+	const { scene, enter, dx, dy, lit, dimmed, focus, registerRef, onSelect } = props;
 	const { texture, name, text } = scene.label;
 	const settled = enter >= 1;
 	// The glass cannot fade with the pill's element opacity: any ancestor below 1 becomes a backdrop
@@ -65,8 +67,21 @@ export function SceneLabel(props: SceneLabelProps) {
 				willChange: settled ? undefined : 'transform'
 			}}
 		>
+			{/* The interaction rides the folded span, not the measured one: the fold is a translate on
+			    this element, so hit testing, the cursor and the focus ring all sit on the pill where it
+			    is actually painted rather than at its laid-out spot in the heading. */}
 			<span
-				className="inline-block will-change-transform"
+				className="pointer-events-auto inline-block cursor-pointer select-none rounded-[0.2em] will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-solid focus-visible:outline-white/70"
+				role="button"
+				tabIndex={0}
+				aria-label={`滚动到「${text}」`}
+				aria-current={lit ? 'step' : undefined}
+				onClick={onSelect}
+				onKeyDown={(event) => {
+					if (event.key !== 'Enter' && event.key !== ' ') return;
+					event.preventDefault();
+					onSelect();
+				}}
 				style={{ transform: `translate3d(${dx}px, ${dy}px, 0)` }}
 			>
 				<span className="relative inline-block">
