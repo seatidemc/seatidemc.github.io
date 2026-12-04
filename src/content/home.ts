@@ -255,7 +255,7 @@ export const joinLinks: ActionLinkEntry[] = [
 ];
 
 export const siteLinks = {
-	wiki: 'https://seatidemc.github.io/wiki',
+	wiki: 'https://wiki.seatide.net',
 	console: 'https://lab.seatide.net',
 	github: 'https://github.com/seatidemc'
 };
