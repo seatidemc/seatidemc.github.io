@@ -138,8 +138,8 @@ export const faqs: FaqEntry[] = [
 		answer: '服务器的 IP 地址不固定，且只有在运行时才有可用的 IP 地址。你可以在玩家中心复制最新的 IP 地址，或者也可以用 play.seatide.net 域名加入。'
 	},
 	{
-		question: '游戏版本是多少？',
-		answer: '无特殊情况会紧跟 Mojang 最新正式版本，具体版本见服务器状态页。'
+		question: '游戏版本是？',
+		answer: '国际 Java 版 26.3。通常，我们会紧跟 Mojang 的最新版本，这取决于 Paper 服务端稳定版的推出速度。'
 	},
 	{
 		question: '配置是怎样的？',
