@@ -114,7 +114,7 @@ export function Hero() {
 						<div className="lg:col-span-7">
 							<h1 className="font-minecraft-sc text-[3rem] leading-[1.1] text-ink sm:text-[4rem] xl:text-[5rem]">
 								<span className="hero-line">
-									<span style={{ '--d': '80ms' } as CSSProperties}>高效运行的</span>
+									<span style={{ '--d': '80ms' } as CSSProperties}>技术驱动的</span>
 								</span>
 								<span className="hero-line">
 									<span style={{ '--d': '180ms' } as CSSProperties}>
