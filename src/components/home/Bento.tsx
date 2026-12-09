@@ -17,7 +17,7 @@ import { siteLinks } from '@/content/home';
 const valueClass = 'font-semibold leading-none tracking-[-0.045em] text-ink';
 
 /** Tiles the focus effect can single out, in the order they sit on the board. */
-type FocusKey = 'cpu' | 'bandwidth' | 'memory' | 'tilab' | 'since' | 'photo' | 'cost';
+type FocusKey = 'cpu' | 'bandwidth' | 'memory' | 'aliyunmc' | 'since' | 'photo' | 'cost';
 
 /** One run of note copy; `strong` marks a keyword that reads in pure white. */
 type NotePart = { text: string; strong?: boolean };
@@ -43,9 +43,9 @@ const FOCUS_NOTES: Record<FocusKey, NotePart[]> = {
 		{ text: '，有需求就随时安排' }
 	],
 	bandwidth: [
-		{ text: '采用 ' },
-		{ text: '100Mbps 峰值带宽', strong: true },
-		{ text: '，网络不再是瓶颈' }
+		{ text: '采用国内 ' },
+		{ text: 'BGP 100Mbps', strong: true },
+		{ text: ' 峰值带宽，网络不再是瓶颈' }
 	],
 	memory: [
 		{ text: '根据' },
@@ -54,12 +54,10 @@ const FOCUS_NOTES: Record<FocusKey, NotePart[]> = {
 		{ text: '至多 64GB', strong: true },
 		{ text: '运行内存'}
 	],
-	tilab: [
-		{ text: '服务器由' },
-		{ text: '自研的调度平台', strong: true },
-		{ text: ' ' },
-		{ text: 'TiLab', strong: true },
-		{ text: '（钛金属实验室）强力驱动' }
+	aliyunmc: [
+		{ text: '服务器由 ' },
+		{ text: 'go-aliyunmc', strong: true },
+		{ text: ' 强力驱动' }
 	],
 	since: [
 		{ text: '丰富的开服经验：最早可追溯至 ' },
@@ -208,8 +206,11 @@ function Card({
 /** Shared figure size for the birth-year and daily-cost cards. */
 const figureSize = 'text-[clamp(2.05rem,3.3vw,2.8rem)]';
 
-/** Hero figure size shared by the bandwidth card and the TiLab tile. */
+/** Hero figure size shared by the bandwidth card. */
 const heroSize = 'text-[clamp(2.5rem,4.4vw,3.4rem)]';
+
+/** go-aliyunmc wordmark: a step down from the hero figure so the longer name still breathes. */
+const aliyunmcSize = 'text-[clamp(2.15rem,3.7vw,2.95rem)]';
 
 /** Hero unit size, pinned so it renders the same next to any figure. */
 const heroUnitSize = 'text-[clamp(1.875rem,3.3vw,2.55rem)]';
@@ -547,23 +548,23 @@ export function Bento() {
 						</div>
 					</Card>
 
-					{/* TiLab — 第 2 行 */}
+					{/* go-aliyunmc — 第 2 行 */}
 					<Reveal
 						variant="scale"
 						delay={210}
 						active={boardInView}
-						className={`col-span-2 sm:col-span-6 lg:col-span-6 ${raisedKey === 'tilab' ? 'z-[60]' : ''}`}
-						onPointerEnter={(event) => focusCard(event, 'tilab')}
-						onPointerLeave={() => releaseFocus('tilab')}
+						className={`col-span-2 sm:col-span-6 lg:col-span-6 ${raisedKey === 'aliyunmc' ? 'z-[60]' : ''}`}
+						onPointerEnter={(event) => focusCard(event, 'aliyunmc')}
+						onPointerLeave={() => releaseFocus('aliyunmc')}
 					>
 						<Glass
 							as="a"
-							href={siteLinks.console}
+							href={siteLinks.aliyunmc}
 							target="_blank"
 							rel="noreferrer noopener"
 							className="group relative flex h-full flex-col overflow-hidden rounded-glass p-6"
 						>
-							<span className="sr-only">运行平台</span>
+							<span className="sr-only">go-aliyunmc 项目主页</span>
 							<ExternalLink
 								width={17}
 								height={17}
@@ -571,12 +572,9 @@ export function Bento() {
 								aria-hidden="true"
 								className="absolute right-6 top-6 text-ink-faint transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
 							/>
-							<div className={`flex flex-1 flex-col items-center justify-center text-center ${heroSize}`}>
-								<div
-									className="font-recursive-casual font-semibold leading-none tracking-[-0.01em] text-ink"
-									style={{ fontVariationSettings: '"wght" 700, "slnt" -8' }}
-								>
-									TiLab
+							<div className={`flex flex-1 flex-col items-center justify-center text-center ${aliyunmcSize}`}>
+								<div className="font-semibold leading-none tracking-[-0.01em] text-ink">
+									go-aliyunmc
 								</div>
 								<div className={`mt-2 ${subheadClass}`}>强力驱动</div>
 							</div>

@@ -91,12 +91,6 @@
 
 @layer components {
 	/* ---------- Brand wordmark ---------- */
-	/* Brand wordmark face; the caller pins the axes it wants. */
-	.font-recursive-casual {
-		font-family: 'Recursive Casual', 'Inter', sans-serif;
-		font-synthesis: none;
-	}
-
 	.font-minecraft-sc {
 		font-family: 'Minecraft SC', 'Inter', sans-serif;
 		font-weight: 400;

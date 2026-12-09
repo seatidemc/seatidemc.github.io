@@ -143,7 +143,7 @@ export const faqs: FaqEntry[] = [
 	},
 	{
 		question: '配置是怎样的？',
-		answer: '整体上，服务器的配置为 2–8 核 vCPU、8–64 GiB 运行内存、100Mbps（峰值）国内带宽。CPU 型号为英特尔至强二代、六代服务器 CPU。以上配置随当前玩家数量和世界运行需求动态调整。'
+		answer: '整体上，服务器的配置为 2–8 核 vCPU、8–64 GiB 运行内存、100Mbps（峰值）国内 BGP 带宽。CPU 型号为英特尔至强二代、六代服务器 CPU。以上配置随当前玩家数量和世界运行需求动态调整。'
 	},
 	{
 		question: '有客户端或整合包吗？',
@@ -256,6 +256,6 @@ export const joinLinks: ActionLinkEntry[] = [
 
 export const siteLinks = {
 	wiki: 'https://wiki.seatide.net',
-	console: 'https://lab.seatide.net',
+	aliyunmc: 'https://github.com/Subilan/go-aliyunmc',
 	github: 'https://github.com/seatidemc'
 };

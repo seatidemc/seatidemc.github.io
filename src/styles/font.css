@@ -7,16 +7,6 @@
 	src: url('./fonts/inter/inter-latin-wght-normal.woff2') format('woff2');
 }
 
-/* Recursive (Casual instance, CASL 1 and MONO 0 pinned at build) — subset to the "TiLab"
-   wordmark only, keeping the wght 300–1000 and slnt -15..0 axes. */
-@font-face {
-	font-family: 'Recursive Casual';
-	font-style: normal;
-	font-weight: 300 1000;
-	font-display: swap;
-	src: url('./fonts/recursive/recursive-casual-tilab.woff2') format('woff2');
-}
-
 /* Minecraft SC — 16×16 pixel glyphs (CJK + latin), from GNU Unifont, SIL OFL 1.1.
    License and build notes: ./fonts/minecraft-sc/NOTICE.md */
 @font-face {
