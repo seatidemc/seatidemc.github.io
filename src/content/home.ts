@@ -240,7 +240,7 @@ export const heroActions: ActionLinkEntry[] = [
 export const joinLinks: ActionLinkEntry[] = [
 	{
 		label: '填写白名单问卷',
-		href: 'https://v.wjx.cn/vm/m93QvcR.aspx',
+		href: 'https://lab.seatide.net/#/survey/apply',
 		note: '大约 5 分钟',
 		primary: true,
 		external: true
