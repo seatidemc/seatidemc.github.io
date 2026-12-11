@@ -6,6 +6,7 @@
     "dev": "vite --port 3000",
     "build": "vite build && tsc",
     "preview": "vite preview",
+    "subset-gnu-unifont": "unifont-subset --source minecraft-sc-src/MinecraftSC-Regular.woff2 --output src/styles/fonts/minecraft-sc/MinecraftSC-Regular.woff2",
     "test": "vitest run"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "tailwindcss": "^4.0.6"
   },
   "devDependencies": {
+    "@seatidemc/unifont-subset": "github:seatidemc/unifont-subset#v0.1.1",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.10.2",
