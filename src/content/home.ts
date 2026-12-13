@@ -127,7 +127,7 @@ export type FaqEntry = { question: string; answer: string };
 export const faqs: FaqEntry[] = [
 	{
 		question: '有白名单吗？需要正版吗？',
-		answer: '需要白名单和正版才能加入服务器。白名单可通过填写问卷获取（5 分钟内可完成且问卷题目没有对错之分）。正版可在 Mojang 官网购买。'
+		answer: '需要白名单和正版才能加入服务器。白名单可通过填写问卷获取（5 分钟内可完成且问卷题目没有对错之分）。正版可在 Minecraft 官网购买。'
 	},
 	{
 		question: '是常驻运行的吗？',
