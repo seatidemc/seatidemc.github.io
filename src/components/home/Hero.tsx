@@ -22,19 +22,30 @@ export function Hero() {
 	/** Shuffled once per page load, then fixed for the rest of the visit. */
 	const [slides] = useState(() => shuffle(heroSlides));
 	const [active, setActive] = useState(0);
+	const [mediaReady, setMediaReady] = useState(false);
 	const [inView, setInView] = useState(true);
 	const reduce = useReducedMotion();
 
-	/** Rotate the banner while the hero is on screen; pause it once it scrolls away. */
+	/** Hold the entrance until the initial image is decoded, so it cannot appear mid-animation. */
+	const revealWhenDecoded = (image: HTMLImageElement) => {
+		const reveal = () => setMediaReady(true);
+		if (typeof image.decode !== 'function') {
+			reveal();
+			return;
+		}
+		void image.decode().then(reveal, reveal);
+	};
+
+	/** Rotate only after the entrance reveal while the hero is on screen. */
 	useEffect(() => {
-		if (reduce || !inView) return;
+		if (reduce || !mediaReady || !inView) return;
 
 		const interval = window.setInterval(() => {
 			if (document.visibilityState === 'hidden') return;
 			setActive((index) => (index + 1) % slides.length);
 		}, SLIDE_INTERVAL);
 		return () => window.clearInterval(interval);
-	}, [reduce, inView, slides.length]);
+	}, [mediaReady, reduce, inView, slides.length]);
 
 	useEffect(() => {
 		const el = ref.current;
@@ -82,7 +93,12 @@ export function Hero() {
 		<section ref={ref} id="top" className="relative min-h-[100svh] overflow-hidden">
 			<div className="hero-fade pointer-events-none absolute inset-0" aria-hidden="true">
 				<div className="hero-media absolute inset-0">
-					<div className="hero-media-reveal absolute inset-0">
+					<div
+						className={[
+							'absolute inset-0',
+							mediaReady ? 'hero-media-reveal' : 'opacity-0'
+						].join(' ')}
+					>
 						{slides.map((slide, index) => (
 							<img
 								key={slide.src}
@@ -95,6 +111,12 @@ export function Hero() {
 								fetchPriority={index === 0 ? 'high' : 'low'}
 								loading={index === 0 ? 'eager' : 'lazy'}
 								decoding="async"
+								onLoad={
+									index === 0
+										? (event) => revealWhenDecoded(event.currentTarget)
+										: undefined
+								}
+								onError={index === 0 ? () => setMediaReady(true) : undefined}
 								className={[
 									'absolute inset-0 h-full w-full object-cover object-[40%_center]',
 									'transition-opacity duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
