@@ -41,7 +41,7 @@ export const milestones: Milestone[] = [
 	{
 		year: '2025',
 		title: 'SEATiDE_pre',
-		body: '2025 年初，原服务器成员重组为一个纯净的原版生存服务器，运行在一台位于深圳的本地 Mac Mini 上。',
+		body: '2025 年初，原服务器成员重组为一个纯净的原版生存服务器，运行在一台位于苏州的本地 Mac Mini 上，后又迁移到深圳的主机运行（确信）。',
 		image: '/img/era/2025-1.webp',
 		imageAlt: 'SEATiDE_pre 时期的服务器截图'
 	},
