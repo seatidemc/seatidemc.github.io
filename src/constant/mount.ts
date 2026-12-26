@@ -1,6 +1,7 @@
 import config from './config.json';
 import downloads from './data/downloads.json';
 import data from './data/mods.json';
+import { createServerStatus } from './status';
 
 interface ModLink {
 	modrinth: string | null;
@@ -286,6 +287,8 @@ export function mountConstantPage(container: HTMLElement): () => void {
 		noResult.hidden = visible > 0;
 	});
 
+	const status = createServerStatus();
+
 	container.replaceChildren(
 		el(
 			'div',
@@ -293,7 +296,12 @@ export function mountConstantPage(container: HTMLElement): () => void {
 			el(
 				'header',
 				{ class: 'site-header' },
-				el('h1', {}, s.name),
+				el(
+					'div',
+					{ class: 'site-header-top' },
+					el('h1', {}, s.name),
+					status.element,
+				),
 				el('p', { class: 'intro' }, s.intro),
 				el(
 					'div',
@@ -332,7 +340,10 @@ export function mountConstantPage(container: HTMLElement): () => void {
 		),
 	);
 
+	status.start();
+
 	return () => {
+		status.stop();
 		for (const timer of timers) window.clearTimeout(timer);
 		timers.clear();
 		container.replaceChildren();
