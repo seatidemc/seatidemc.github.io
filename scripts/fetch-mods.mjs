@@ -25,15 +25,6 @@ const MCMOD_SEARCH = "https://search.mcmod.cn/s";
 const BROWSER_UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-const SERVER = {
-  name: "永恒潮汐 ConstantSeatide",
-  address: "const.seatide.net",
-  intro: "永恒潮汐是一个小型模组服务器，每年不定期开放。",
-  loader: "Fabric",
-  minecraft: "1.20.1",
-  verify: "正版，无白名单",
-};
-
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -456,7 +447,6 @@ async function main() {
   const withIcon = mods.filter((m) => m.icon).length;
   const out = {
     generatedAt: new Date().toISOString(),
-    server: { ...SERVER, modCount: mods.length },
     mods,
   };
   await writeFile(DATA_FILE, JSON.stringify(out, null, 2) + "\n");

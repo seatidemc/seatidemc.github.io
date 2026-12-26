@@ -1,14 +1,5 @@
 {
   "generatedAt": "2026-12-26T06:25:26.794Z",
-  "server": {
-    "name": "永恒潮汐 ConstantSeatide",
-    "address": "const.seatide.net",
-    "intro": "永恒潮汐是一个小型模组服务器，每年不定期开放。",
-    "loader": "Fabric",
-    "minecraft": "1.20.1",
-    "modCount": 46,
-    "verify": "正版，无白名单"
-  },
   "mods": [
     {
       "id": "farmersdelight",
