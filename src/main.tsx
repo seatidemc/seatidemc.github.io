@@ -1,11 +1,13 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import {
+	Navigate,
 	Outlet,
 	RouterProvider,
 	createRootRoute,
 	createRoute,
 	createRouter,
+	redirect,
 	useRouterState
 } from '@tanstack/react-router';
 
@@ -28,8 +30,13 @@ function RootLayout() {
 	);
 }
 
+function NotFoundRedirect() {
+	return <Navigate to="/" replace />;
+}
+
 const rootRoute = createRootRoute({
-	component: RootLayout
+	component: RootLayout,
+	notFoundComponent: NotFoundRedirect
 });
 
 const indexRoute = createRoute({
@@ -48,7 +55,15 @@ const constantRoute = createRoute({
 	)
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, constantRoute]);
+const catchAllRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '$',
+	beforeLoad: () => {
+		throw redirect({ to: '/', replace: true });
+	}
+});
+
+const routeTree = rootRoute.addChildren([indexRoute, constantRoute, catchAllRoute]);
 
 const router = createRouter({
 	routeTree,
