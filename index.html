@@ -10,6 +10,25 @@
       name="description"
       content="SEATiDE 是一个始于 2017 年的 Minecraft 玩家社群，目前基于阿里云抢占式 ECS 运行的公益生存服务器。"
     />
+    <script>
+      (function () {
+        var pathname = location.pathname;
+        if (pathname === '/constant' || pathname.startsWith('/constant/')) {
+          var root = document.documentElement;
+          root.classList.add('constant-route');
+          document.title = '永恒潮汐 ConstantSeatide';
+          var description = document.querySelector('meta[name="description"]');
+          if (description) {
+            description.setAttribute(
+              'content',
+              '永恒潮汐是 Seatide 运行的一个小型模组服务器，每年不定期开放。'
+            );
+          }
+          var themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.setAttribute('content', '#ffffff');
+        }
+      })();
+    </script>
     <link
       rel="preload"
       as="font"
