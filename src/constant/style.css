@@ -33,11 +33,6 @@
   box-sizing: border-box;
 }
 
-.constant-root ::selection {
-  background: var(--blue);
-  color: #ffffff;
-}
-
 .constant-root :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;

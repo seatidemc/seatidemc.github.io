@@ -69,7 +69,7 @@
 		background-size: 180px 180px;
 	}
 
-	::selection {
+	html:not(.constant-route) ::selection {
 		background: var(--color-brand);
 		color: #14161b;
 	}
