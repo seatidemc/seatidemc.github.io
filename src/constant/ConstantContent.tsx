@@ -389,6 +389,9 @@ export default function ConstantContent() {
 					<ActionLink href="http://8.140.38.95:8123" external>
 						网页地图
 					</ActionLink>
+					<ActionLink href="https://moon.seatide.net/topic/constant" external>
+						月球板块
+					</ActionLink>
 				</div>
 			</header>
 			<main>
