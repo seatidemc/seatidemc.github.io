@@ -7,9 +7,12 @@
     "build": "vite build && tsc",
     "preview": "vite preview",
     "subset-gnu-unifont": "unifont-subset --source minecraft-sc-src/MinecraftSC-Regular.woff2 --output src/styles/fonts/minecraft-sc/MinecraftSC-Regular.woff2",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fetch-mods": "node scripts/fetch-mods.mjs",
+    "fetch-downloads": "node scripts/fetch-downloads.mjs"
   },
   "dependencies": {
+    "@fontsource/lato": "^6.0.0",
     "@tailwindcss/vite": "^4.0.6",
     "@tanstack/react-router": "^1.132.0",
     "lucide-react": "^0.545.0",
@@ -27,6 +30,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "fflate": "^0.8.2",
     "jsdom": "^27.0.0",
     "typescript": "^5.7.2",
     "vite": "^7.1.7",

@@ -1,11 +1,12 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import {
 	Outlet,
 	RouterProvider,
 	createRootRoute,
 	createRoute,
-	createRouter
+	createRouter,
+	useRouterState
 } from '@tanstack/react-router';
 
 import './styles/global.css';
@@ -13,13 +14,22 @@ import reportWebVitals from './reportWebVitals.ts';
 import Index from '@/pages/Index.tsx';
 import Footer from '@/components/Footer.tsx';
 
-const rootRoute = createRootRoute({
-	component: () => (
+const ConstantPage = lazy(() => import('@/constant/ConstantPage.tsx'));
+
+function RootLayout() {
+	const pathname = useRouterState({ select: (state) => state.location.pathname });
+	const isConstant = pathname === '/constant' || pathname.startsWith('/constant/');
+
+	return (
 		<>
 			<Outlet />
-			<Footer />
+			{!isConstant && <Footer />}
 		</>
-	)
+	);
+}
+
+const rootRoute = createRootRoute({
+	component: RootLayout
 });
 
 const indexRoute = createRoute({
@@ -28,7 +38,17 @@ const indexRoute = createRoute({
 	component: Index
 });
 
-const routeTree = rootRoute.addChildren([indexRoute]);
+const constantRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: '/constant',
+	component: () => (
+		<Suspense fallback={null}>
+			<ConstantPage />
+		</Suspense>
+	)
+});
+
+const routeTree = rootRoute.addChildren([indexRoute, constantRoute]);
 
 const router = createRouter({
 	routeTree,

@@ -89,6 +89,18 @@
 	}
 }
 
+/* The standalone /constant page owns the whole viewport and its own light theme;
+   keep the main site's fixed backdrop and noise overlay out of the way. */
+html.constant-route {
+	background-color: #ffffff;
+	color-scheme: light;
+}
+
+html.constant-route body::before,
+html.constant-route body::after {
+	display: none;
+}
+
 @layer components {
 	/* ---------- Brand wordmark ---------- */
 	.font-minecraft-sc {

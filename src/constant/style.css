@@ -1,0 +1,423 @@
+/* Styles for the standalone ConstantSeatide page (/constant).
+   Every rule is scoped under .constant-root so it never leaks into the main site
+   and the main site's global styles (Tailwind preflight included) never leak in. */
+
+.constant-root {
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-soft: #475569;
+  --muted: #64748b;
+  --subtle: #94a3b8;
+
+  color-scheme: light;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.constant-root *,
+.constant-root *::before,
+.constant-root *::after {
+  box-sizing: border-box;
+}
+
+.constant-root ::selection {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.constant-root :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+.constant-root a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.constant-root a:hover {
+  color: var(--blue-dark);
+  text-decoration: underline;
+}
+
+.constant-root a:focus-visible,
+.constant-root input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.constant-root [hidden] {
+  display: none !important;
+}
+
+.constant-root .page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+/* Header */
+.constant-root .site-header {
+  padding: 56px 0 28px;
+}
+
+.constant-root .site-header h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.constant-root .intro {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.constant-root .download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.constant-root .download-btn {
+  display: inline-block;
+  padding: 7px 14px;
+  background: var(--blue);
+  border: 1px solid var(--blue);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.constant-root .download-btn:hover {
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.constant-root .download-size {
+  margin-left: 5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 400;
+}
+
+.constant-root .download-btn-outline .download-size {
+  color: var(--muted);
+}
+
+.constant-root .download-btn:active {
+  background: #1e40af;
+  border-color: #1e40af;
+  color: #ffffff;
+}
+
+.constant-root .download-btn-outline {
+  background: #ffffff;
+  border-color: var(--border);
+  color: var(--blue);
+}
+
+.constant-root .download-btn-outline:hover {
+  background: var(--surface);
+  border-color: var(--blue);
+  color: var(--blue-dark);
+}
+
+.constant-root .download-btn-outline:active {
+  background: var(--border);
+  border-color: var(--blue-dark);
+  color: var(--blue-dark);
+}
+
+.constant-root .download-btn:focus-visible {
+  outline: 2px solid var(--blue-dark);
+  outline-offset: 2px;
+}
+
+/* Server info */
+.constant-root .info-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.constant-root .info-item {
+  padding: 14px 16px 14px 0;
+}
+
+.constant-root .info-item + .info-item {
+  border-left: 1px solid var(--border);
+  padding-left: 16px;
+}
+
+.constant-root .info-item dt {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  margin-bottom: 2px;
+}
+
+.constant-root .info-item dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.constant-root .info-item dd.info-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.constant-root .copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--subtle);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.constant-root .copy-btn:hover {
+  color: var(--blue);
+}
+
+.constant-root .copy-btn:active,
+.constant-root .copy-btn.copied {
+  color: var(--blue);
+}
+
+.constant-root .copy-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* Mods */
+.constant-root .mods {
+  margin-top: 40px;
+}
+
+.constant-root .mods-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.constant-root .mods-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.constant-root .filter {
+  width: 200px;
+  max-width: 50%;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  appearance: none;
+}
+
+.constant-root .filter::placeholder {
+  color: var(--subtle);
+}
+
+.constant-root .filter:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.constant-root .mod-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.constant-root .mod {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.constant-root .mod:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.constant-root .mod-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+.constant-root .mod-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.constant-root .mod-body {
+  min-width: 0;
+}
+
+.constant-root .mod-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.constant-root .mod-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.constant-root .mod-name a {
+  color: var(--text);
+}
+
+.constant-root .mod-name a:hover {
+  color: var(--blue);
+}
+
+.constant-root .mod-name-en {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.constant-root .mod-name a:hover .mod-name-en {
+  color: var(--blue);
+}
+
+.constant-root .mod-version {
+  color: var(--muted);
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.constant-root .mod-desc {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.constant-root .mod-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.constant-root .mod-meta a {
+  color: var(--blue);
+}
+
+.constant-root .empty {
+  margin: 24px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .constant-root .page {
+    padding: 0 16px 48px;
+  }
+
+  .constant-root .site-header {
+    padding: 36px 0 20px;
+  }
+
+  .constant-root .site-header h1 {
+    font-size: 26px;
+  }
+
+  .constant-root .info-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .constant-root .info-item {
+    padding: 12px 12px 12px 0;
+  }
+
+  .constant-root .info-item:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .constant-root .info-item:nth-child(even) {
+    border-left: 1px solid var(--border);
+    padding-left: 12px;
+  }
+
+  .constant-root .info-item:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+
+  .constant-root .mods-head {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .constant-root .filter {
+    width: 100%;
+    max-width: none;
+  }
+
+  .constant-root .mod {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .constant-root .mod-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
