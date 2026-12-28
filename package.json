@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm run subset-gnu-unifont",
     "dev": "vite --port 3000",
+    "prebuild": "npm run subset-gnu-unifont",
     "build": "vite build && tsc",
     "preview": "vite preview",
     "subset-gnu-unifont": "unifont-subset --source minecraft-sc-src/MinecraftSC-Regular.woff2 --output src/styles/fonts/minecraft-sc/MinecraftSC-Regular.woff2",
