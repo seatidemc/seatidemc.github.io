@@ -1,22 +1,27 @@
 #!/usr/bin/env node
 /**
- * 从本地 mods 目录的 jar 中读取 fabric.mod.json，并通过 Modrinth API
+ * 从模组 jar 中读取 fabric.mod.json，并通过 Modrinth API
  * 拉取模组信息与图标，生成 src/constant/data/mods.json 与 public/icons/*。
+ *
+ * 模组真源默认为远端服务器目录 mc@seatidepre:/home/mc/server/mods，
+ * 通过 ssh + tar 流式拉取其中的 *.jar；也可以把 MODS_DIR 指向本地目录。
  *
  * 用法:
  *   npm run fetch-mods
  *   MODS_DIR=/path/to/mods npm run fetch-mods
+ *   MODS_DIR=user@host:/path/to/mods npm run fetch-mods
  */
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { unzipSync } from "fflate";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const MODS_DIR =
-  process.env.MODS_DIR ??
-  "/Users/su/Library/Application Support/ModrinthApp/profiles/seatidepre/mods";
+const DEFAULT_MODS_SOURCE = "mc@seatidepre:/home/mc/server/mods";
+const MODS_SOURCE = process.env.MODS_DIR ?? DEFAULT_MODS_SOURCE;
 const DATA_FILE = path.join(ROOT, "src/constant/data/mods.json");
 const ICONS_DIR = path.join(ROOT, "public/icons");
 const API = "https://api.modrinth.com/v2";
@@ -294,15 +299,81 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
-async function main() {
-  console.log(`Reading jars from: ${MODS_DIR}`);
-  const entries = await readdir(MODS_DIR);
+/** 解析 "user@host:/path" 或 "host:/path" 形式的远端目录；本地路径返回 null。 */
+function parseRemoteSpec(spec) {
+  const m = /^([^\s/:]+):(\/.+)$/.exec(spec);
+  return m ? { target: m[1], dir: m[2] } : null;
+}
+
+function shellQuote(s) {
+  return `'${s.replace(/'/g, `'\\''`)}'`;
+}
+
+/** 通过 ssh + tar 把远端目录下的 *.jar 拉到本地临时目录。 */
+async function syncRemoteJars({ target, dir }) {
+  console.log(`Syncing jars from remote: ${target}:${dir}`);
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "seatide-mods-"));
+  try {
+    await new Promise((resolve, reject) => {
+      const remoteCmd = `cd ${shellQuote(dir)} && tar -cf - -- *.jar`;
+      const ssh = spawn("ssh", [target, remoteCmd], {
+        stdio: ["ignore", "pipe", "inherit"],
+      });
+      const tar = spawn("tar", ["-xf", "-", "-C", tmpDir], {
+        stdio: ["pipe", "inherit", "inherit"],
+      });
+
+      let sshCode = null;
+      let tarCode = null;
+      let spawnError = null;
+      const maybeDone = () => {
+        if (spawnError) return reject(spawnError);
+        if (sshCode === null || tarCode === null) return;
+        if (sshCode !== 0) {
+          return reject(new Error(`ssh exited with code ${sshCode} (${target})`));
+        }
+        if (tarCode !== 0) {
+          return reject(new Error(`tar exited with code ${tarCode}`));
+        }
+        resolve();
+      };
+
+      ssh.on("error", (err) => {
+        spawnError = err;
+        maybeDone();
+      });
+      tar.on("error", (err) => {
+        spawnError = err;
+        maybeDone();
+      });
+      ssh.on("close", (code) => {
+        sshCode = code ?? 1;
+        maybeDone();
+      });
+      tar.on("close", (code) => {
+        tarCode = code ?? 1;
+        maybeDone();
+      });
+      ssh.stdout.pipe(tar.stdin);
+      // ssh 提前退出时 tar 的 stdin 会关闭，这里忽略 EPIPE，以 ssh 的错误为准
+      tar.stdin.on("error", () => {});
+    });
+    return tmpDir;
+  } catch (err) {
+    await rm(tmpDir, { recursive: true, force: true });
+    throw err;
+  }
+}
+
+async function buildMods(modsDir, sourceLabel) {
+  console.log(`Reading jars from: ${sourceLabel}`);
+  const entries = await readdir(modsDir);
   const jars = entries.filter((f) => f.endsWith(".jar")).sort();
-  if (jars.length === 0) throw new Error(`No .jar files in ${MODS_DIR}`);
+  if (jars.length === 0) throw new Error(`No .jar files in ${sourceLabel}`);
 
   const parsed = [];
   for (const file of jars) {
-    const bytes = await readFile(path.join(MODS_DIR, file));
+    const bytes = await readFile(path.join(modsDir, file));
     const info = readJar({ file, bytes });
     if (!info) {
       console.warn(`  ! no fabric.mod.json in ${file}, skipped`);
@@ -453,6 +524,20 @@ async function main() {
   console.log(
     `Done: ${mods.length} mods (${withModrinth} on Modrinth, ${withIcon} icons) -> ${path.relative(ROOT, DATA_FILE)}`,
   );
+}
+
+async function main() {
+  const remote = parseRemoteSpec(MODS_SOURCE);
+  if (!remote) {
+    await buildMods(MODS_SOURCE, MODS_SOURCE);
+    return;
+  }
+  const tmpDir = await syncRemoteJars(remote);
+  try {
+    await buildMods(tmpDir, MODS_SOURCE);
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
 }
 
 main().catch((err) => {

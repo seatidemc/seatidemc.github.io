@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T12:32:47.830Z",
+  "generatedAt": "2026-12-28T13:00:15.814Z",
   "mods": [
     {
       "id": "farmersdelight",
@@ -26,7 +26,7 @@
         "source": "https://github.com/newhoryzon/farmers-delight-fabric",
         "issues": "https://github.com/newhoryzon/farmers-delight-fabric/issues"
       },
-      "downloads": 6293573,
+      "downloads": 6293632,
       "categories": [
         "decoration",
         "food",
@@ -104,7 +104,7 @@
         "source": "https://github.com/MehVahdJukaar/amendments",
         "issues": null
       },
-      "downloads": 21405371,
+      "downloads": 21406111,
       "categories": []
     },
     {
@@ -126,7 +126,7 @@
         "source": "https://github.com/squeek502/AppleSkin",
         "issues": "https://github.com/squeek502/AppleSkin/issues"
       },
-      "downloads": 105387474,
+      "downloads": 105388920,
       "categories": [
         "food",
         "utility"
@@ -151,7 +151,7 @@
         "source": "https://github.com/architectury/architectury",
         "issues": "https://github.com/architectury/architectury/issues"
       },
-      "downloads": 115185027,
+      "downloads": 115187523,
       "categories": [
         "library"
       ]
@@ -176,7 +176,7 @@
         "source": "https://github.com/ochotonida/artifacts",
         "issues": "https://github.com/ochotonida/artifacts/issues"
       },
-      "downloads": 15128960,
+      "downloads": 15129556,
       "categories": [
         "adventure",
         "worldgen"
@@ -208,7 +208,7 @@
         "source": "https://github.com/VazkiiMods/Botania",
         "issues": "https://github.com/VazkiiMods/Botania/issues"
       },
-      "downloads": 4478745,
+      "downloads": 4478883,
       "categories": [
         "decoration",
         "magic",
@@ -260,7 +260,7 @@
         "source": "https://github.com/terrarium-earth/Botarium",
         "issues": "https://github.com/terrarium-earth/Botarium/issues"
       },
-      "downloads": 8059029,
+      "downloads": 8059233,
       "categories": [
         "library"
       ]
@@ -308,7 +308,7 @@
         "source": "https://github.com/cc-tweaked/CC-Tweaked/",
         "issues": "https://github.com/cc-tweaked/CC-Tweaked/issues"
       },
-      "downloads": 5610701,
+      "downloads": 5610823,
       "categories": [
         "technology"
       ]
@@ -332,7 +332,7 @@
         "source": "https://github.com/shedaniel/ClothConfig/",
         "issues": "https://github.com/shedaniel/ClothConfig/issues"
       },
-      "downloads": 199406613,
+      "downloads": 199420401,
       "categories": [
         "library"
       ]
@@ -356,34 +356,9 @@
         "source": "https://github.com/Serilum/Collective",
         "issues": "https://github.com/Serilum/.issue-tracker/issues?q=state:open+label:\"Library:+Collective\""
       },
-      "downloads": 75794881,
+      "downloads": 75796855,
       "categories": [
         "library"
-      ]
-    },
-    {
-      "id": "continuity",
-      "name": "Continuity",
-      "jarName": "Continuity",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "3.0.0+1.20.1",
-      "description": "A Minecraft mod that allows for efficient connected textures",
-      "authors": [
-        "PepperCode1"
-      ],
-      "license": "LGPL-3.0-only",
-      "icon": "/icons/continuity.png",
-      "jar": "continuity-3.0.0+1.20.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/continuity",
-        "source": "https://github.com/PepperCode1/Continuity",
-        "issues": "https://github.com/PepperCode1/Continuity/issues"
-      },
-      "downloads": 84542664,
-      "categories": [
-        "decoration",
-        "utility"
       ]
     },
     {
@@ -406,7 +381,7 @@
         "source": "https://github.com/Fabricators-of-Create/Create",
         "issues": "https://github.com/Fabricators-of-Create/Create/issues"
       },
-      "downloads": 11182124,
+      "downloads": 11182336,
       "categories": [
         "decoration",
         "equipment",
@@ -432,7 +407,7 @@
         "source": "https://github.com/DRD2k8/ad_extendra",
         "issues": "https://github.com/DRD2k8/ad_extendra/issues"
       },
-      "downloads": 94242,
+      "downloads": 94243,
       "categories": [
         "adventure",
         "worldgen"
@@ -457,7 +432,7 @@
         "source": "https://github.com/Flomik10002/DelightfulCreatorsFabric",
         "issues": "https://github.com/Flomik10002/DelightfulCreatorsFabric/issues"
       },
-      "downloads": 1433339,
+      "downloads": 1433371,
       "categories": [
         "food",
         "game-mechanics",
@@ -465,27 +440,31 @@
       ]
     },
     {
-      "id": "entityculling",
-      "name": "Entity Culling",
-      "jarName": "EntityCulling",
+      "id": "dynmap",
+      "name": "Dynmap®",
+      "jarName": "Dynmap",
       "nameZh": null,
       "mcmodUrl": null,
-      "version": "1.12.3",
-      "description": "Using async path-tracing to hide Block-/Entities that are not visible",
+      "version": "3.6",
+      "description": "A Google Maps-like map for your Minecraft server that can be viewed in a browser. Easy to set up when making use of Dynmap's integrated webserver, while also supporting advanced deployment with Apache and other web servers.",
       "authors": [
-        "tr7zw"
+        "mikeprimm",
+        "LolHens",
+        "i509VCB"
       ],
-      "license": "LicenseRef-tr7zw-Protective-License",
-      "icon": "/icons/entityculling.webp",
-      "jar": "entityculling-fabric-1.12.3-mc1.20.1.jar",
+      "license": "Apache-2.0",
+      "icon": "/icons/dynmap.webp",
+      "jar": "Dynmap-3.6-fabric-1.20.jar",
       "links": {
-        "modrinth": "https://modrinth.com/mod/entityculling",
-        "source": "https://github.com/tr7zw/EntityCulling",
-        "issues": "https://github.com/tr7zw/EntityCulling/issues"
+        "modrinth": "https://modrinth.com/mod/dynmap",
+        "source": "https://github.com/webbukkit/dynmap",
+        "issues": "https://github.com/webbukkit/dynmap/issues"
       },
-      "downloads": 204776852,
+      "downloads": 511041,
       "categories": [
-        "optimization"
+        "decoration",
+        "management",
+        "utility"
       ]
     },
     {
@@ -507,58 +486,9 @@
         "source": "https://github.com/FabricMC/fabric-api",
         "issues": "https://github.com/FabricMC/fabric-api/issues"
       },
-      "downloads": 309651239,
+      "downloads": 309668432,
       "categories": [
         "library"
-      ]
-    },
-    {
-      "id": "fabrishot",
-      "name": "Fabrishot",
-      "jarName": "Fabrishot",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "1.10.1",
-      "description": "Take insanely large screenshots because why not",
-      "authors": [
-        "ramidzkh"
-      ],
-      "license": "MIT",
-      "icon": "/icons/fabrishot.png",
-      "jar": "fabrishot-1.10.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/fabrishot",
-        "source": "https://github.com/ramidzkh/fabrishot",
-        "issues": "https://github.com/ramidzkh/fabrishot/issues"
-      },
-      "downloads": 20508860,
-      "categories": [
-        "utility"
-      ]
-    },
-    {
-      "id": "ferritecore",
-      "name": "FerriteCore",
-      "jarName": "FerriteCore",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "6.0.1",
-      "description": "Memory usage optimizations",
-      "authors": [
-        "malte0811"
-      ],
-      "license": "MIT",
-      "icon": "/icons/ferritecore.webp",
-      "jar": "ferritecore-6.0.1-fabric.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/ferrite-core",
-        "source": "https://github.com/malte0811/FerriteCore",
-        "issues": "https://github.com/malte0811/FerriteCore/issues"
-      },
-      "downloads": 179286480,
-      "categories": [
-        "optimization",
-        "utility"
       ]
     },
     {
@@ -580,7 +510,7 @@
         "source": "https://github.com/Fuzss/forgeconfigapiport",
         "issues": "https://github.com/Fuzss/forgeconfigapiport/issues"
       },
-      "downloads": 75924693,
+      "downloads": 75929530,
       "categories": [
         "library"
       ]
@@ -626,7 +556,7 @@
         "source": "https://github.com/Snownee/FruitfulFun",
         "issues": "https://github.com/Snownee/FruitfulFun/issues?q=is%3Aissue"
       },
-      "downloads": 130437,
+      "downloads": 130440,
       "categories": [
         "adventure",
         "decoration",
@@ -696,34 +626,10 @@
         "source": "https://github.com/bernie-g/geckolib",
         "issues": "https://github.com/bernie-g/geckolib/issues"
       },
-      "downloads": 83398280,
+      "downloads": 83402323,
       "categories": [
         "game-mechanics",
         "library",
-        "utility"
-      ]
-    },
-    {
-      "id": "indium",
-      "name": "Indium",
-      "jarName": "Indium",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "1.0.36+mc1.20.1",
-      "description": "Sodium addon providing support for the Fabric Rendering API, based on Indigo",
-      "authors": [
-        "comp500"
-      ],
-      "license": "Apache-2.0",
-      "icon": "/icons/indium.webp",
-      "jar": "indium-1.0.36+mc1.20.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/indium",
-        "source": "https://github.com/comp500/Indium",
-        "issues": "https://github.com/comp500/Indium/issues"
-      },
-      "downloads": 46913330,
-      "categories": [
         "utility"
       ]
     },
@@ -746,38 +652,10 @@
         "source": "https://github.com/meza/Inventory-Sorter",
         "issues": "https://github.com/meza/Inventory-Sorter/issues"
       },
-      "downloads": 3812784,
+      "downloads": 3812946,
       "categories": [
         "storage",
         "utility"
-      ]
-    },
-    {
-      "id": "iris",
-      "name": "Iris Shaders",
-      "jarName": "Iris",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "1.7.6+mc1.20.1",
-      "description": "A modern shader pack loader for Minecraft intended to be compatible with existing OptiFine shader packs",
-      "authors": [
-        "coderbot",
-        "IMS212",
-        "Justsnoopy30",
-        "FoundationGames"
-      ],
-      "license": "LGPL-3.0-only",
-      "icon": "/icons/iris.webp",
-      "jar": "iris-1.7.6+mc1.20.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/iris",
-        "source": "https://github.com/IrisShaders/Iris",
-        "issues": "https://github.com/IrisShaders/Iris/issues"
-      },
-      "downloads": 206678462,
-      "categories": [
-        "decoration",
-        "optimization"
       ]
     },
     {
@@ -799,7 +677,7 @@
         "source": "https://github.com/Snownee/Jade",
         "issues": "https://github.com/Snownee/Jade/issues?q=is%3Aissue"
       },
-      "downloads": 78467015,
+      "downloads": 78472687,
       "categories": [
         "utility"
       ]
@@ -824,7 +702,7 @@
         "source": "https://github.com/TeamJM/journeymap",
         "issues": "https://github.com/TeamJM/journeymap/issues"
       },
-      "downloads": 16263703,
+      "downloads": 16264204,
       "categories": [
         "adventure",
         "utility"
@@ -874,35 +752,9 @@
         "source": "https://github.com/Snownee/Kiwi",
         "issues": "https://github.com/Snownee/Kiwi/issues"
       },
-      "downloads": 24294984,
+      "downloads": 24295824,
       "categories": [
         "library"
-      ]
-    },
-    {
-      "id": "lambdynlights",
-      "name": "LambDynamicLights - Dynamic Lights",
-      "jarName": "LambDynamicLights",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "4.4.0+1.20.1",
-      "description": "Adds dynamic lights to Minecraft as the most feature-complete and optimized dynamic lighting mod.",
-      "authors": [
-        "LambdAurora"
-      ],
-      "license": "LicenseRef-Lambda-License",
-      "icon": "/icons/lambdynlights.webp",
-      "jar": "lambdynamiclights-4.4.0+1.20.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/lambdynamiclights",
-        "source": "https://github.com/LambdAurora/LambDynamicLights",
-        "issues": "https://github.com/LambdAurora/LambDynamicLights/issues"
-      },
-      "downloads": 68295688,
-      "categories": [
-        "adventure",
-        "decoration",
-        "utility"
       ]
     },
     {
@@ -950,7 +802,7 @@
         "source": "https://github.com/Snownee/Lychee",
         "issues": "https://github.com/Snownee/Lychee/issues"
       },
-      "downloads": 882962,
+      "downloads": 882981,
       "categories": [
         "game-mechanics",
         "library"
@@ -981,28 +833,27 @@
       ]
     },
     {
-      "id": "modmenu",
-      "name": "Mod Menu",
-      "jarName": "Mod Menu",
+      "id": "mob_explosion_griefing",
+      "name": "Mob Explosion Griefing Gamerule",
+      "jarName": "Mob Explosion Griefing Gamerule",
       "nameZh": null,
       "mcmodUrl": null,
-      "version": "7.2.2",
-      "description": "Adds a mod menu to view the list of mods you have installed.",
+      "version": "1.1.0_1.20.x",
+      "description": "A server-side Minecraft mod that lets you turn destructive mob actions on/off separately from the vanilla mob_griefing gamerule",
       "authors": [
-        "Prospector",
-        "haykam821",
-        "TerraformersMC"
+        "enecske"
       ],
       "license": "MIT",
-      "icon": "/icons/modmenu.png",
-      "jar": "modmenu-7.2.2.jar",
+      "icon": "/icons/mob_explosion_griefing.webp",
+      "jar": "mob_explosion_griefing-1.1.0_1.20.x.jar",
       "links": {
-        "modrinth": "https://modrinth.com/mod/modmenu",
-        "source": "https://github.com/TerraformersMC/ModMenu",
-        "issues": "https://github.com/TerraformersMC/ModMenu/issues"
+        "modrinth": "https://modrinth.com/mod/mobexplosiongriefinggamerule",
+        "source": "https://github.com/Enecske/MobExplosionGriefingGamerule",
+        "issues": "https://github.com/Enecske/MobExplosionGriefingGamerule/issues"
       },
-      "downloads": 173213810,
+      "downloads": 649453,
       "categories": [
+        "game-mechanics",
         "utility"
       ]
     },
@@ -1025,7 +876,7 @@
         "source": "https://github.com/klikli-dev/modonomicon",
         "issues": "https://github.com/klikli-dev/modonomicon/issues"
       },
-      "downloads": 1689114,
+      "downloads": 1689240,
       "categories": [
         "game-mechanics",
         "library",
@@ -1051,7 +902,7 @@
         "source": "https://github.com/MehVahdJukaar/Moonlight/tree/multi-loader",
         "issues": null
       },
-      "downloads": 45834541,
+      "downloads": 45836044,
       "categories": [
         "library"
       ]
@@ -1075,7 +926,7 @@
         "source": "https://github.com/YaLTeR/MouseTweaks",
         "issues": "https://github.com/YaLTeR/MouseTweaks/issues"
       },
-      "downloads": 69038992,
+      "downloads": 69042105,
       "categories": [
         "storage",
         "utility"
@@ -1104,31 +955,6 @@
       "categories": []
     },
     {
-      "id": "noindium",
-      "name": "No Indium?",
-      "jarName": "No Indium?",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "1.1.0+1.20",
-      "description": "Warns users using Sodium without Indium as to reduce rendering issues caused.",
-      "authors": [
-        "Luligabi"
-      ],
-      "license": "MIT",
-      "icon": "/icons/noindium.webp",
-      "jar": "noindium-1.1.0+1.20.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/no-indium",
-        "source": "https://github.com/Luligabi1/NoIndium",
-        "issues": "https://github.com/Luligabi1/NoIndium/issues"
-      },
-      "downloads": 43920,
-      "categories": [
-        "library",
-        "utility"
-      ]
-    },
-    {
       "id": "patchouli",
       "name": "Patchouli",
       "jarName": "Patchouli",
@@ -1148,34 +974,35 @@
         "source": "https://github.com/VazkiiMods/Patchouli/",
         "issues": "https://github.com/VazkiiMods/Patchouli/issues"
       },
-      "downloads": 38845140,
+      "downloads": 38846437,
       "categories": [
         "library",
         "utility"
       ]
     },
     {
-      "id": "reeses-sodium-options",
-      "name": "Reese's Sodium Options",
-      "jarName": "Reese's Sodium Options",
+      "id": "replantingcrops",
+      "name": "Replanting Crops",
+      "jarName": "Replanting Crops",
       "nameZh": null,
       "mcmodUrl": null,
-      "version": "1.7.2+mc1.20.1-build.101",
-      "description": "Alternative Options Menu for Sodium",
+      "version": "5.4",
+      "description": "🌱 Automatically replants/replaces/reseeds crops harvested with a hoe by using the drops. Works with wheat, carrots, potatoes, beetroots, netherwart and cocoa beans.",
       "authors": [
-        "FlashyReese"
+        "Rick South"
       ],
-      "license": "MIT",
-      "icon": "/icons/reeses-sodium-options.png",
-      "jar": "reeses_sodium_options-1.7.2+mc1.20.1-build.101.jar",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "icon": "/icons/replantingcrops.gif",
+      "jar": "replantingcrops-1.20.1-5.4.jar",
       "links": {
-        "modrinth": "https://modrinth.com/mod/reeses-sodium-options",
-        "source": "https://github.com/FlashyReese/reeses-sodium-options",
-        "issues": "https://github.com/FlashyReese/reeses-sodium-options/issues"
+        "modrinth": "https://modrinth.com/mod/replanting-crops",
+        "source": "https://github.com/Serilum/Replanting-Crops",
+        "issues": "https://github.com/Serilum/.issue-tracker/issues?q=state:open+label:\"Mod:+Replanting+Crops\""
       },
-      "downloads": 94162918,
+      "downloads": 819423,
       "categories": [
-        "utility"
+        "food",
+        "game-mechanics"
       ]
     },
     {
@@ -1197,7 +1024,7 @@
         "source": "https://github.com/Team-Resourceful/Resourceful-Config",
         "issues": "https://github.com/Team-Resourceful/Resourceful-Config/issues"
       },
-      "downloads": 29122847,
+      "downloads": 29124645,
       "categories": [
         "library"
       ]
@@ -1222,7 +1049,7 @@
         "source": "https://github.com/Team-Resourceful/ResourcefulLib",
         "issues": "https://github.com/Team-Resourceful/ResourcefulLib/issues"
       },
-      "downloads": 39405407,
+      "downloads": 39406626,
       "categories": [
         "library"
       ]
@@ -1246,7 +1073,7 @@
         "source": "https://github.com/DaFuqs/Revelationary",
         "issues": "https://github.com/DaFuqs/Revelationary/issues"
       },
-      "downloads": 558584,
+      "downloads": 558596,
       "categories": [
         "game-mechanics",
         "library"
@@ -1277,80 +1104,6 @@
       ]
     },
     {
-      "id": "showdurability",
-      "name": "Show Durability",
-      "jarName": "Show Durability",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "1.1.0+1.20.1",
-      "description": "Show the durability of items in inventories and in the hotbar directly on the items with a number.",
-      "authors": [
-        "Thomilist"
-      ],
-      "license": "MIT",
-      "icon": "/icons/showdurability.png",
-      "jar": "showdurability-1.1.0+1.20.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/show-durability",
-        "source": "https://github.com/Thomilist/show-durability",
-        "issues": "https://github.com/Thomilist/show-durability/issues"
-      },
-      "downloads": 438734,
-      "categories": [
-        "utility"
-      ]
-    },
-    {
-      "id": "sodium",
-      "name": "Sodium",
-      "jarName": "Sodium",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "0.5.12-beta.2+mc1.20.1",
-      "description": "A high-performance rendering engine replacement for Minecraft, which greatly improves frame rates and reduces micro-stutter.",
-      "authors": [
-        "JellySquid (jellysquid3)"
-      ],
-      "license": "LicenseRef-Polyform-Shield-1.0.0",
-      "icon": "/icons/sodium.webp",
-      "jar": "sodium-fabric-0.5.12-beta.2+mc1.20.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/sodium",
-        "source": "https://github.com/CaffeineMC/sodium",
-        "issues": "https://github.com/CaffeineMC/sodium/issues"
-      },
-      "downloads": 271141809,
-      "categories": [
-        "optimization"
-      ]
-    },
-    {
-      "id": "sodium-extra",
-      "name": "Sodium Extra",
-      "jarName": "Sodium Extra",
-      "nameZh": null,
-      "mcmodUrl": null,
-      "version": "0.5.9+mc1.20.1",
-      "description": "A Sodium addon that adds features that shouldn't be in Sodium.",
-      "authors": [
-        "FlashyReese"
-      ],
-      "license": "LGPL-3.0-only",
-      "icon": "/icons/sodium-extra.webp",
-      "jar": "sodium-extra-0.5.9+mc1.20.1.jar",
-      "links": {
-        "modrinth": "https://modrinth.com/mod/sodium-extra",
-        "source": "https://github.com/FlashyReese/sodium-extra-fabric",
-        "issues": "https://github.com/FlashyReese/sodium-extra-fabric/issues"
-      },
-      "downloads": 115161183,
-      "categories": [
-        "cursed",
-        "optimization",
-        "utility"
-      ]
-    },
-    {
       "id": "spectrum",
       "name": "Spectrum",
       "jarName": "Spectrum",
@@ -1371,7 +1124,7 @@
         "source": "https://github.com/DaFuqs/Spectrum",
         "issues": "https://github.com/DaFuqs/Spectrum/issues"
       },
-      "downloads": 301516,
+      "downloads": 301524,
       "categories": [
         "adventure",
         "equipment",
@@ -1397,7 +1150,7 @@
         "source": "https://github.com/Serilum/Stack-Refill",
         "issues": "https://github.com/Serilum/.issue-tracker/issues?q=state:open+label:\"Mod:+Stack+Refill\""
       },
-      "downloads": 2417852,
+      "downloads": 2417940,
       "categories": [
         "utility"
       ]
@@ -1421,7 +1174,7 @@
         "source": "https://github.com/MehVahdJukaar/Supplementaries",
         "issues": null
       },
-      "downloads": 30651276,
+      "downloads": 30652185,
       "categories": [
         "decoration",
         "game-mechanics",
@@ -1471,7 +1224,7 @@
         "source": "https://github.com/tom5454/Toms-Storage",
         "issues": "https://github.com/tom5454/Toms-Storage/issues"
       },
-      "downloads": 22299270,
+      "downloads": 22299947,
       "categories": [
         "storage"
       ]
@@ -1496,7 +1249,7 @@
         "source": "https://github.com/emilyalexandra/trinkets",
         "issues": "https://github.com/emilyalexandra/trinkets/issues"
       },
-      "downloads": 26261442,
+      "downloads": 26261954,
       "categories": [
         "equipment",
         "library",
