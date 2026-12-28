@@ -4,11 +4,13 @@ import { rootRoute } from '@/routes/__root';
 import { siteRoute } from '@/routes/site';
 import { indexRoute } from '@/routes/index';
 import { constantRoute } from '@/routes/constant';
+import { constantChangelogRoute } from '@/routes/constant-changelog';
 import { catchAllRoute } from '@/routes/catch-all';
 
 const routeTree = rootRoute.addChildren([
 	siteRoute.addChildren([indexRoute]),
 	constantRoute,
+	constantChangelogRoute,
 	catchAllRoute
 ]);
 

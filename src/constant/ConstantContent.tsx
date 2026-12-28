@@ -392,6 +392,7 @@ export default function ConstantContent() {
 					<ActionLink href="https://moon.seatide.net/topic/constant" external>
 						月球板块
 					</ActionLink>
+					<ActionLink href="/constant/changelog">更新日志</ActionLink>
 				</div>
 			</header>
 			<main>

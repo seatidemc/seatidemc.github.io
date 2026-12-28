@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-26T06:25:26.794Z",
+  "generatedAt": "2026-12-28T12:32:47.830Z",
   "mods": [
     {
       "id": "farmersdelight",
       "name": "[Deprecated] Farmer's Delight [Fabric]",
       "jarName": "Farmer's Delight",
-      "nameZh": "农夫乐事",
-      "mcmodUrl": "https://www.mcmod.cn/class/2820.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.20.1-1.4.3",
       "description": "Farmer's Delight is a mod that gently expands upon farming and cooking in Minecraft.",
       "authors": [
@@ -26,7 +26,7 @@
         "source": "https://github.com/newhoryzon/farmers-delight-fabric",
         "issues": "https://github.com/newhoryzon/farmers-delight-fabric/issues"
       },
-      "downloads": 6287331,
+      "downloads": 6293573,
       "categories": [
         "decoration",
         "food",
@@ -38,7 +38,7 @@
       "name": "Ad Astra",
       "jarName": "Ad Astra",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/7395.html",
+      "mcmodUrl": null,
       "version": "1.15.19",
       "description": "Live long and prosper, Ad Astra!",
       "authors": [
@@ -52,7 +52,7 @@
         "source": "https://github.com/terrarium-earth/Ad-Astra",
         "issues": "https://github.com/terrarium-earth/Ad-Astra/issues"
       },
-      "downloads": 6248608,
+      "downloads": 6266128,
       "categories": [
         "adventure",
         "technology",
@@ -78,7 +78,7 @@
         "source": "https://github.com/FabricMC/fabric-example-mod",
         "issues": null
       },
-      "downloads": 46203,
+      "downloads": 46277,
       "categories": [
         "decoration",
         "equipment",
@@ -90,7 +90,7 @@
       "name": "Amendments",
       "jarName": "Amendments",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/13860.html",
+      "mcmodUrl": null,
       "version": "1.20-1.2.18",
       "description": "Many changes to vanilla blocks",
       "authors": [
@@ -104,15 +104,15 @@
         "source": "https://github.com/MehVahdJukaar/amendments",
         "issues": null
       },
-      "downloads": 21335000,
+      "downloads": 21405371,
       "categories": []
     },
     {
       "id": "appleskin",
       "name": "AppleSkin",
       "jarName": "AppleSkin",
-      "nameZh": "苹果皮",
-      "mcmodUrl": "https://www.mcmod.cn/class/744.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "2.5.1+mc1.20",
       "description": "Food/hunger-related HUD improvements",
       "authors": [
@@ -126,7 +126,7 @@
         "source": "https://github.com/squeek502/AppleSkin",
         "issues": "https://github.com/squeek502/AppleSkin/issues"
       },
-      "downloads": 104943458,
+      "downloads": 105387474,
       "categories": [
         "food",
         "utility"
@@ -137,7 +137,7 @@
       "name": "Architectury API",
       "jarName": "Architectury",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/3434.html",
+      "mcmodUrl": null,
       "version": "9.2.14",
       "description": "An intermediary api aimed to ease developing multiplatform mods.",
       "authors": [
@@ -151,7 +151,7 @@
         "source": "https://github.com/architectury/architectury",
         "issues": "https://github.com/architectury/architectury/issues"
       },
-      "downloads": 114745786,
+      "downloads": 115185027,
       "categories": [
         "library"
       ]
@@ -160,8 +160,8 @@
       "id": "artifacts",
       "name": "Artifacts",
       "jarName": "Artifacts",
-      "nameZh": "奇异饰品",
-      "mcmodUrl": "https://www.mcmod.cn/class/2821.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "9.5.13",
       "description": "Adds various treasure items that can be found through exploration",
       "authors": [
@@ -176,7 +176,7 @@
         "source": "https://github.com/ochotonida/artifacts",
         "issues": "https://github.com/ochotonida/artifacts/issues"
       },
-      "downloads": 15075433,
+      "downloads": 15128960,
       "categories": [
         "adventure",
         "worldgen"
@@ -186,8 +186,8 @@
       "id": "botania",
       "name": "Botania",
       "jarName": "Botania",
-      "nameZh": "植物魔法",
-      "mcmodUrl": "https://www.mcmod.cn/class/332.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.20.1-446-FABRIC",
       "description": "An innovative natural magic themed tech mod",
       "authors": [
@@ -208,7 +208,7 @@
         "source": "https://github.com/VazkiiMods/Botania",
         "issues": "https://github.com/VazkiiMods/Botania/issues"
       },
-      "downloads": 4466230,
+      "downloads": 4478745,
       "categories": [
         "decoration",
         "magic",
@@ -234,7 +234,7 @@
         "source": "https://github.com/FabricMC/fabric-example-mod",
         "issues": null
       },
-      "downloads": 20049,
+      "downloads": 20066,
       "categories": [
         "decoration",
         "equipment",
@@ -246,7 +246,7 @@
       "name": "Botarium",
       "jarName": "Botarium",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/8235.html",
+      "mcmodUrl": null,
       "version": "2.3.4",
       "description": "A crossplatform API for devs that makes transfer and storage of items, fluids and energy easier, as well as some other helpful things",
       "authors": [
@@ -260,7 +260,7 @@
         "source": "https://github.com/terrarium-earth/Botarium",
         "issues": "https://github.com/terrarium-earth/Botarium/issues"
       },
-      "downloads": 8041323,
+      "downloads": 8059029,
       "categories": [
         "library"
       ]
@@ -269,8 +269,8 @@
       "id": "catalogue",
       "name": "Catalogue",
       "jarName": "Catalogue",
-      "nameZh": "模组目录",
-      "mcmodUrl": "https://www.mcmod.cn/class/3743.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.8.0",
       "description": "A new and improved mod list with a modern design",
       "authors": [
@@ -292,7 +292,7 @@
       "name": "CC: Tweaked",
       "jarName": "CC: Tweaked",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/1681.html",
+      "mcmodUrl": null,
       "version": "1.114.2",
       "description": "ComputerCraft fork adding programmable computers, turtles and more to Minecraft.",
       "authors": [
@@ -308,7 +308,7 @@
         "source": "https://github.com/cc-tweaked/CC-Tweaked/",
         "issues": "https://github.com/cc-tweaked/CC-Tweaked/issues"
       },
-      "downloads": 5595504,
+      "downloads": 5610701,
       "categories": [
         "technology"
       ]
@@ -318,7 +318,7 @@
       "name": "Cloth Config API",
       "jarName": "Cloth Config v11",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/2346.html",
+      "mcmodUrl": null,
       "version": "11.1.136",
       "description": "Configuration Library for Minecraft Mods",
       "authors": [
@@ -332,7 +332,7 @@
         "source": "https://github.com/shedaniel/ClothConfig/",
         "issues": "https://github.com/shedaniel/ClothConfig/issues"
       },
-      "downloads": 198487589,
+      "downloads": 199406613,
       "categories": [
         "library"
       ]
@@ -342,7 +342,7 @@
       "name": "Collective",
       "jarName": "Collective",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/2652.html",
+      "mcmodUrl": null,
       "version": "7.87",
       "description": "🎓 Collective is a shared library with common code for all of Serilum's mods.",
       "authors": [
@@ -356,17 +356,42 @@
         "source": "https://github.com/Serilum/Collective",
         "issues": "https://github.com/Serilum/.issue-tracker/issues?q=state:open+label:\"Library:+Collective\""
       },
-      "downloads": 75492581,
+      "downloads": 75794881,
       "categories": [
         "library"
+      ]
+    },
+    {
+      "id": "continuity",
+      "name": "Continuity",
+      "jarName": "Continuity",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "3.0.0+1.20.1",
+      "description": "A Minecraft mod that allows for efficient connected textures",
+      "authors": [
+        "PepperCode1"
+      ],
+      "license": "LGPL-3.0-only",
+      "icon": "/icons/continuity.png",
+      "jar": "continuity-3.0.0+1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/continuity",
+        "source": "https://github.com/PepperCode1/Continuity",
+        "issues": "https://github.com/PepperCode1/Continuity/issues"
+      },
+      "downloads": 84542664,
+      "categories": [
+        "decoration",
+        "utility"
       ]
     },
     {
       "id": "create",
       "name": "Create Fabric",
       "jarName": "Create",
-      "nameZh": "机械动力",
-      "mcmodUrl": "https://www.mcmod.cn/class/2021.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "0.5.1-j-build.1631+mc1.20.1",
       "description": "Building Tools and Aesthetic Technology",
       "authors": [
@@ -381,7 +406,7 @@
         "source": "https://github.com/Fabricators-of-Create/Create",
         "issues": "https://github.com/Fabricators-of-Create/Create/issues"
       },
-      "downloads": 11164850,
+      "downloads": 11182124,
       "categories": [
         "decoration",
         "equipment",
@@ -393,7 +418,7 @@
       "name": "Dandi2k8's Ad Extendra",
       "jarName": "Ad Extendra",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/14350.html",
+      "mcmodUrl": null,
       "version": "1.1.2",
       "description": "A continuation of Teddy0008's Ad Extendra",
       "authors": [
@@ -407,7 +432,7 @@
         "source": "https://github.com/DRD2k8/ad_extendra",
         "issues": "https://github.com/DRD2k8/ad_extendra/issues"
       },
-      "downloads": 94014,
+      "downloads": 94242,
       "categories": [
         "adventure",
         "worldgen"
@@ -417,8 +442,8 @@
       "id": "delightfulcreators",
       "name": "Delightful Creators",
       "jarName": "Delightful Creators",
-      "nameZh": "动力乐事",
-      "mcmodUrl": "https://www.mcmod.cn/class/10896.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.3-1.20.x-FDR-support",
       "description": "Making automation between Farmer's Delight and Create",
       "authors": [
@@ -432,7 +457,7 @@
         "source": "https://github.com/Flomik10002/DelightfulCreatorsFabric",
         "issues": "https://github.com/Flomik10002/DelightfulCreatorsFabric/issues"
       },
-      "downloads": 1430344,
+      "downloads": 1433339,
       "categories": [
         "food",
         "game-mechanics",
@@ -440,11 +465,35 @@
       ]
     },
     {
+      "id": "entityculling",
+      "name": "Entity Culling",
+      "jarName": "EntityCulling",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.12.3",
+      "description": "Using async path-tracing to hide Block-/Entities that are not visible",
+      "authors": [
+        "tr7zw"
+      ],
+      "license": "LicenseRef-tr7zw-Protective-License",
+      "icon": "/icons/entityculling.webp",
+      "jar": "entityculling-fabric-1.12.3-mc1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/entityculling",
+        "source": "https://github.com/tr7zw/EntityCulling",
+        "issues": "https://github.com/tr7zw/EntityCulling/issues"
+      },
+      "downloads": 204776852,
+      "categories": [
+        "optimization"
+      ]
+    },
+    {
       "id": "fabric-api",
       "name": "Fabric API",
       "jarName": "Fabric API",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/3124.html",
+      "mcmodUrl": null,
       "version": "0.92.3+1.20.1",
       "description": "Lightweight and modular API providing common hooks and intercompatibility measures utilized by mods using the Fabric toolchain.",
       "authors": [
@@ -458,9 +507,58 @@
         "source": "https://github.com/FabricMC/fabric-api",
         "issues": "https://github.com/FabricMC/fabric-api/issues"
       },
-      "downloads": 308229598,
+      "downloads": 309651239,
       "categories": [
         "library"
+      ]
+    },
+    {
+      "id": "fabrishot",
+      "name": "Fabrishot",
+      "jarName": "Fabrishot",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.10.1",
+      "description": "Take insanely large screenshots because why not",
+      "authors": [
+        "ramidzkh"
+      ],
+      "license": "MIT",
+      "icon": "/icons/fabrishot.png",
+      "jar": "fabrishot-1.10.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/fabrishot",
+        "source": "https://github.com/ramidzkh/fabrishot",
+        "issues": "https://github.com/ramidzkh/fabrishot/issues"
+      },
+      "downloads": 20508860,
+      "categories": [
+        "utility"
+      ]
+    },
+    {
+      "id": "ferritecore",
+      "name": "FerriteCore",
+      "jarName": "FerriteCore",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "6.0.1",
+      "description": "Memory usage optimizations",
+      "authors": [
+        "malte0811"
+      ],
+      "license": "MIT",
+      "icon": "/icons/ferritecore.webp",
+      "jar": "ferritecore-6.0.1-fabric.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/ferrite-core",
+        "source": "https://github.com/malte0811/FerriteCore",
+        "issues": "https://github.com/malte0811/FerriteCore/issues"
+      },
+      "downloads": 179286480,
+      "categories": [
+        "optimization",
+        "utility"
       ]
     },
     {
@@ -468,7 +566,7 @@
       "name": "Forge Config API Port",
       "jarName": "Forge Config API Port",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/5510.html",
+      "mcmodUrl": null,
       "version": "8.0.1",
       "description": "NeoForge's & Forge's config systems provided to other modding ecosystems. Designed for a multiloader architecture.",
       "authors": [
@@ -482,7 +580,7 @@
         "source": "https://github.com/Fuzss/forgeconfigapiport",
         "issues": "https://github.com/Fuzss/forgeconfigapiport/issues"
       },
-      "downloads": 75633348,
+      "downloads": 75924693,
       "categories": [
         "library"
       ]
@@ -492,7 +590,7 @@
       "name": "Framework",
       "jarName": "Framework",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/5307.html",
+      "mcmodUrl": null,
       "version": "0.7.12",
       "description": "A library providing powerful utilities for developers",
       "authors": [
@@ -513,8 +611,8 @@
       "id": "fruitfulfun",
       "name": "Fruitful Fun 🍊",
       "jarName": "Fruitful Fun",
-      "nameZh": "妙趣果园 🍊",
-      "mcmodUrl": "https://www.mcmod.cn/class/2416.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "7.6.8+fabric",
       "description": "Introduces insightful content featuring fruits and beekeeping",
       "authors": [
@@ -528,7 +626,7 @@
         "source": "https://github.com/Snownee/FruitfulFun",
         "issues": "https://github.com/Snownee/FruitfulFun/issues?q=is%3Aissue"
       },
-      "downloads": 130177,
+      "downloads": 130437,
       "categories": [
         "adventure",
         "decoration",
@@ -540,7 +638,7 @@
       "name": "FTB Library",
       "jarName": "FTB Library",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/3184.html",
+      "mcmodUrl": null,
       "version": "2001.2.7",
       "description": "Foundational library for FTB mods.",
       "authors": [
@@ -561,8 +659,8 @@
       "id": "ftbultimine",
       "name": "FTB Ultimine",
       "jarName": "FTB Ultimine",
-      "nameZh": "连锁破坏",
-      "mcmodUrl": "https://www.mcmod.cn/class/3004.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "2001.1.5",
       "description": "Allows you to break multiple blocks at once.",
       "authors": [
@@ -584,7 +682,7 @@
       "name": "Geckolib",
       "jarName": "GeckoLib 4",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/3232.html",
+      "mcmodUrl": null,
       "version": "4.7",
       "description": "A 3D animation library for entities, blocks, items, armor, and more!",
       "authors": [
@@ -598,7 +696,7 @@
         "source": "https://github.com/bernie-g/geckolib",
         "issues": "https://github.com/bernie-g/geckolib/issues"
       },
-      "downloads": 83005174,
+      "downloads": 83398280,
       "categories": [
         "game-mechanics",
         "library",
@@ -606,11 +704,35 @@
       ]
     },
     {
+      "id": "indium",
+      "name": "Indium",
+      "jarName": "Indium",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.0.36+mc1.20.1",
+      "description": "Sodium addon providing support for the Fabric Rendering API, based on Indigo",
+      "authors": [
+        "comp500"
+      ],
+      "license": "Apache-2.0",
+      "icon": "/icons/indium.webp",
+      "jar": "indium-1.0.36+mc1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/indium",
+        "source": "https://github.com/comp500/Indium",
+        "issues": "https://github.com/comp500/Indium/issues"
+      },
+      "downloads": 46913330,
+      "categories": [
+        "utility"
+      ]
+    },
+    {
       "id": "inventorysorter",
       "name": "Inventory Sorting",
       "jarName": "Inventory Sorter",
-      "nameZh": "物品分拣",
-      "mcmodUrl": "https://www.mcmod.cn/class/2026.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.9.0-1.20",
       "description": "Quick, simple, and lightweight inventory sorting",
       "authors": [
@@ -624,18 +746,46 @@
         "source": "https://github.com/meza/Inventory-Sorter",
         "issues": "https://github.com/meza/Inventory-Sorter/issues"
       },
-      "downloads": 3802193,
+      "downloads": 3812784,
       "categories": [
         "storage",
         "utility"
       ]
     },
     {
+      "id": "iris",
+      "name": "Iris Shaders",
+      "jarName": "Iris",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.7.6+mc1.20.1",
+      "description": "A modern shader pack loader for Minecraft intended to be compatible with existing OptiFine shader packs",
+      "authors": [
+        "coderbot",
+        "IMS212",
+        "Justsnoopy30",
+        "FoundationGames"
+      ],
+      "license": "LGPL-3.0-only",
+      "icon": "/icons/iris.webp",
+      "jar": "iris-1.7.6+mc1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/iris",
+        "source": "https://github.com/IrisShaders/Iris",
+        "issues": "https://github.com/IrisShaders/Iris/issues"
+      },
+      "downloads": 206678462,
+      "categories": [
+        "decoration",
+        "optimization"
+      ]
+    },
+    {
       "id": "jade",
       "name": "Jade 🔍",
       "jarName": "Jade",
-      "nameZh": "玉 🔍",
-      "mcmodUrl": "https://www.mcmod.cn/class/3482.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "11.12.0+fabric",
       "description": "Shows information about what you are looking at. (Hwyla/Waila fork for Minecraft 1.16+)",
       "authors": [
@@ -649,7 +799,7 @@
         "source": "https://github.com/Snownee/Jade",
         "issues": "https://github.com/Snownee/Jade/issues?q=is%3Aissue"
       },
-      "downloads": 78157839,
+      "downloads": 78467015,
       "categories": [
         "utility"
       ]
@@ -658,8 +808,8 @@
       "id": "journeymap",
       "name": "JourneyMap",
       "jarName": "Journeymap",
-      "nameZh": "旅行地图",
-      "mcmodUrl": "https://www.mcmod.cn/class/198.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "5.10.3",
       "description": "Real-time map used for mapping in-game or your browser as you explore.",
       "authors": [
@@ -674,7 +824,7 @@
         "source": "https://github.com/TeamJM/journeymap",
         "issues": "https://github.com/TeamJM/journeymap/issues"
       },
-      "downloads": 16212607,
+      "downloads": 16263703,
       "categories": [
         "adventure",
         "utility"
@@ -684,8 +834,8 @@
       "id": "jei",
       "name": "Just Enough Items (JEI)",
       "jarName": "Just Enough Items",
-      "nameZh": "JEI物品管理器",
-      "mcmodUrl": "https://www.mcmod.cn/class/459.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "15.20.0.106",
       "description": "View Items and Recipes",
       "authors": [
@@ -699,7 +849,7 @@
         "source": "https://github.com/mezz/JustEnoughItems",
         "issues": "https://github.com/mezz/JustEnoughItems/issues?q=is%3Aissue"
       },
-      "downloads": 90581449,
+      "downloads": 90928036,
       "categories": [
         "library",
         "utility"
@@ -710,7 +860,7 @@
       "name": "Kiwi 🥝",
       "jarName": "Kiwi Library",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/1290.html",
+      "mcmodUrl": null,
       "version": "11.8.28+fabric",
       "description": "Minecraft modding library",
       "authors": [
@@ -724,9 +874,35 @@
         "source": "https://github.com/Snownee/Kiwi",
         "issues": "https://github.com/Snownee/Kiwi/issues"
       },
-      "downloads": 24217761,
+      "downloads": 24294984,
       "categories": [
         "library"
+      ]
+    },
+    {
+      "id": "lambdynlights",
+      "name": "LambDynamicLights - Dynamic Lights",
+      "jarName": "LambDynamicLights",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "4.4.0+1.20.1",
+      "description": "Adds dynamic lights to Minecraft as the most feature-complete and optimized dynamic lighting mod.",
+      "authors": [
+        "LambdAurora"
+      ],
+      "license": "LicenseRef-Lambda-License",
+      "icon": "/icons/lambdynlights.webp",
+      "jar": "lambdynamiclights-4.4.0+1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/lambdynamiclights",
+        "source": "https://github.com/LambdAurora/LambDynamicLights",
+        "issues": "https://github.com/LambdAurora/LambDynamicLights/issues"
+      },
+      "downloads": 68295688,
+      "categories": [
+        "adventure",
+        "decoration",
+        "utility"
       ]
     },
     {
@@ -734,7 +910,7 @@
       "name": "Lootr",
       "jarName": "Lootr",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/2924.html",
+      "mcmodUrl": null,
       "version": "0.7.35.85",
       "description": "A mod that makes it so nobody misses out on Loot! All loot chests are instanced per player and visually unique.",
       "authors": [
@@ -750,7 +926,7 @@
         "source": "https://github.com/noobanidus/lootr",
         "issues": "https://github.com/noobanidus/lootr/issues"
       },
-      "downloads": 25493737,
+      "downloads": 25581184,
       "categories": [
         "utility"
       ]
@@ -760,7 +936,7 @@
       "name": "Lychee",
       "jarName": "Lychee Tweaker",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/5559.html",
+      "mcmodUrl": null,
       "version": "5.1.10",
       "description": "Define in-world crafting & interactions using JSON recipes. item interaction, burning, touching fluid, anvil, crushing, lightning, exploding...",
       "authors": [
@@ -774,7 +950,7 @@
         "source": "https://github.com/Snownee/Lychee",
         "issues": "https://github.com/Snownee/Lychee/issues"
       },
-      "downloads": 880197,
+      "downloads": 882962,
       "categories": [
         "game-mechanics",
         "library"
@@ -785,7 +961,7 @@
       "name": "Markdown Manual",
       "jarName": "Markdown Manual",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/8709.html",
+      "mcmodUrl": null,
       "version": "1.2.5+c3f0b88",
       "description": "Library mod for creating in-game manuals.",
       "authors": [
@@ -799,17 +975,43 @@
         "source": "https://github.com/MightyPirates/MarkdownManual",
         "issues": "https://github.com/MightyPirates/MarkdownManual/issues"
       },
-      "downloads": 87616,
+      "downloads": 87817,
       "categories": [
         "library"
+      ]
+    },
+    {
+      "id": "modmenu",
+      "name": "Mod Menu",
+      "jarName": "Mod Menu",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "7.2.2",
+      "description": "Adds a mod menu to view the list of mods you have installed.",
+      "authors": [
+        "Prospector",
+        "haykam821",
+        "TerraformersMC"
+      ],
+      "license": "MIT",
+      "icon": "/icons/modmenu.png",
+      "jar": "modmenu-7.2.2.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/modmenu",
+        "source": "https://github.com/TerraformersMC/ModMenu",
+        "issues": "https://github.com/TerraformersMC/ModMenu/issues"
+      },
+      "downloads": 173213810,
+      "categories": [
+        "utility"
       ]
     },
     {
       "id": "modonomicon",
       "name": "Modonomicon",
       "jarName": "Modonomicon",
-      "nameZh": "模组秘典",
-      "mcmodUrl": "https://www.mcmod.cn/class/10920.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.77.5",
       "description": "Modonomicon is an in-game documentation mod inspired by Thaumcraft's Thaumonomicon and Patchouli, and aims to provide the best of both, with some unique flavors.",
       "authors": [
@@ -823,7 +1025,7 @@
         "source": "https://github.com/klikli-dev/modonomicon",
         "issues": "https://github.com/klikli-dev/modonomicon/issues"
       },
-      "downloads": 1676488,
+      "downloads": 1689114,
       "categories": [
         "game-mechanics",
         "library",
@@ -835,7 +1037,7 @@
       "name": "Moonlight Lib",
       "jarName": "Moonlight",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/4159.html",
+      "mcmodUrl": null,
       "version": "1.20-2.13.63",
       "description": "dynamic data pack and registration, villager activities, custom map marker and a lot more",
       "authors": [
@@ -849,7 +1051,7 @@
         "source": "https://github.com/MehVahdJukaar/Moonlight/tree/multi-loader",
         "issues": null
       },
-      "downloads": 45675880,
+      "downloads": 45834541,
       "categories": [
         "library"
       ]
@@ -858,8 +1060,8 @@
       "id": "mousetweaks",
       "name": "Mouse Tweaks",
       "jarName": "Mouse Tweaks",
-      "nameZh": "鼠标手势",
-      "mcmodUrl": "https://www.mcmod.cn/class/1162.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "2.26",
       "description": "Enhances inventory management by adding various functions to the mouse buttons. ",
       "authors": [
@@ -873,7 +1075,7 @@
         "source": "https://github.com/YaLTeR/MouseTweaks",
         "issues": "https://github.com/YaLTeR/MouseTweaks/issues"
       },
-      "downloads": 68739885,
+      "downloads": 69038992,
       "categories": [
         "storage",
         "utility"
@@ -883,8 +1085,8 @@
       "id": "refurbished_furniture",
       "name": "MrCrayfish's Furniture Mod: Refurbished",
       "jarName": "MrCrayfish's Furniture Mod: Refurbished",
-      "nameZh": "MrCrayfish 的家具：重制",
-      "mcmodUrl": "https://www.mcmod.cn/class/15668.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.0.8",
       "description": "The next generation of MrCrayfish's Furniture Mod, built from the ground up with brand-new blocks, models, original sounds, and gameplay mechanics. Experience the new yet familiar charm of the original mod, and furnish your house with the hundreds of new and original decorations and functional blocks. Jump into new gameplay mechanics with the introduction of the electricity system to power all your appliances and electronics.",
       "authors": [
@@ -902,11 +1104,36 @@
       "categories": []
     },
     {
+      "id": "noindium",
+      "name": "No Indium?",
+      "jarName": "No Indium?",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.1.0+1.20",
+      "description": "Warns users using Sodium without Indium as to reduce rendering issues caused.",
+      "authors": [
+        "Luligabi"
+      ],
+      "license": "MIT",
+      "icon": "/icons/noindium.webp",
+      "jar": "noindium-1.1.0+1.20.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/no-indium",
+        "source": "https://github.com/Luligabi1/NoIndium",
+        "issues": "https://github.com/Luligabi1/NoIndium/issues"
+      },
+      "downloads": 43920,
+      "categories": [
+        "library",
+        "utility"
+      ]
+    },
+    {
       "id": "patchouli",
       "name": "Patchouli",
       "jarName": "Patchouli",
-      "nameZh": "帕秋莉手册",
-      "mcmodUrl": "https://www.mcmod.cn/class/1388.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.20.1-84-FABRIC",
       "description": "Accessible, Data-Driven, Dependency-Free Documentation for Minecraft Modders and Pack Makers",
       "authors": [
@@ -921,9 +1148,33 @@
         "source": "https://github.com/VazkiiMods/Patchouli/",
         "issues": "https://github.com/VazkiiMods/Patchouli/issues"
       },
-      "downloads": 38729869,
+      "downloads": 38845140,
       "categories": [
         "library",
+        "utility"
+      ]
+    },
+    {
+      "id": "reeses-sodium-options",
+      "name": "Reese's Sodium Options",
+      "jarName": "Reese's Sodium Options",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.7.2+mc1.20.1-build.101",
+      "description": "Alternative Options Menu for Sodium",
+      "authors": [
+        "FlashyReese"
+      ],
+      "license": "MIT",
+      "icon": "/icons/reeses-sodium-options.png",
+      "jar": "reeses_sodium_options-1.7.2+mc1.20.1-build.101.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/reeses-sodium-options",
+        "source": "https://github.com/FlashyReese/reeses-sodium-options",
+        "issues": "https://github.com/FlashyReese/reeses-sodium-options/issues"
+      },
+      "downloads": 94162918,
+      "categories": [
         "utility"
       ]
     },
@@ -932,7 +1183,7 @@
       "name": "Resourceful Config",
       "jarName": "Resourcefulconfig",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/8300.html",
+      "mcmodUrl": null,
       "version": "2.1.3",
       "description": "Resourceful Config is a mod that allows for developers to make cross-platform configs",
       "authors": [
@@ -946,7 +1197,7 @@
         "source": "https://github.com/Team-Resourceful/Resourceful-Config",
         "issues": "https://github.com/Team-Resourceful/Resourceful-Config/issues"
       },
-      "downloads": 28959970,
+      "downloads": 29122847,
       "categories": [
         "library"
       ]
@@ -956,7 +1207,7 @@
       "name": "Resourceful Lib",
       "jarName": "Resourceful Lib",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/7647.html",
+      "mcmodUrl": null,
       "version": "2.1.29",
       "description": "Resourceful Lib is a modding library that contains valuable utilities and APIs developed by Team Resourceful.",
       "authors": [
@@ -971,7 +1222,7 @@
         "source": "https://github.com/Team-Resourceful/ResourcefulLib",
         "issues": "https://github.com/Team-Resourceful/ResourcefulLib/issues"
       },
-      "downloads": 39284707,
+      "downloads": 39405407,
       "categories": [
         "library"
       ]
@@ -981,7 +1232,7 @@
       "name": "Revelationary",
       "jarName": "Revelationary",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/10047.html",
+      "mcmodUrl": null,
       "version": "1.3.9+1.20.1",
       "description": "Data Driven Block and Item Revelation system. Discover as you go!",
       "authors": [
@@ -995,7 +1246,7 @@
         "source": "https://github.com/DaFuqs/Revelationary",
         "issues": "https://github.com/DaFuqs/Revelationary/issues"
       },
-      "downloads": 557655,
+      "downloads": 558584,
       "categories": [
         "game-mechanics",
         "library"
@@ -1005,8 +1256,8 @@
       "id": "scriptor",
       "name": "Scriptor Magicae",
       "jarName": "Scriptor",
-      "nameZh": "字符魔法师",
-      "mcmodUrl": "https://www.mcmod.cn/class/8967.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.2.6-1.20.1",
       "description": "Discover and write custom spells. Knowledge is power!",
       "authors": [
@@ -1020,17 +1271,91 @@
         "source": "https://github.com/ssblur/scriptor",
         "issues": "https://github.com/ssblur/scriptor/issues"
       },
-      "downloads": 86528,
+      "downloads": 86731,
       "categories": [
         "magic"
+      ]
+    },
+    {
+      "id": "showdurability",
+      "name": "Show Durability",
+      "jarName": "Show Durability",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.1.0+1.20.1",
+      "description": "Show the durability of items in inventories and in the hotbar directly on the items with a number.",
+      "authors": [
+        "Thomilist"
+      ],
+      "license": "MIT",
+      "icon": "/icons/showdurability.png",
+      "jar": "showdurability-1.1.0+1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/show-durability",
+        "source": "https://github.com/Thomilist/show-durability",
+        "issues": "https://github.com/Thomilist/show-durability/issues"
+      },
+      "downloads": 438734,
+      "categories": [
+        "utility"
+      ]
+    },
+    {
+      "id": "sodium",
+      "name": "Sodium",
+      "jarName": "Sodium",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "0.5.12-beta.2+mc1.20.1",
+      "description": "A high-performance rendering engine replacement for Minecraft, which greatly improves frame rates and reduces micro-stutter.",
+      "authors": [
+        "JellySquid (jellysquid3)"
+      ],
+      "license": "LicenseRef-Polyform-Shield-1.0.0",
+      "icon": "/icons/sodium.webp",
+      "jar": "sodium-fabric-0.5.12-beta.2+mc1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/sodium",
+        "source": "https://github.com/CaffeineMC/sodium",
+        "issues": "https://github.com/CaffeineMC/sodium/issues"
+      },
+      "downloads": 271141809,
+      "categories": [
+        "optimization"
+      ]
+    },
+    {
+      "id": "sodium-extra",
+      "name": "Sodium Extra",
+      "jarName": "Sodium Extra",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "0.5.9+mc1.20.1",
+      "description": "A Sodium addon that adds features that shouldn't be in Sodium.",
+      "authors": [
+        "FlashyReese"
+      ],
+      "license": "LGPL-3.0-only",
+      "icon": "/icons/sodium-extra.webp",
+      "jar": "sodium-extra-0.5.9+mc1.20.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/sodium-extra",
+        "source": "https://github.com/FlashyReese/sodium-extra-fabric",
+        "issues": "https://github.com/FlashyReese/sodium-extra-fabric/issues"
+      },
+      "downloads": 115161183,
+      "categories": [
+        "cursed",
+        "optimization",
+        "utility"
       ]
     },
     {
       "id": "spectrum",
       "name": "Spectrum",
       "jarName": "Spectrum",
-      "nameZh": "光谱世界",
-      "mcmodUrl": "https://www.mcmod.cn/class/6175.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.8.3",
       "description": "A full-feature minecraft mod about harnessing the powers of color ",
       "authors": [
@@ -1046,7 +1371,7 @@
         "source": "https://github.com/DaFuqs/Spectrum",
         "issues": "https://github.com/DaFuqs/Spectrum/issues"
       },
-      "downloads": 300647,
+      "downloads": 301516,
       "categories": [
         "adventure",
         "equipment",
@@ -1058,7 +1383,7 @@
       "name": "Stack Refill",
       "jarName": "Stack Refill",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/7064.html",
+      "mcmodUrl": null,
       "version": "4.5",
       "description": "📚 Automatically refills the player's hand when using the final item if a replacement exists.",
       "authors": [
@@ -1072,7 +1397,7 @@
         "source": "https://github.com/Serilum/Stack-Refill",
         "issues": "https://github.com/Serilum/.issue-tracker/issues?q=state:open+label:\"Mod:+Stack+Refill\""
       },
-      "downloads": 2408665,
+      "downloads": 2417852,
       "categories": [
         "utility"
       ]
@@ -1081,8 +1406,8 @@
       "id": "supplementaries",
       "name": "Supplementaries",
       "jarName": "Supplementaries",
-      "nameZh": "锦致装饰",
-      "mcmodUrl": "https://www.mcmod.cn/class/3555.html",
+      "nameZh": null,
+      "mcmodUrl": null,
       "version": "1.20-3.1.12",
       "description": "Vanilla+ additions: Jars, signposts, faucets, weather vanes spring launchers, sconces, planters, lights, decoration and automation",
       "authors": [
@@ -1096,7 +1421,7 @@
         "source": "https://github.com/MehVahdJukaar/Supplementaries",
         "issues": null
       },
-      "downloads": 30558781,
+      "downloads": 30651276,
       "categories": [
         "decoration",
         "game-mechanics",
@@ -1108,7 +1433,7 @@
       "name": "TIS-3D",
       "jarName": "TIS-3D",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/3886.html",
+      "mcmodUrl": null,
       "version": "1.7.7+354a583",
       "description": "Low-tech computing for Minecraft",
       "authors": [
@@ -1122,9 +1447,33 @@
         "source": "https://github.com/MightyPirates/TIS-3D",
         "issues": "https://github.com/MightyPirates/TIS-3D/issues"
       },
-      "downloads": 74262,
+      "downloads": 74404,
       "categories": [
         "technology"
+      ]
+    },
+    {
+      "id": "toms_storage",
+      "name": "Tom's Simple Storage Mod",
+      "jarName": "Tom's Simple Storage Mod",
+      "nameZh": null,
+      "mcmodUrl": null,
+      "version": "1.7.1",
+      "description": "Simple vanilla style storage mod",
+      "authors": [
+        "tom5454"
+      ],
+      "license": "MIT",
+      "icon": "/icons/toms_storage.webp",
+      "jar": "toms_storage_fabric-1.20-1.7.1.jar",
+      "links": {
+        "modrinth": "https://modrinth.com/mod/toms-storage",
+        "source": "https://github.com/tom5454/Toms-Storage",
+        "issues": "https://github.com/tom5454/Toms-Storage/issues"
+      },
+      "downloads": 22299270,
+      "categories": [
+        "storage"
       ]
     },
     {
@@ -1132,7 +1481,7 @@
       "name": "Trinkets",
       "jarName": "Trinkets",
       "nameZh": null,
-      "mcmodUrl": "https://www.mcmod.cn/class/3985.html",
+      "mcmodUrl": null,
       "version": "3.7.2",
       "description": "A data-driven accessory mod",
       "authors": [
@@ -1147,7 +1496,7 @@
         "source": "https://github.com/emilyalexandra/trinkets",
         "issues": "https://github.com/emilyalexandra/trinkets/issues"
       },
-      "downloads": 26203214,
+      "downloads": 26261442,
       "categories": [
         "equipment",
         "library",

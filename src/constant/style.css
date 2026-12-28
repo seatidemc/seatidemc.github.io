@@ -128,6 +128,141 @@
   fill: #22c55e;
 }
 
+/* Changelog timeline */
+.constant-root .changelog-list {
+  position: relative;
+}
+
+.constant-root .changelog-list::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 6px;
+  width: 1px;
+  background: #e2e8f0;
+}
+
+.constant-root .changelog-entry {
+  position: relative;
+  padding: 0 0 32px 28px;
+}
+
+.constant-root .changelog-entry:last-child {
+  padding-bottom: 0;
+}
+
+.constant-root .changelog-entry::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #2563eb;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+.constant-root .changelog-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.constant-root .changelog-body {
+  margin-top: 8px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.constant-root .changelog-body > :first-child {
+  margin-top: 0;
+}
+
+.constant-root .changelog-body > :last-child {
+  margin-bottom: 0;
+}
+
+.constant-root .changelog-body p {
+  margin: 0 0 10px;
+}
+
+.constant-root .changelog-body h1,
+.constant-root .changelog-body h2,
+.constant-root .changelog-body h3,
+.constant-root .changelog-body h4,
+.constant-root .changelog-body h5,
+.constant-root .changelog-body h6 {
+  margin: 16px 0 6px;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.constant-root .changelog-body ul,
+.constant-root .changelog-body ol {
+  margin: 0 0 10px;
+  padding-left: 1.25em;
+}
+
+.constant-root .changelog-body li {
+  margin: 3px 0;
+}
+
+.constant-root .changelog-body li::marker {
+  color: #94a3b8;
+}
+
+.constant-root .changelog-body a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.constant-root .changelog-body a:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.constant-root .changelog-body strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.constant-root .changelog-body code {
+  padding: 1px 4px;
+  background: #f1f5f9;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.constant-root .changelog-body pre {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.constant-root .changelog-body pre code {
+  padding: 0;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.constant-root .changelog-body blockquote {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  border-left: 2px solid #e2e8f0;
+  color: #64748b;
+}
+
+.constant-root .changelog-body hr {
+  margin: 16px 0;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+}
+
 /* Server info */
 .constant-root .info-item + .info-item {
   border-left: 1px solid #e2e8f0;
